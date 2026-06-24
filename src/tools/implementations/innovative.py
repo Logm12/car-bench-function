@@ -1,6 +1,6 @@
 import random
 from datetime import datetime
-from src.registry import register_tool
+from src.tools.registry import register_tool
 
 # Schemas (aligned with Week 2 documentation design)
 CHARGING_RESERVATION_SCHEMA = {

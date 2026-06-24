@@ -1,4 +1,4 @@
-from src.registry import register_tool
+from src.tools.registry import register_tool
 
 # 1. Schema for vehicle_control
 VEHICLE_CONTROL_SCHEMA = {

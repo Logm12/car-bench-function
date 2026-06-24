@@ -1,5 +1,5 @@
 # Import all tool modules to trigger registration
-from src.tools import vehicle
-from src.tools import navigation
-from src.tools import information
-from src.tools import innovative
+from src.tools.implementations import vehicle
+from src.tools.implementations import navigation
+from src.tools.implementations import information
+from src.tools.implementations import innovative

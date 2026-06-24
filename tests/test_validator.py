@@ -1,5 +1,5 @@
 import unittest
-from src.validator import validate_arguments
+from src.tools.validator import validate_arguments
 
 class TestArgumentValidator(unittest.TestCase):
     def setUp(self):

@@ -1,6 +1,6 @@
 import unittest
-from src.registry import ToolRegistry, register_tool, registry
-import src.tools  # Trigger tool registration
+from src.tools.registry import ToolRegistry, register_tool, registry
+import src.tools.implementations  # Trigger tool registration
 
 
 class TestToolRegistry(unittest.TestCase):

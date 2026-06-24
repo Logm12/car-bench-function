@@ -1,4 +1,4 @@
-from src.registry import register_tool
+from src.tools.registry import register_tool
 
 # Schemas
 WEATHER_ASSISTANT_SCHEMA = {

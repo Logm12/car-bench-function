@@ -1,6 +1,6 @@
 import random
-from src.registry import register_tool
-from src.executor import RecoverableError
+from src.tools.registry import register_tool
+from src.tools.executor import RecoverableError
 
 # State tracker for testing retries
 _retry_test_attempts = 0

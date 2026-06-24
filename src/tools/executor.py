@@ -1,8 +1,8 @@
 import time
 import logging
 from typing import Dict, Any, Callable, Optional, Tuple
-from src.registry import registry
-from src.validator import validate_arguments
+from src.tools.registry import registry
+from src.tools.validator import validate_arguments
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")

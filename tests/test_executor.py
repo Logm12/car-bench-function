@@ -1,7 +1,7 @@
 import unittest
-from src.registry import ToolRegistry
-from src.executor import ToolExecutor, RecoverableError
-import src.tools  # Trigger tool registration
+from src.tools.registry import ToolRegistry
+from src.tools.executor import ToolExecutor, RecoverableError
+import src.tools.implementations  # Trigger tool registration
 
 
 class TestToolExecutor(unittest.TestCase):
@@ -17,14 +17,14 @@ class TestToolExecutor(unittest.TestCase):
         self.assertEqual(result["error_code"], "TOOL_NOT_FOUND")
 
     def test_successful_execution(self):
-        from src.registry import registry
+        from src.tools.registry import registry
         # We can use the registered vehicle_control or multimedia_control
         result = self.executor.execute("multimedia_control", {"command": "play", "media_type": "music"})
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["data"]["command"], "play")
 
     def test_retry_on_recoverable_error(self):
-        from src.registry import registry
+        from src.tools.registry import registry
         
         # Call route planner with "RetryTest" destination to trigger RecoverableError
         # Route planner will raise error twice, and succeed on the 3rd.
