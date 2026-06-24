@@ -18,10 +18,10 @@ WEATHER_ASSISTANT_SCHEMA = {
     }
 }
 
-WEB_KNOWLEDGE_SEARCHER_SCHEMA = {
+WEB_SEARCH_SCHEMA = {
     "type": "function",
     "function": {
-        "name": "web_knowledge_searcher",
+        "name": "web_search",
         "description": "Search the web for real-time news, general knowledge, cultural trends, lifestyle topics, and general questions.",
         "parameters": {
             "type": "object",
@@ -39,7 +39,7 @@ VEHICLE_TROUBLESHOOTER_KB_SCHEMA = {
     "type": "function",
     "function": {
         "name": "vehicle_troubleshooter_kb",
-        "description": "Consult vehicle specifications manuals, chalanose fault warning codes, and search software FOTA release histories.",
+        "description": "Consult vehicle specifications manuals, diagnose fault warning codes, and search software FOTA release histories.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -67,8 +67,8 @@ def weather_assistant(location: str = "Hanoi", date: str = "today", lat: float =
         "message": f"Weather in '{location}' for {date} is 31°C, Partly Cloudy. AQI is 85 (Moderate)."
     }
 
-@register_tool(WEB_KNOWLEDGE_SEARCHER_SCHEMA)
-def web_knowledge_searcher(query: str, category: str = "general", recency_filter: str = "week") -> dict:
+@register_tool(WEB_SEARCH_SCHEMA)
+def web_search(query: str, category: str = "general", recency_filter: str = "week") -> dict:
     return {
         "status": "success",
         "query": query,

@@ -41,34 +41,6 @@ CHARGING_RESERVATION_SCHEMA = {
     }
 }
 
-SMART_HOME_GATEWAY_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "smart_home_gateway",
-        "description": "Control linked home automation devices (garage door, house lights, home air conditioner, home alarm system) from the car.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "device": {
-                    "type": "string",
-                    "enum": ["garage_door", "home_ac", "home_light", "security_system"],
-                    "description": "Target smart home IoT device."
-                },
-                "action": {
-                    "type": "string",
-                    "enum": ["open", "close", "turn_on", "turn_off", "set_value"],
-                    "description": "Control action."
-                },
-                "value": {
-                    "type": "string",
-                    "description": "Value to set (e.g. target climate temperature like '24.5', or intensity '70')."
-                }
-            },
-            "required": ["device", "action"]
-        }
-    }
-}
-
 VALET_GUARDIAN_SCHEMA = {
     "type": "function",
     "function": {
@@ -176,19 +148,6 @@ def charging_reservation_system(action: str, station_id: str = None, connector_t
             "station_id": station_id,
             "message": f"Reservation at station '{station_id}' has been cancelled."
         }
-
-@register_tool(SMART_HOME_GATEWAY_SCHEMA)
-def smart_home_gateway(device: str, action: str, value: str = None) -> dict:
-    # Handle operations
-    target_state = value or ("ON" if action in ["open", "turn_on"] else "OFF")
-    
-    return {
-        "status": "success",
-        "device": device,
-        "action": action,
-        "current_state": target_state,
-        "message": f"Smart home device '{device}' adjusted successfully to '{target_state}'."
-    }
 
 @register_tool(VALET_GUARDIAN_SCHEMA)
 def valet_guardian(action: str, pin: str, speed_limit_kph: int = 50, geofence_radius_meters: int = 1000) -> dict:

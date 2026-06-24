@@ -22,10 +22,10 @@ def get_llm():
         temperature=0.0
     )
     
-    # Bind custom tools từ Registry
+    # Bind custom tools từ Registry và TẮT chức năng gọi song song
     tools_schemas = registry.list_schemas()
     if tools_schemas:
-        llm_with_tools = llm.bind_tools(tools_schemas)
+        llm_with_tools = llm.bind_tools(tools_schemas, parallel_tool_calls=False)
         return llm_with_tools
     return llm
 
