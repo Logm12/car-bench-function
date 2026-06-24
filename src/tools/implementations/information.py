@@ -1,59 +1,29 @@
 from src.tools.registry import register_tool
+from src.tools.models import (
+    VehicleTroubleshooterArgs,
+    WeatherAssistantArgs,
+    WebSearchArgs,
+    build_tool_schema,
+)
 
-# Schemas
-WEATHER_ASSISTANT_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "weather_assistant",
-        "description": "Fetch real-time weather forecasts, environmental indices (AQI, UV), and conditions by location.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "location": {"type": "string", "description": "City or area name (e.g. 'Hanoi')."},
-                "date": {"type": "string", "description": "Date keyword: 'today', 'tomorrow', or 'DD/MM/YYYY'."},
-                "lat": {"type": "number"},
-                "lon": {"type": "number"}
-            }
-        }
-    }
-}
-
-WEB_SEARCH_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "web_search",
-        "description": "Search the web for real-time news, general knowledge, cultural trends, lifestyle topics, and general questions.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "query": {"type": "string", "description": "Search query keywords."},
-                "category": {"type": "string", "enum": ["news", "general", "sports", "lifestyle", "finance"]},
-                "recency_filter": {"type": "string", "enum": ["day", "week", "month", "year"], "description": "Filter by publishing date range."}
-            },
-            "required": ["query"]
-        }
-    }
-}
-
-VEHICLE_TROUBLESHOOTER_KB_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "vehicle_troubleshooter_kb",
-        "description": "Consult vehicle specifications manuals, diagnose fault warning codes, and search software FOTA release histories.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "query": {"type": "string", "description": "Problem explanation or feature query (e.g. 'túi khí', 'lỗi sạc pin')."},
-                "affected_area": {"type": "string", "enum": ["battery", "tires", "infotainment", "climate", "brakes", "adas", "motor"]},
-                "error_code": {"type": "string", "description": "Warning dash indicator codes (e.g. 'DTC-102')."}
-            },
-            "required": ["query"]
-        }
-    }
-}
+WEATHER_ASSISTANT_SCHEMA = build_tool_schema(
+    "weather_assistant",
+    "Fetch weather forecasts, AQI, UV index, and conditions by location (mock backend).",
+    WeatherAssistantArgs,
+)
+WEB_SEARCH_SCHEMA = build_tool_schema(
+    "web_search",
+    "Search current web information through the configured search backend (mock backend).",
+    WebSearchArgs,
+)
+VEHICLE_TROUBLESHOOTER_KB_SCHEMA = build_tool_schema(
+    "vehicle_troubleshooter_kb",
+    "Consult vehicle manuals, fault-code guidance, and software history.",
+    VehicleTroubleshooterArgs,
+)
 
 # Implementations
-@register_tool(WEATHER_ASSISTANT_SCHEMA)
+@register_tool(WEATHER_ASSISTANT_SCHEMA, schema_model=WeatherAssistantArgs, concurrency_key="information")
 def weather_assistant(location: str = "Hanoi", date: str = "today", lat: float = None, lon: float = None) -> dict:
     return {
         "status": "success",
@@ -67,7 +37,7 @@ def weather_assistant(location: str = "Hanoi", date: str = "today", lat: float =
         "message": f"Weather in '{location}' for {date} is 31°C, Partly Cloudy. AQI is 85 (Moderate)."
     }
 
-@register_tool(WEB_SEARCH_SCHEMA)
+@register_tool(WEB_SEARCH_SCHEMA, schema_model=WebSearchArgs, concurrency_key="information")
 def web_search(query: str, category: str = "general", recency_filter: str = "week") -> dict:
     return {
         "status": "success",
@@ -84,7 +54,11 @@ def web_search(query: str, category: str = "general", recency_filter: str = "wee
         "message": f"Found news/knowledge matching '{query}' under category '{category}'."
     }
 
-@register_tool(VEHICLE_TROUBLESHOOTER_KB_SCHEMA)
+@register_tool(
+    VEHICLE_TROUBLESHOOTER_KB_SCHEMA,
+    schema_model=VehicleTroubleshooterArgs,
+    concurrency_key="information",
+)
 def vehicle_troubleshooter_kb(query: str, affected_area: str = None, error_code: str = None) -> dict:
     solutions = {
         "battery": "Đảm bảo cắm sạc chắc chắn. Kiểm tra nhiệt độ pin trên taplo. Nếu lỗi lặp lại, sạc ở mức công suất thấp hơn.",

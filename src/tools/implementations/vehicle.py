@@ -1,73 +1,29 @@
 from src.tools.registry import register_tool
+from src.tools.models import (
+    MultimediaControlArgs,
+    VehicleControlArgs,
+    build_tool_schema,
+)
 
-# 1. Schema for vehicle_control
-VEHICLE_CONTROL_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "vehicle_control",
-        "description": "Control vehicle systems including climate (ac, temperature, fan speed, defrost), seats (heating, cooling, massage), body controls (windows, sunroof, locks, trunk, mirror folding), lights (ambient color, cabin light, headlights), drive modes, and screen brightness.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "system": {
-                    "type": "string",
-                    "enum": ["climate", "seat", "body", "lights", "drive", "display"],
-                    "description": "Target system to adjust."
-                },
-                "device": {
-                    "type": "string",
-                    "description": "Target device component (e.g., 'ac', 'temp', 'fan', 'seat_cool', 'seat_heat', 'massage', 'window', 'sunroof', 'lock', 'trunk', 'ambient', 'headlight', 'brightness', 'drive_mode')."
-                },
-                "value": {
-                    "type": "string",
-                    "description": "Value to set. 'true'/'false' for toggles, numeric levels as strings (e.g. '24', '3', '75'), modes or colors (e.g. 'sport', 'eco', 'red', 'blue', 'open', 'close')."
-                },
-                "position": {
-                    "type": "string",
-                    "enum": ["driver", "passenger", "front", "rear", "rear_left", "rear_right", "all"],
-                    "description": "Target seat/zone position (optional, default is 'all')."
-                }
-            },
-            "required": ["system", "device", "value"]
-        }
-    }
-}
+VEHICLE_CONTROL_SCHEMA = build_tool_schema(
+    "vehicle_control",
+    "Control climate, seats, body controls, lights, drive modes, and displays.",
+    VehicleControlArgs,
+)
 
-# 2. Schema for multimedia_control
-MULTIMEDIA_CONTROL_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "multimedia_control",
-        "description": "Control music and media playback: play, pause, stop, next, prev, seek, tune radio frequency, and search playlist content.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "command": {
-                    "type": "string",
-                    "enum": ["play", "pause", "stop", "next", "prev", "seek", "tune", "search"],
-                    "description": "Playback command to issue."
-                },
-                "target": {
-                    "type": "string",
-                    "description": "Song name, artist name, playlist name, or radio frequency (e.g., '99.9 MHz')."
-                },
-                "media_type": {
-                    "type": "string",
-                    "enum": ["music", "radio", "podcast", "audiobook"],
-                    "description": "Optional type of media source."
-                },
-                "value": {
-                    "type": "integer",
-                    "description": "Optional numerical value (e.g., seconds to seek, frequency integer)."
-                }
-            },
-            "required": ["command"]
-        }
-    }
-}
+MULTIMEDIA_CONTROL_SCHEMA = build_tool_schema(
+    "multimedia_control",
+    "Control music, radio, podcasts, audiobooks, and media playback.",
+    MultimediaControlArgs,
+)
 
 
-@register_tool(VEHICLE_CONTROL_SCHEMA)
+@register_tool(
+    VEHICLE_CONTROL_SCHEMA,
+    schema_model=VehicleControlArgs,
+    read_only=False,
+    concurrency_key="vehicle",
+)
 def vehicle_control(system: str, device: str, value: str, position: str = "all") -> dict:
     """
     Mock implementation of vehicle control system.
@@ -98,7 +54,12 @@ def vehicle_control(system: str, device: str, value: str, position: str = "all")
         "message": f"Successfully set {system} {device} to '{value}' at zone '{position}'."
     }
 
-@register_tool(MULTIMEDIA_CONTROL_SCHEMA)
+@register_tool(
+    MULTIMEDIA_CONTROL_SCHEMA,
+    schema_model=MultimediaControlArgs,
+    read_only=False,
+    concurrency_key="media",
+)
 def multimedia_control(command: str, target: str = None, media_type: str = "music", value: int = None) -> dict:
     """
     Mock implementation of media controls.

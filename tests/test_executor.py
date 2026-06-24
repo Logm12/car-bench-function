@@ -37,15 +37,39 @@ class TestToolExecutor(unittest.TestCase):
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["data"]["destination"], "RetryTest")
 
-    def test_fatal_error_fails_immediately(self):
-        # Seat temperature level 10 (triggers ValueError, failing execution immediately)
+    def test_invalid_vehicle_value_fails_validation(self):
         result = self.executor.execute("vehicle_control", {
             "system": "seat",
             "device": "seat_heat",
             "value": "10"
         })
         self.assertEqual(result["status"], "error")
-        self.assertEqual(result["error_code"], "EXECUTION_FAILED")
+        self.assertEqual(result["error_code"], "INVALID_ARGUMENTS")
+
+    def test_tool_returned_error_is_not_wrapped_as_success(self):
+        from src.tools.registry import register_tool, registry
+
+        schema = {
+            "type": "function",
+            "function": {
+                "name": "test_business_error_tool",
+                "description": "Test tool.",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        }
+
+        @register_tool(schema)
+        def test_business_error_tool():
+            return {"status": "error", "message": "business rule rejected the request"}
+
+        try:
+            result = self.executor.execute("test_business_error_tool", {})
+            self.assertEqual(result["status"], "error")
+            self.assertEqual(result["error_code"], "TOOL_EXECUTION_ERROR")
+        finally:
+            registry._tools.pop("test_business_error_tool", None)
+            registry._schemas.pop("test_business_error_tool", None)
+            registry._definitions.pop("test_business_error_tool", None)
 
 if __name__ == "__main__":
     unittest.main()

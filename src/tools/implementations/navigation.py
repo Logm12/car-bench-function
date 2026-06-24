@@ -1,104 +1,46 @@
 import random
 from src.tools.registry import register_tool
 from src.tools.executor import RecoverableError
+from src.tools.models import (
+    MapViewArgs,
+    PoiSearcherArgs,
+    RoutePlannerArgs,
+    SavedLocationsArgs,
+    TrafficMonitorArgs,
+    build_tool_schema,
+)
 
 # State tracker for testing retries
 _retry_test_attempts = 0
 
-# Schemas
-ROUTE_PLANNER_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "navigation_route_planner",
-        "description": "Calculate and preview routes between locations or coordinates. Specify destination and routing mode.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "dest_lat": {"type": "number", "description": "Destination latitude."},
-                "dest_lng": {"type": "number", "description": "Destination longitude."},
-                "dest_name": {"type": "string", "description": "Display name of destination."},
-                "avoid": {"type": "string", "description": "Comma-separated list of items to avoid, e.g., 'toll,highway,ferry'."},
-                "routing_mode": {"type": "string", "enum": ["fast", "short", "eco"], "description": "Routing optimization type."}
-            },
-            "required": ["dest_lat", "dest_lng"]
-        }
-    }
-}
-
-POI_SEARCHER_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "navigation_poi_searcher",
-        "description": "Search for points of interest (restaurants, gas stations, EV charging, parking, hospitals) near a center coordinate or along a route.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "query": {"type": "string", "description": "Keyword or POI name (e.g. 'VinFast Charging Station')."},
-                "category": {"type": "string", "enum": ["gas_station", "charging_station", "restaurant", "parking", "hospital", "cafe"]},
-                "lat": {"type": "number", "description": "Search center latitude."},
-                "lng": {"type": "number", "description": "Search center longitude."},
-                "radius": {"type": "number", "description": "Search radius in meters (default 2000)."},
-                "route_id": {"type": "string", "description": "Filter POIs along an active route ID."}
-            },
-            "required": ["query"]
-        }
-    }
-}
-
-TRAFFIC_MONITOR_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "traffic_monitor",
-        "description": "Check real-time traffic updates, congestion status, incidents, and average speed of a location.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "location_query": {"type": "string", "description": "Road name or coordinates to query."},
-                "lat": {"type": "number"},
-                "lng": {"type": "number"}
-            }
-        }
-    }
-}
-
-MAP_VIEW_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "navigation_map_view",
-        "description": "Control navigation display theme (satellite/default), view mode (2D/3D), map zoom, orientation, and start or stop active turn-by-turn guidance.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "action": {"type": "string", "enum": ["set_view", "set_theme", "start_navigation", "stop_navigation"]},
-                "view": {"type": "string", "enum": ["2d", "3d"]},
-                "theme": {"type": "string", "enum": ["default", "satellite"]}
-            },
-            "required": ["action"]
-        }
-    }
-}
-
-SAVED_LOCATIONS_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "saved_locations_manager",
-        "description": "Manage user's favorite locations (home, work, favorites list).",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "action": {"type": "string", "enum": ["save", "list", "delete"]},
-                "label": {"type": "string", "description": "Label such as 'home', 'work', or custom description."},
-                "address": {"type": "string"},
-                "lat": {"type": "number"},
-                "lng": {"type": "number"}
-            },
-            "required": ["action"]
-        }
-    }
-}
+ROUTE_PLANNER_SCHEMA = build_tool_schema(
+    "navigation_route_planner",
+    "Calculate and preview a route to destination coordinates.",
+    RoutePlannerArgs,
+)
+POI_SEARCHER_SCHEMA = build_tool_schema(
+    "navigation_poi_searcher",
+    "Search for points of interest near a location or along a route.",
+    PoiSearcherArgs,
+)
+TRAFFIC_MONITOR_SCHEMA = build_tool_schema(
+    "traffic_monitor",
+    "Check traffic congestion, incidents, and average speed for a location.",
+    TrafficMonitorArgs,
+)
+MAP_VIEW_SCHEMA = build_tool_schema(
+    "navigation_map_view",
+    "Control map view, theme, and turn-by-turn navigation state.",
+    MapViewArgs,
+)
+SAVED_LOCATIONS_SCHEMA = build_tool_schema(
+    "saved_locations_manager",
+    "List, save, or delete the driver's saved locations.",
+    SavedLocationsArgs,
+)
 
 # Implementations
-@register_tool(ROUTE_PLANNER_SCHEMA)
+@register_tool(ROUTE_PLANNER_SCHEMA, schema_model=RoutePlannerArgs, concurrency_key="navigation")
 def navigation_route_planner(dest_lat: float, dest_lng: float, dest_name: str = "Destination", avoid: str = "", routing_mode: str = "fast") -> dict:
     global _retry_test_attempts
     
@@ -130,7 +72,7 @@ def navigation_route_planner(dest_lat: float, dest_lng: float, dest_name: str = 
 navigation_route_planner.max_retries = 3
 navigation_route_planner.retry_delay_sec = 0.1
 
-@register_tool(POI_SEARCHER_SCHEMA)
+@register_tool(POI_SEARCHER_SCHEMA, schema_model=PoiSearcherArgs, concurrency_key="navigation")
 def navigation_poi_searcher(query: str, category: str = None, lat: float = 21.0285, lng: float = 105.8542, radius: float = 2000.0, route_id: str = None) -> dict:
     # Pre-canned mock POIs
     pois = [
@@ -155,7 +97,7 @@ def navigation_poi_searcher(query: str, category: str = None, lat: float = 21.02
         "message": f"Found {len(pois)} points matching '{query}' in {radius}m radius."
     }
 
-@register_tool(TRAFFIC_MONITOR_SCHEMA)
+@register_tool(TRAFFIC_MONITOR_SCHEMA, schema_model=TrafficMonitorArgs, concurrency_key="navigation")
 def traffic_monitor(location_query: str = None, lat: float = None, lng: float = None) -> dict:
     location = location_query or f"Coordinates ({lat}, {lng})"
     congestion = random.choice(["none", "light", "moderate", "heavy", "blocked"])
@@ -177,7 +119,12 @@ def traffic_monitor(location_query: str = None, lat: float = None, lng: float = 
         "message": f"Traffic status at '{location}' is {congestion.upper()} with avg speed {avg_speed}km/h."
     }
 
-@register_tool(MAP_VIEW_SCHEMA)
+@register_tool(
+    MAP_VIEW_SCHEMA,
+    schema_model=MapViewArgs,
+    read_only=False,
+    concurrency_key="navigation",
+)
 def navigation_map_view(action: str, view: str = None, theme: str = None) -> dict:
     updates = {}
     if view:
@@ -199,7 +146,13 @@ def navigation_map_view(action: str, view: str = None, theme: str = None) -> dic
         "message": action_messages.get(action, f"Map action '{action}' executed successfully.")
     }
 
-@register_tool(SAVED_LOCATIONS_SCHEMA)
+@register_tool(
+    SAVED_LOCATIONS_SCHEMA,
+    schema_model=SavedLocationsArgs,
+    read_only=False,
+    concurrency_key="navigation",
+    state_change_policy=lambda args: args.get("action") in {"save", "delete"},
+)
 def saved_locations_manager(action: str, label: str = None, address: str = None, lat: float = None, lng: float = None) -> dict:
     if action == "list":
         return {

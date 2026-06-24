@@ -12,44 +12,27 @@ if sys.platform.startswith("win"):
     except AttributeError:
         pass
 
-from langchain_core.messages import HumanMessage, AIMessage
-from src.agent.graph import agent_app
+from src.agent_connector import AgentConnector
 
 class AppInteractive:
-    def __init__(self):
-        self.messages = []
-        self.retry_count = 0
+    def __init__(self, prompt_confirmation: bool = False):
+        self.connector = AgentConnector()
+        self.thread_id = None
+        self.prompt_confirmation = prompt_confirmation
 
     def handle_user_request(self, user_query: str) -> str:
         """Giao tiếp với hệ thống LangGraph Agent sử dụng NVIDIA NIM qua OpenAI Client."""
         print(f"\n[USER COMMAND]: \"{user_query}\"")
         
-        self.messages.append(HumanMessage(content=user_query))
-        
         try:
-            # Chạy qua StateGraph mới chuẩn chỉnh
-            result_state = agent_app.invoke({
-                "messages": self.messages,
-                "is_safe": True,
-                "retry_count": self.retry_count
-            })
-            
-            # Kiểm tra Guardrail
-            if not result_state.get("is_safe", True):
-                return "Hệ thống an ninh (Llama Guard 3) đã chặn câu lệnh này vì phát hiện rủi ro an toàn."
-            
-            # Cập nhật lại lịch sử hội thoại
-            self.messages = result_state["messages"]
-            self.retry_count = result_state.get("retry_count", 0)
-            
-            # Lấy phản hồi cuối cùng
-            final_message = self.messages[-1]
-            if isinstance(final_message, AIMessage):
-                if final_message.content:
-                    return final_message.content
-                elif final_message.tool_calls:
-                    return "Dạ, em đang thao tác ngầm công cụ nhưng chưa có phản hồi chữ. Anh/chị đợi chút nhé."
-            return "Dạ, em đã xử lý xong yêu cầu."
+            response = self.connector.invoke(user_query, thread_id=self.thread_id)
+            self.thread_id = response.thread_id
+            if response.status == "confirmation_required" and self.prompt_confirmation:
+                answer = input(f"\n{response.message} [y/N] > ").strip().lower()
+                response = self.connector.resume(answer in {"y", "yes", "có", "co", "đồng ý"}, self.thread_id)
+            elif response.status == "confirmation_required":
+                response = self.connector.resume(False, self.thread_id)
+            return response.message
             
         except Exception as e:
             return f"Dạ, hệ thống Trợ lý ảo AI đang gặp sự cố: {str(e)}"
@@ -77,11 +60,12 @@ def run_auto_demo(app: AppInteractive):
     print("=" * 60)
 
 def main():
-    app = AppInteractive()
-    
     if len(sys.argv) > 1 and sys.argv[1] == "--auto":
+        app = AppInteractive(prompt_confirmation=False)
         run_auto_demo(app)
         return
+
+    app = AppInteractive(prompt_confirmation=True)
 
     print("\n[HỆ THỐNG ĐÃ KHỞI ĐỘNG VỚI KIẾN TRÚC LANGGRAPH CHUẨN]")
     print("Nhập 'exit' hoặc 'quit' để thoát.\n")

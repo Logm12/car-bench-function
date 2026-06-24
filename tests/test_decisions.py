@@ -1,0 +1,63 @@
+import unittest
+
+import src.tools.implementations
+from src.agent.decisions import (
+    DecisionChoice,
+    DecisionService,
+    SelectionStatus,
+)
+
+
+class FakeStructuredLlm:
+    def __init__(self, responses):
+        self.responses = list(responses)
+
+    def with_structured_output(self, schema, method=None):
+        self.schema = schema
+        return self
+
+    def invoke(self, messages):
+        if not self.responses:
+            raise RuntimeError("no fake response")
+        return self.responses.pop(0)
+
+
+class TestDecisionService(unittest.TestCase):
+    def test_when2call_four_choices(self):
+        for choice in DecisionChoice:
+            fake = FakeStructuredLlm([{"choice": choice.value}])
+            service = DecisionService(llm_factory=lambda model: fake)
+            decision = service.decide("USER: test")
+            self.assertEqual(decision.choice, choice)
+
+    def test_selector_supports_multiple_registered_tools(self):
+        fake = FakeStructuredLlm([
+            {
+                "status": "SELECTED",
+                "selected_tools": ["vehicle_control", "multimedia_control"],
+            }
+        ])
+        service = DecisionService(llm_factory=lambda model: fake)
+        result = service.select_tools("Lower temperature and play music")
+        self.assertEqual(result.status, SelectionStatus.SELECTED)
+        self.assertEqual(result.selected_tools, ["vehicle_control", "multimedia_control"])
+
+    def test_selector_rejects_hallucinated_tool_and_asks_for_clarification(self):
+        fake = FakeStructuredLlm([
+            {"status": "SELECTED", "selected_tools": ["fly_the_car"]},
+            {"status": "SELECTED", "selected_tools": ["fly_the_car"]},
+        ])
+        service = DecisionService(llm_factory=lambda model: fake)
+        result = service.select_tools("Make the car fly")
+        self.assertEqual(result.status, SelectionStatus.AMBIGUOUS)
+        self.assertEqual(result.selected_tools, [])
+
+    def test_gate_failure_falls_back_to_follow_up(self):
+        fake = FakeStructuredLlm([])
+        service = DecisionService(llm_factory=lambda model: fake)
+        result = service.decide("unclear")
+        self.assertEqual(result.choice, DecisionChoice.ASK_FOLLOW_UP)
+
+
+if __name__ == "__main__":
+    unittest.main()

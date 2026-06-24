@@ -1,6 +1,7 @@
 import time
 import logging
-from typing import Dict, Any, Callable, Optional, Tuple
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Callable, Dict, List, Optional
 from src.tools.registry import registry
 from src.tools.validator import validate_arguments
 
@@ -40,8 +41,9 @@ class ToolExecutor:
         update_status(STATUS_VALIDATING, {"arguments": arguments})
 
         # 1. Retrieve Schema & Function
-        schema = registry.get_schema(tool_name)
-        tool_func = registry.get_tool(tool_name)
+        definition = registry.get_definition(tool_name)
+        schema = definition.schema if definition else None
+        tool_func = definition.function if definition else None
 
         if not schema or not tool_func:
             err_msg = f"Tool '{tool_name}' is not registered in the system."
@@ -53,7 +55,11 @@ class ToolExecutor:
             }
 
         # 2. Validate parameters against schema
-        is_valid, error_msg, cleaned_args = validate_arguments(schema, arguments)
+        is_valid, error_msg, cleaned_args = validate_arguments(
+            schema,
+            arguments,
+            definition.schema_model,
+        )
         if not is_valid:
             update_status(STATUS_FAILED, {"error": "INVALID_ARGUMENTS", "message": error_msg})
             return {
@@ -74,6 +80,15 @@ class ToolExecutor:
             try:
                 attempts += 1
                 result = tool_func(**cleaned_args)
+
+                if isinstance(result, dict) and result.get("status") == "error":
+                    err_msg = result.get("message", "Tool returned a business error.")
+                    update_status(STATUS_FAILED, {"error": "TOOL_EXECUTION_ERROR", "message": err_msg})
+                    return {
+                        "status": "error",
+                        "error_code": "TOOL_EXECUTION_ERROR",
+                        "message": err_msg,
+                    }
                 
                 # Successful execution
                 update_status(STATUS_SUCCESS, {"attempts": attempts, "result_summary": str(result)[:100]})
@@ -104,15 +119,49 @@ class ToolExecutor:
                         "message": err_msg
                     }
                     
+            except ValueError as e:
+                err_msg = f"Tool execution error: {str(e)}"
+                update_status(STATUS_FAILED, {"error": "TOOL_EXECUTION_ERROR", "message": err_msg})
+                return {
+                    "status": "error",
+                    "error_code": "TOOL_EXECUTION_ERROR",
+                    "message": err_msg
+                }
+
             except Exception as e:
-                # Fatal/non-recoverable exception (e.g. ValueError, KeyError, programming errors)
                 err_msg = f"Fatal execution error: {str(e)}"
                 update_status(STATUS_FAILED, {"error": "EXECUTION_FAILED", "message": err_msg})
                 return {
                     "status": "error",
                     "error_code": "EXECUTION_FAILED",
-                    "message": err_msg
+                    "message": err_msg,
                 }
+
+    def execute_many(self, tool_calls: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """Run independent tool groups concurrently and preserve input ordering."""
+        if not tool_calls:
+            return []
+
+        grouped_calls: Dict[str, List[tuple]] = {}
+        for index, tool_call in enumerate(tool_calls):
+            name = tool_call["name"]
+            definition = registry.get_definition(name)
+            concurrency_key = definition.concurrency_key if definition else None
+            group_key = concurrency_key or f"__independent_{index}"
+            grouped_calls.setdefault(group_key, []).append((index, tool_call))
+
+        ordered_results: List[Optional[Dict[str, Any]]] = [None] * len(tool_calls)
+
+        def run_group(items: List[tuple]) -> None:
+            for index, tool_call in items:
+                ordered_results[index] = self.execute(tool_call["name"], tool_call.get("args", {}))
+
+        with ThreadPoolExecutor(max_workers=len(grouped_calls)) as pool:
+            futures = [pool.submit(run_group, items) for items in grouped_calls.values()]
+            for future in futures:
+                future.result()
+
+        return [result for result in ordered_results if result is not None]
 
 # Global executor instance
 executor = ToolExecutor()

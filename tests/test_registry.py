@@ -53,6 +53,14 @@ class TestToolRegistry(unittest.TestCase):
         self.assertIn("vehicle_control", names)
         self.assertIn("navigation_route_planner", names)
         self.assertIn("charging_reservation_system", names)
+        self.assertEqual(len(names), 13)
+
+    def test_metadata_and_filtered_schemas(self):
+        definition = registry.get_definition("emergency_sos_trigger")
+        self.assertFalse(definition.read_only)
+        self.assertTrue(definition.requires_confirmation({"severity": "critical"}))
+        schemas = registry.list_schemas(["weather_assistant", "web_search", "unknown"])
+        self.assertEqual([item["function"]["name"] for item in schemas], ["weather_assistant", "web_search"])
 
 if __name__ == "__main__":
     unittest.main()

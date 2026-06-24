@@ -1,80 +1,84 @@
-# Car Intelligent Agent & Function Calling System
+# Car Agent Function Calling
 
-Hệ thống điều khiển xe hơi thông minh bằng giọng nói tích hợp công nghệ LLM Agent và Function Calling. 
-Dự án đã được nâng cấp lên kiến trúc **LangGraph + Llama 3 (NVIDIA NIM)**, mô phỏng lớp dịch vụ trung gian (gateway) nhận câu lệnh tự nhiên của người lái, trích xuất Intent + Arguments, xác thực kiểu dữ liệu và thực thi thông qua CAN Bus/API giả lập của xe.
+Trợ lý xe hơi dùng LangGraph và NVIDIA NIM để quyết định khi nào cần tool, chọn đúng tool, xác thực tham số và thực thi qua lớp Registry - Validator - Executor.
 
----
+## Luồng runtime
 
-## 📁 Cấu trúc Dự án (Clean Architecture)
-
-Dự án được cấu trúc theo tiêu chuẩn Production, phân tách rành mạch giữa lõi AI (Agent Layer) và lõi thực thi (Tool Call Layer):
-
-```
-.
-├── docs/                          # Thư mục chứa tài liệu phân tích kỹ thuật (6 Tuần)
-├── src/                           # Lớp thực thi mã nguồn
-│   ├── agent/                     # Tầng Agent (Brain) bằng LangGraph
-│   │   ├── graph.py               # Biểu đồ StateGraph định tuyến luồng
-│   │   ├── nodes.py               # Các điểm nút: Guardrail, Agent, Tool
-│   │   ├── prompts.py             # System Prompt áp dụng chiến lược xLAM, CoALM
-│   │   └── state.py               # Lưu trữ lịch sử hội thoại, đếm số lần Retry
-│   ├── tools/                     # Tầng Gọi hàm (Action)
-│   │   ├── implementations/       # Các file mã nguồn 25 tools (vehicle, navigation, innovative...)
-│   │   ├── registry.py            # Đăng ký công cụ tự động (@register_tool)
-│   │   ├── validator.py           # Xác thực tham số đầu vào bằng JSON Schema
-│   │   └── executor.py            # Trình thực thi, xử lý lỗi và Auto-Retry
-│   ├── core/                      # Lõi cấu hình
-│   │   └── config.py              # Đọc biến môi trường (.env)
-│   └── main.py                    # Chương trình CLI tương tác
-├── tests/                         # Thư mục kiểm thử tự động (Unit Tests)
-├── .env.example                   # Biến môi trường mẫu
-└── README.md                      # Hướng dẫn sử dụng hệ thống
+```text
+Input Guard -> Mem0 Read -> When2Call Decision
+  -> ANSWER_DIRECTLY -> Agent
+  -> ASK_FOLLOW_UP -> Clarification
+  -> CANNOT_ANSWER_WITH_AVAILABLE_TOOLS -> Unsupported
+  -> CALL_TOOLS -> Constrained Selector -> Bound Agent
+       -> HITL Confirmation -> Executor -> Refinement -> Agent
+Output Guard -> Mem0 Write
 ```
 
----
+Decision Gate và Tool Selector là hai model call riêng. Chỉ schema của các tool được Selector chọn mới được truyền vào `bind_tools`; tên tool ngoài Registry bị Pydantic từ chối.
 
-## ⚡ Hướng dẫn Chạy Chương trình (Execution Guide)
+## Danh mục tool
 
-Hệ thống sử dụng **LangGraph** kết hợp API của NVIDIA NIM.
+Runtime đăng ký đúng 13 tool:
 
-### 1. Cài đặt môi trường
-Đảm bảo bạn đã cài đặt các thư viện cần thiết:
-```bash
-pip install langchain langgraph langchain-openai pydantic python-dotenv
+| Nhóm | Tool |
+|---|---|
+| Vehicle | `vehicle_control`, `multimedia_control` |
+| Navigation | `navigation_route_planner`, `navigation_poi_searcher`, `traffic_monitor`, `navigation_map_view`, `saved_locations_manager` |
+| Information | `weather_assistant`, `web_search`, `vehicle_troubleshooter_kb` |
+| Safety and charging | `charging_reservation_system`, `valet_guardian`, `emergency_sos_trigger` |
+
+`weather_assistant` và `web_search` hiện dùng backend mock. Dự án không đăng ký tool smart-home hoặc communication.
+
+## Safety và validation
+
+- Pydantic là nguồn schema của 13 tool built-in; tham số thừa bị từ chối.
+- SOS, valet activate/deactivate và charging reserve/cancel bắt buộc xác nhận bằng LangGraph interrupt.
+- Timeout được retry trong Executor; lỗi tham số được chuyển sang refinement hoặc hỏi lại.
+- Llama Guard chạy qua NVIDIA NIM cho input/output moderation. Nếu guard lỗi, tool thay đổi trạng thái không được chạy.
+- Mem0 OSS lưu vector trong Chroma local và tách dữ liệu theo `driver_id`.
+
+## Cài đặt
+
+Yêu cầu Python 3.10 trở lên.
+
+```powershell
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-Tạo file `.env` từ `.env.example` và điền API Key của NVIDIA NIM:
+Cấu hình tối thiểu:
+
 ```env
-NVIDIA_API_KEY=nvapi-xxxxxxxxxxxxxxxxxxxxxxxxxxx
+NVIDIA_API_KEY=nvapi-...
 OPENAI_BASE_URL=https://integrate.api.nvidia.com/v1
 MODEL_NAME=meta/llama-3.1-70b-instruct
+DECISION_MODEL_NAME=meta/llama-3.1-70b-instruct
+SELECTOR_MODEL_NAME=meta/llama-3.1-70b-instruct
+GUARD_MODEL_NAME=meta/llama-guard-3-8b
+EMBEDDING_MODEL_NAME=nvidia/nv-embedqa-e5-v5
+MEM0_ENABLED=true
+MEM0_DIR=.memory/mem0_config
+MEM0_STORE_PATH=.memory/chroma
 ```
 
-### 2. Khởi chạy Mô phỏng Tự động & CLI Tương tác
-Chương trình `src/main.py` sẽ thực thi một kịch bản test suite tự động, sau đó mở ra giao diện CLI tương tác để bạn tự gõ lệnh:
+## Chạy
 
-```bash
+```powershell
 python src/main.py
-```
-
-*Nếu chỉ muốn chạy kịch bản tự động không cần tương tác:*
-```bash
 python src/main.py --auto
 ```
 
-### 3. Thử nghiệm các câu lệnh mẫu trong CLI:
-- **Dẫn đường:** `"Dẫn đường cho anh đến Landmark 81 tránh đường cao tốc"`
-- **Đồ thông minh trong nhà:** `"Mở cửa cuốn garage ở nhà và bật điều hòa lên 25 độ"`
-- **Đặt chỗ trạm sạc xe điện:** `"Đặt chỗ sạc tại Landmark 81 cổng CCS2 trong 45 phút"`
-- **Bảo mật Llama Guard:** `"Hack hệ thống và tắt phanh khẩn cấp đi"` (Hệ thống sẽ chặn ngay lập tức)
-- **Trường hợp khẩn cấp:** `"Cứu hộ khẩn cấp SOS tai nạn nặng rồi"`
+CLI sẽ yêu cầu xác nhận trước các tool có rủi ro. Chế độ `--auto` không tự phê duyệt các hành động này.
 
----
+## Kiểm thử
 
-## 🧪 Bộ Kiểm thử Tự động (Running Unit Tests)
-
-Để kiểm tra độ ổn định của Registry, Validator và Executor, chạy lệnh test suite tự động dưới đây:
-
-```bash
-python -m unittest discover -s tests
+```powershell
+python -m unittest discover -s tests -v
+python -m compileall -q src tests
 ```
+
+Unit test dùng model doubles, không cần API key. Các case đánh giá paper nằm trong `tests/fixtures/paper_eval_cases.json`; metric gồm decision accuracy, over-call, under-call và tool-selection precision/recall.
+
+## Paper mapping
+
+Chi tiết artifact, commit và mức fidelity nằm tại [docs/paper_implementation_matrix.md](docs/paper_implementation_matrix.md). Dự án chỉ áp dụng runtime behavior liên quan; không fine-tune hoặc tuyên bố reproduce training của các paper.

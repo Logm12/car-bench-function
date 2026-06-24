@@ -1,5 +1,6 @@
 import unittest
 from src.tools.validator import validate_arguments
+from src.tools.models import ChargingReservationArgs
 
 class TestArgumentValidator(unittest.TestCase):
     def setUp(self):
@@ -71,6 +72,26 @@ class TestArgumentValidator(unittest.TestCase):
         is_valid, err_msg, cleaned = validate_arguments(self.sample_schema, args)
         self.assertFalse(is_valid)
         self.assertIn("does not match pattern", err_msg)
+
+    def test_pydantic_rejects_extra_arguments(self):
+        schema = {"function": {"parameters": {}}}
+        is_valid, err_msg, cleaned = validate_arguments(
+            schema,
+            {"action": "search", "invented": True},
+            ChargingReservationArgs,
+        )
+        self.assertFalse(is_valid)
+        self.assertIn("invented", err_msg)
+
+    def test_pydantic_conditional_requirement(self):
+        schema = {"function": {"parameters": {}}}
+        is_valid, err_msg, cleaned = validate_arguments(
+            schema,
+            {"action": "reserve"},
+            ChargingReservationArgs,
+        )
+        self.assertFalse(is_valid)
+        self.assertIn("station_id is required", err_msg)
 
 if __name__ == "__main__":
     unittest.main()

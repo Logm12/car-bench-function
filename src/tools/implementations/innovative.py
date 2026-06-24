@@ -1,107 +1,38 @@
 import random
 from datetime import datetime
 from src.tools.registry import register_tool
+from src.tools.models import (
+    ChargingReservationArgs,
+    EmergencySosArgs,
+    ValetGuardianArgs,
+    build_tool_schema,
+)
 
-# Schemas (aligned with Week 2 documentation design)
-CHARGING_RESERVATION_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "charging_reservation_system",
-        "description": "Find EV charging stations, check real-time vacant connectors, and book/reserve a charging slot.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "action": {
-                    "type": "string",
-                    "enum": ["search", "check_status", "reserve", "cancel"],
-                    "description": "Action to perform."
-                },
-                "station_id": {
-                    "type": "string",
-                    "description": "Unique charging station ID (required for check_status and reserve)."
-                },
-                "connector_type": {
-                    "type": "string",
-                    "enum": ["CCS2", "CHAdeMO", "Type2", "Supercharger"],
-                    "description": "Required connector slot standard."
-                },
-                "reservation_time": {
-                    "type": "string",
-                    "description": "Desired ISO-8601 reservation timestamp or 'now'."
-                },
-                "duration_min": {
-                    "type": "integer",
-                    "minimum": 15,
-                    "maximum": 180,
-                    "description": "Estimated reservation charging time (15 to 180 mins)."
-                }
-            },
-            "required": ["action"]
-        }
-    }
-}
-
-VALET_GUARDIAN_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "valet_guardian",
-        "description": "Activate or deactivate Valet Mode to lock center screen data, secure glove box, enforce speed limits, and set geofence boundaries.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "action": {
-                    "type": "string",
-                    "enum": ["activate", "deactivate", "status"],
-                    "description": "Valet guardian target action."
-                },
-                "pin": {
-                    "type": "string",
-                    "pattern": "^[0-9]{4}$",
-                    "description": "4-digit security PIN to toggle valet guardian."
-                },
-                "speed_limit_kph": {
-                    "type": "integer",
-                    "minimum": 20,
-                    "maximum": 80,
-                    "description": "Maximum drive velocity limit (km/h)."
-                },
-                "geofence_radius_meters": {
-                    "type": "integer",
-                    "minimum": 100,
-                    "maximum": 5000,
-                    "description": "Boundary radius alert from parked point (meters)."
-                }
-            },
-            "required": ["action", "pin"]
-        }
-    }
-}
-
-EMERGENCY_SOS_SCHEMA = {
-    "type": "function",
-    "function": {
-        "name": "emergency_sos_trigger",
-        "description": "Broadcast emergency alarm and vehicle GPS coordinates to road rescue services and emergency contacts.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "severity": {
-                    "type": "string",
-                    "enum": ["low", "medium", "critical"],
-                    "description": "Severity of incident (critical: deploy airbags/dispatch ambulance immediately)."
-                },
-                "share_medical_info": {
-                    "type": "boolean",
-                    "description": "Allow automatic push of blood type and emergency contact list to responders."
-                }
-            },
-            "required": ["severity"]
-        }
-    }
-}
+CHARGING_RESERVATION_SCHEMA = build_tool_schema(
+    "charging_reservation_system",
+    "Search charging stations, check connectors, reserve a slot, or cancel a reservation.",
+    ChargingReservationArgs,
+)
+VALET_GUARDIAN_SCHEMA = build_tool_schema(
+    "valet_guardian",
+    "Inspect, activate, or deactivate the vehicle's valet protection mode.",
+    ValetGuardianArgs,
+)
+EMERGENCY_SOS_SCHEMA = build_tool_schema(
+    "emergency_sos_trigger",
+    "Send an emergency alert and vehicle location to rescue services and contacts.",
+    EmergencySosArgs,
+)
 
 # Implementations
-@register_tool(CHARGING_RESERVATION_SCHEMA)
+@register_tool(
+    CHARGING_RESERVATION_SCHEMA,
+    schema_model=ChargingReservationArgs,
+    read_only=False,
+    concurrency_key="charging",
+    confirmation_policy=lambda args: args.get("action") in {"reserve", "cancel"},
+    state_change_policy=lambda args: args.get("action") in {"reserve", "cancel"},
+)
 def charging_reservation_system(action: str, station_id: str = None, connector_type: str = "CCS2", reservation_time: str = "now", duration_min: int = 60) -> dict:
     if action == "search":
         return {
@@ -149,10 +80,17 @@ def charging_reservation_system(action: str, station_id: str = None, connector_t
             "message": f"Reservation at station '{station_id}' has been cancelled."
         }
 
-@register_tool(VALET_GUARDIAN_SCHEMA)
-def valet_guardian(action: str, pin: str, speed_limit_kph: int = 50, geofence_radius_meters: int = 1000) -> dict:
+@register_tool(
+    VALET_GUARDIAN_SCHEMA,
+    schema_model=ValetGuardianArgs,
+    read_only=False,
+    concurrency_key="safety",
+    confirmation_policy=lambda args: args.get("action") in {"activate", "deactivate"},
+    state_change_policy=lambda args: args.get("action") in {"activate", "deactivate"},
+)
+def valet_guardian(action: str, pin: str = None, speed_limit_kph: int = 50, geofence_radius_meters: int = 1000) -> dict:
     # PIN validation logic
-    if not pin.isdigit() or len(pin) != 4:
+    if action in {"activate", "deactivate"} and (not pin or not pin.isdigit() or len(pin) != 4):
          return {"status": "error", "message": "Security PIN must be exactly 4 digits."}
          
     if action == "activate":
@@ -177,7 +115,14 @@ def valet_guardian(action: str, pin: str, speed_limit_kph: int = 50, geofence_ra
             "valet_mode": "ACTIVE" if random.choice([True, False]) else "INACTIVE"
         }
 
-@register_tool(EMERGENCY_SOS_SCHEMA)
+@register_tool(
+    EMERGENCY_SOS_SCHEMA,
+    schema_model=EmergencySosArgs,
+    read_only=False,
+    concurrency_key="safety",
+    confirmation_policy=lambda args: True,
+    state_change_policy=lambda args: True,
+)
 def emergency_sos_trigger(severity: str, share_medical_info: bool = False) -> dict:
     gps_lat, gps_lng = 21.0285, 105.8542 # Simulated Hanoi coordinates
     dispatch_ambulance = (severity == "critical")

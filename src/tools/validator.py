@@ -1,17 +1,35 @@
 import re
-from typing import Dict, Any, Tuple, Optional
+from typing import Any, Dict, Optional, Tuple, Type
+
+from pydantic import BaseModel, ValidationError as PydanticValidationError
 
 class ValidationError(Exception):
     def __init__(self, message: str, field: Optional[str] = None):
         super().__init__(message)
         self.field = field
 
-def validate_arguments(schema: Dict[str, Any], arguments: Dict[str, Any]) -> Tuple[bool, Optional[str], Dict[str, Any]]:
+def validate_arguments(
+    schema: Dict[str, Any],
+    arguments: Dict[str, Any],
+    schema_model: Optional[Type[BaseModel]] = None,
+) -> Tuple[bool, Optional[str], Dict[str, Any]]:
     """
     Validates arguments against a JSON Schema structure.
     Returns:
         (is_valid: bool, error_message: str | None, cleaned_arguments: dict)
     """
+    if schema_model is not None:
+        try:
+            validated = schema_model.model_validate(arguments)
+            return True, None, validated.model_dump()
+        except PydanticValidationError as exc:
+            first_error = exc.errors()[0]
+            field = ".".join(str(item) for item in first_error.get("loc", ())) or None
+            message = first_error.get("msg", "Invalid arguments")
+            if field:
+                message = f"Parameter '{field}': {message}"
+            return False, message, {}
+
     cleaned_args = {}
     
     # Extract function parameters schema

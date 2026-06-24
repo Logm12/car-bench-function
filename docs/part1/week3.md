@@ -1,34 +1,15 @@
-# Tuần 3: Xây dựng Pipeline Cơ bản: Nhận lệnh, Suy luận và Chọn hành động
+# Tuần 3: When2Call Decision Layer
 
-Bước sang tuần 3, chúng ta hiện thực hóa sơ đồ của tuần 2 thành mã nguồn thực tế, xây dựng một Pipeline thông minh để Agent không chỉ hiểu câu lệnh rõ ràng mà còn có khả năng "suy luận ngược".
+Dynamic binding là kết quả của hai bước model API có cấu trúc:
 
----
+1. Decision Gate chọn một trong bốn trạng thái When2Call.
+2. Nếu chọn `CALL_TOOLS`, Selector chọn exact tool name từ enum Registry.
+3. Agent chỉ nhận full schema của các tool đã chọn qua `bind_tools`.
 
-## 1. Khả năng Suy luận Ngữ cảnh (Reasoning)
-Một trợ lý thông thường chỉ phản hồi với các lệnh "cứng" (như: *"Bật điều hòa 24 độ"*). Nhưng Trợ lý Thông minh cần có khả năng **suy luận** (Reasoning) từ các câu nói ẩn ý của con người.
+Gate và Selector retry một lần khi output sai schema. Nếu vẫn lỗi, luồng chuyển sang hỏi lại; không fallback bind toàn bộ tool.
 
-**Cơ chế hoạt động:**
-LLM sẽ sử dụng tư duy phân tích ngữ cảnh để chuyển hóa lời than phiền thành hành động:
-*   *"Tôi hơi lạnh"* ➔ Agent suy luận ➔ Gọi hàm tăng nhiệt độ điều hòa hoặc bật sưởi ghế.
-*   *"Sắp hết kính râm rồi, chói quá"* ➔ Agent suy luận ➔ Gọi hàm kéo rèm che nắng (sunroof shade).
-*   *"Bé nhà tôi đang ngủ"* ➔ Agent suy luận ➔ Gọi hàm giảm âm lượng loa phía sau và chỉnh nhiệt độ êm dịu.
+Selector hỗ trợ nhiều tool cho yêu cầu độc lập như vừa chỉnh điều hòa vừa phát nhạc. Tên tool bịa bị Pydantic loại trước khi đến Agent.
 
-## 2. Dynamic Tool Binding (Chọn công cụ động)
-Thay vì nhồi nhét toàn bộ 20+ công cụ vào Prompt một lúc (gây tốn chi phí token và dễ làm LLM nhầm lẫn), chúng tôi tối ưu Pipeline bằng cách:
-1. Chạy một bộ phân loại cực nhanh (Classifier) để xác định ngữ cảnh hiện tại (ví dụ: đang ở ngữ cảnh `Navigation` hay `Media`).
-2. Chỉ `bind_tools` những công cụ thuộc nhóm phù hợp vào LLM.
-    * Ví dụ: Nếu người dùng hỏi đường, Agent chỉ được nạp nhóm công cụ Bản đồ & Di chuyển.
+## Paper liên quan
 
-## 3. Xây dựng Nút Agent trong LangGraph
-Mã nguồn của nút `AgentNode` sẽ đảm nhiệm việc gọi API LLM.
-*   **Đầu vào:** Biến `state` chứa toàn bộ lịch sử `messages`.
-*   **Đầu ra:** 
-    *   Nếu trả lời luôn: Bổ sung thêm 1 `AIMessage` với nội dung text.
-    *   Nếu gọi hàm: Bổ sung `AIMessage` chứa danh sách `tool_calls`. Biểu đồ LangGraph sẽ sử dụng Conditional Edge (Cạnh có điều kiện) để rẽ nhánh luồng chạy sang Node thực thi công cụ.
-
----
-
-## 📚 Nghiên cứu Tham khảo (Research Papers)
-Để code được một Pipeline có khả năng "Suy luận", hãy áp dụng logic từ:
-*   **FunReason: Enhancing LLMs' Function Calling via Self-Refinement (2025)** ([arXiv:2505.20192](https://arxiv.org/pdf/2505.20192))
-    *   *Hỗ trợ cho:* Mục 1 (Khả năng Suy luận Ngữ cảnh). Phương pháp cực kỳ mới giúp LLM tự "suy luận lại" (Self-Refinement) để hiểu rõ ẩn ý và tìm ra đúng hàm cần gọi (ví dụ: nghe "Tôi lạnh quá" sẽ tự suy luận ra hành động `set_temperature`).
+[When2Call](https://arxiv.org/abs/2504.18851) cung cấp task formulation về khi nào gọi tool, hỏi lại hoặc thừa nhận tool không đáp ứng. Đây là runtime adaptation; dự án không triển khai preference optimization của paper.

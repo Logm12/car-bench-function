@@ -1,17 +1,21 @@
-# Tổng quan Hệ thống Trợ lý Xe hơi (Car Agent & Function Calling)
+# Tổng quan hệ thống
 
-Dự án **Car Agent Function Calling** được thiết kế dưới dạng một kiến trúc đa tầng (multi-layered architecture) cho phép một Trợ lý ảo giao tiếp bằng ngôn ngữ tự nhiên và chuyển hóa yêu cầu thành lời gọi hàm có cấu trúc. 
+Dự án gồm hai lớp chính:
 
-Dự án được chia làm 2 phần chính:
+## Agent Layer
 
-## Phần 1: Car Intelligent Agent
-*   **Mô tả:** Đóng vai trò là phần "não bộ", xử lý hội thoại với người dùng.
-*   **Nhiệm vụ:** Nhận câu hỏi, suy luận, nhận diện ý định (Intent), quản lý lịch sử hội thoại nhiều lượt và chọn hành động phù hợp để tương tác với Function Calling.
-*   **Sản phẩm bàn giao:** Prototype Agent cho in-car assistant.
+- Input/output moderation qua Llama Guard API.
+- Truy xuất và cập nhật memory dài hạn qua Mem0.
+- When2Call Decision Gate với bốn lựa chọn hữu hạn.
+- Tool Selector chỉ chọn tên có trong Registry.
+- Agent dùng NVIDIA NIM và chỉ bind schema đã chọn.
+- Clarification, HITL và refinement được biểu diễn thành node LangGraph riêng.
 
-## Phần 2: Car Function Calling Module
-*   **Mô tả:** Đóng vai trò là phần "tay chân" - Tầng thực thi công cụ (Tool execution layer).
-*   **Nhiệm vụ:** Trích xuất công cụ cùng đối số, xác thực tham số, thực thi logic nghiệp vụ (gọi Mock API, điều khiển xe, v.v.), xử lý lỗi, và trả về kết quả định dạng JSON chuẩn hóa.
-*   **Sản phẩm bàn giao:** Hệ thống Registry - Validator - Executor.
+## Tool Call Layer
 
-👉 *Chi tiết các tác vụ thực hiện theo từng phần, vui lòng tham khảo [tasks.md](tasks.md).*
+- Registry lưu callable, Pydantic model và metadata an toàn.
+- Validator từ chối tham số thừa, sai kiểu, sai biên và thiếu điều kiện theo action.
+- Executor tách validation error, business error và timeout.
+- Tool độc lập chạy song song; tool xung đột chạy tuần tự.
+
+Phạm vi runtime là 13 tool trong [tools_schema_ref.md](tools_schema_ref.md). Ma trận paper nằm tại [paper_implementation_matrix.md](paper_implementation_matrix.md).
