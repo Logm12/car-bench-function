@@ -151,6 +151,210 @@ Gọi trợ giúp khẩn cấp và gửi định vị chính xác khi gặp sự
 
 ---
 
+### 1.5. Nhóm Điều khiển Xe (`vehicle_control`)
+Gom nhóm các chức năng điều khiển thiết bị trên xe (điều hòa, ghế, cửa sổ, đèn, v.v.).
+
+```json
+{
+  "type": "function",
+  "function": {
+    "name": "vehicle_control",
+    "description": "Điều khiển các chức năng cơ bản của xe như điều hòa (AC, nhiệt độ), sưởi/làm mát ghế, đóng mở cửa sổ/cửa sổ trời, và bật/tắt đèn.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "enum": ["climate", "seat", "body", "light", "drive_mode"],
+          "description": "Nhóm chức năng cần điều khiển"
+        },
+        "device": {
+          "type": "string",
+          "description": "Thiết bị cụ thể (ví dụ: ac, temp, fan, window, headlight)"
+        },
+        "action": {
+          "type": "string",
+          "enum": ["set", "increase", "decrease", "on", "off"],
+          "description": "Hành động thực hiện"
+        },
+        "value": {
+          "type": "string",
+          "description": "Giá trị cần đặt (ví dụ: '24' độ, mức quạt '3', 'true'/'false')"
+        },
+        "position": {
+          "type": "string",
+          "enum": ["driver", "passenger", "front", "rear", "all"],
+          "description": "Vị trí trong xe"
+        }
+      },
+      "required": ["domain", "device", "action"]
+    }
+  }
+}
+```
+
+### 1.6. Nhóm Đa phương tiện (`multimedia_control`)
+Điều khiển nhạc, radio, podcast.
+
+```json
+{
+  "type": "function",
+  "function": {
+    "name": "multimedia_control",
+    "description": "Điều khiển phát nhạc, radio, podcast, audiobook.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "string",
+          "enum": ["play", "pause", "next", "prev", "search", "stop"]
+        },
+        "media_type": {
+          "type": "string",
+          "enum": ["music", "radio", "podcast", "audiobook"]
+        },
+        "target": {
+          "type": "string",
+          "description": "Tên bài hát, ca sĩ, hoặc kênh radio cần phát"
+        }
+      },
+      "required": ["command"]
+    }
+  }
+}
+```
+
+### 1.7. Nhóm Liên lạc (`communication_control`)
+Quản lý cuộc gọi và danh bạ.
+
+```json
+{
+  "type": "function",
+  "function": {
+    "name": "communication_control",
+    "description": "Thực hiện cuộc gọi thoại, tra cứu danh bạ, hiển thị lịch sử cuộc gọi.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "intent": {
+          "type": "string",
+          "enum": ["call", "search_contact", "history", "accept", "reject"]
+        },
+        "target": {
+          "type": "string",
+          "description": "Tên người trong danh bạ hoặc số điện thoại"
+        }
+      },
+      "required": ["intent"]
+    }
+  }
+}
+```
+
+### 1.8. Nhóm Bản đồ & Dẫn đường (`navigation_route_planner` & `navigation_poi_searcher`)
+
+```json
+{
+  "type": "function",
+  "function": {
+    "name": "navigation_route_planner",
+    "description": "Lập lộ trình từ vị trí hiện tại đến điểm đến, hỗ trợ các tùy chọn tuyến đường.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "destination": {
+          "type": "string",
+          "description": "Địa chỉ hoặc tên điểm đến"
+        },
+        "route_preference": {
+          "type": "string",
+          "enum": ["fastest", "shortest", "avoid_tolls", "avoid_highways"],
+          "description": "Tiêu chí tìm đường"
+        }
+      },
+      "required": ["destination"]
+    }
+  }
+}
+```
+
+```json
+{
+  "type": "function",
+  "function": {
+    "name": "navigation_poi_searcher",
+    "description": "Tìm kiếm các điểm quan tâm (trạm xăng, trạm sạc, nhà hàng, trạm dừng chân) dọc đường.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": ["gas_station", "ev_charging", "restaurant", "hospital", "parking"],
+          "description": "Loại địa điểm"
+        },
+        "search_radius_km": {
+          "type": "integer",
+          "description": "Bán kính tìm kiếm tính bằng km"
+        }
+      },
+      "required": ["category"]
+    }
+  }
+}
+```
+
+### 1.9. Nhóm Thông tin & Tiện ích Tham khảo (`weather_assistant` & `vehicle_troubleshooter_kb`)
+
+```json
+{
+  "type": "function",
+  "function": {
+    "name": "weather_assistant",
+    "description": "Tra cứu thông tin thời tiết hiện tại hoặc dự báo tương lai.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "location": {
+          "type": "string",
+          "description": "Tên thành phố hoặc vị trí (bỏ trống nếu muốn xem tại vị trí xe)"
+        },
+        "date": {
+          "type": "string",
+          "description": "Ngày muốn xem (today, tomorrow, hoặc định dạng YYYY-MM-DD)"
+        }
+      }
+    }
+  }
+}
+```
+
+```json
+{
+  "type": "function",
+  "function": {
+    "name": "vehicle_troubleshooter_kb",
+    "description": "Tra cứu sổ tay HDSD xe, chẩn đoán lỗi trên taplo và thông tin phần mềm.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Mô tả vấn đề hoặc tên đèn cảnh báo"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["user_manual", "error_code", "software_update"],
+          "description": "Phân loại thông tin cần tra cứu"
+        }
+      },
+      "required": ["query"]
+    }
+  }
+}
+```
+
+---
+
 ## 2. Quy trình Thực thi Chi tiết (Execution Flow)
 
 Hệ thống xử lý lệnh dựa trên quy trình kiểm soát chặt chẽ từng chặng nhằm tránh gây mất an toàn lái xe:

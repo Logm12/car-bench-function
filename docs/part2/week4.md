@@ -1,49 +1,42 @@
-# Tuần 4: Xác thực Tham số, Xử lý Lỗi và Cơ chế Tự động Thử lại (Validation, Error Handling & Retry)
+# Tuần 4: Xác thực Tham số, Xử lý Lỗi và Cơ chế Tự động Thử lại (Pydantic & LangGraph Retry)
 
-Trong tuần này, hệ thống Function Calling được nâng cấp thêm các tính năng đảm bảo tính ổn định và an toàn, bao gồm việc kiểm tra chặt chẽ tham số đầu vào của Agent và tự phục hồi khi gặp lỗi dịch vụ mô phỏng.
-
----
-
-## 1. Cơ chế Xác thực Tham số (Argument Validator)
-Trước khi gọi hàm thực tế, lớp `Validator` sẽ đối chiếu các đối số (arguments) mà LLM Agent trích xuất được với định nghĩa JSON Schema đã đăng ký:
-
-*   **Kiểm tra sự tồn tại của trường bắt buộc (`required`):** Đảm bảo Agent không bỏ quên các tham số thiết yếu (ví dụ: `dest_lat`, `dest_lng` khi lập lộ trình).
-*   **Kiểm tra kiểu dữ liệu:** Ép kiểu tự động hoặc báo lỗi nếu tham số truyền vào sai kiểu (ví dụ: truyền tọa độ dưới dạng chuỗi chữ thay vì số thực `float`).
-*   **Kiểm tra ràng buộc giá trị biên:**
-    *   Giá trị số: `minimum`, `maximum` (ví dụ: nhiệt độ điều hòa phải nằm trong khoảng $16.0^\circ\text{C}$ đến $32.0^\circ\text{C}$).
-    *   Chuỗi ký tự: đối chiếu danh sách `enum` cho phép (ví dụ: loại đầu sạc EV phải là một trong các loại `CCS2`, `CHAdeMO`, `Type2`, `Supercharger`).
+Tiếp nối kiến trúc LangChain/LangGraph đã thiết lập, trong tuần này, hệ thống Function Calling được nâng cấp thêm các tính năng đảm bảo tính ổn định và an toàn, tận dụng triệt để sức mạnh của Pydantic và biểu đồ trạng thái.
 
 ---
 
-## 2. Chuẩn hóa Mã Lỗi (Standardized Error Codes)
-Hệ thống định nghĩa danh mục mã lỗi rõ ràng giúp Agent hiểu rõ lý do thất bại và đưa ra câu hỏi tương tác phù hợp cho người dùng:
+## 1. Cơ chế Xác thực Tham số (Pydantic Validator)
+Thay vì tự viết mã xác thực thủ công, hệ thống sử dụng **Pydantic** được tích hợp sâu trong định nghĩa công cụ của LangChain. Khi LLM xuất ra đối số, Pydantic sẽ tự động kiểm tra:
 
-| Mã lỗi (Error Code) | Nguyên nhân | Hướng xử lý của Agent |
+*   **Trường bắt buộc (`required`):** Đảm bảo LLM không bỏ quên các tham số thiết yếu (ví dụ: thiếu `dest_lat` khi lập lộ trình).
+*   **Kiểm tra kiểu dữ liệu:** Ép kiểu tự động hoặc ném ra ngoại lệ `ValidationError` nếu tham số truyền vào sai kiểu hoàn toàn.
+*   **Kiểm tra giá trị biên (Field Constraints):**
+    *   Giá trị số: Sử dụng `Field(ge=16.0, le=32.0)` để giới hạn nhiệt độ điều hòa trong khoảng an toàn.
+    *   Chuỗi ký tự: Sử dụng định nghĩa `Literal` hoặc `Enum` để giới hạn danh sách giá trị hợp lệ (ví dụ: loại đầu sạc EV chỉ được phép là `CCS2`, `CHAdeMO`, `Type2`).
+
+---
+
+## 2. Chuẩn hóa Xử lý Lỗi (Error Handling trong LangGraph)
+Hệ thống tận dụng cơ chế kiểm soát của LangGraph. Khi một node trong graph gặp sự cố, nó trả về thông điệp lỗi cụ thể dưới dạng `ToolMessage` vào bộ nhớ hội thoại:
+
+| Loại lỗi | Nguyên nhân | Hướng xử lý của LangGraph |
 |---|---|---|
-| `TOOL_NOT_FOUND` | Agent gọi một hàm không được định nghĩa trong registry. | Ghi log hệ thống, báo lại người dùng không hỗ trợ tính năng này. |
-| `INVALID_ARGUMENTS` | Sai kiểu dữ liệu, thiếu tham số bắt buộc hoặc vượt quá giá trị biên. | Phản hồi lại lỗi cụ thể của tham số để Agent tự động sửa đổi hoặc hỏi lại người lái. |
-| `EXECUTION_TIMEOUT` | API phản hồi quá chậm (quá thời gian timeout quy định). | Kích hoạt cơ chế tự động thử lại (Auto-retry). |
-| `HARDWARE_ERROR` | Mất kết nối CAN Bus với phần cứng xe (điều hòa, cửa xe). | Yêu cầu người lái kiểm tra thủ công hoặc hiển thị cảnh báo lên màn hình. |
+| `ValidationError` | LLM truyền sai kiểu dữ liệu, thiếu tham số bắt buộc hoặc vi phạm điều kiện Pydantic Field. | Bắt lỗi trực tiếp tại ToolNode, chuyển trạng thái quay ngược lại LLM kèm nguyên nhân lỗi để LLM tự sửa lại tham số. |
+| `ToolExecutionError` | Hàm thực thi bên dưới (Mock API/CAN Bus) trả về lỗi phần cứng hoặc logic xử lý. | Phản hồi lại mã lỗi và thông báo chi tiết cho Agent để Agent giải thích bằng giọng nói lại cho người dùng. |
+| `TimeoutError` | API mô phỏng phản hồi quá chậm hoặc mất kết nối mạng. | Kích hoạt cơ chế Node Retry tích hợp sẵn của mạng lưới LangGraph. |
 
 ---
 
-## 3. Cơ chế Tự động Thử lại (Auto-Retry Mechanism)
-Đối với các lỗi mang tính chất tạm thời (như `EXECUTION_TIMEOUT` hoặc lỗi mạng mô phỏng), trình thực thi `Executor` sẽ tự động thử lại dựa trên cấu hình của từng công cụ:
+## 3. Cơ chế Tự phục hồi Thông minh (Agentic Auto-Retry)
+Sự khác biệt lớn nhất và cũng là ưu điểm tuyệt đối khi dùng LangGraph là khả năng **tự phục hồi nhờ tác nhân suy luận (Agentic Retry)** thay vì chỉ retry mạng ngốc nghếch (dumb retry):
 
-*   **Tham số cấu hình:**
-    *   `max_retries`: Số lần thử lại tối đa (mặc định là 3).
-    *   `retry_delay_sec`: Khoảng thời gian chờ giữa các lần thử lại (mặc định tăng dần theo cấp số nhân - Exponential Backoff để tránh làm quá tải hệ thống).
-*   **Điều kiện retry:** Chỉ thử lại khi mã lỗi thuộc nhóm lỗi tạm thời, không thử lại với lỗi `INVALID_ARGUMENTS` hay `TOOL_NOT_FOUND` để tránh lặp vô hạn.
+*   **Dumb Retry (Thử lại kết nối):** Đối với các lỗi gián đoạn mạng như `TimeoutError`, LangGraph tự động chạy lại ToolNode theo cấu hình số lần và thời gian chờ (exponential backoff).
+*   **Agentic Retry (Tự sửa tham số gọi hàm):** Khi gặp `ValidationError`, thay vì sập chương trình, ToolNode trả về một thông báo dạng text: `"Lỗi: nhiệt độ 100 độ C vượt quá giới hạn tối đa 32 độ C"`. Graph sẽ vòng lại nút LLM. LLM đọc thông báo này, nhận ra lỗi sai logic của mình, tự động sinh ra Tool Call mới với giá trị nhiệt độ `32` hợp lệ và tiếp tục gọi hàm.
 
 ---
 
-## 4. Quản lý Trạng thái Thực thi (Execution Lifecycle)
-Mỗi tiến trình gọi hàm sẽ đi qua các trạng thái tuần tự sau để phục vụ logging và hiển thị giao diện HMI:
-
-```
-[IDLE] ➔ [VALIDATING] ➔ [EXECUTING] ── (Thất bại tạm thời) ──➔ [RETRYING]
-                              │                                    │
-                              ├─ (Thành công) ➔ [SUCCESS]          │
-                              │                                    │
-                              └─ (Lỗi nghiêm trọng/Hết lượt) ➔ [FAILED]
-```
+## 4. Quản lý Trạng thái Thực thi (State Management)
+Luồng thực thi không sử dụng các chuỗi trạng thái rời rạc thủ công nữa mà dựa trên **State Dictionary** của LangGraph. Trạng thái thực thi của toàn bộ phiên hội thoại được quản lý nghiêm ngặt qua mảng `messages`:
+1. `HumanMessage`: Yêu cầu khởi tạo của lái xe.
+2. `AIMessage` (có chứa thuộc tính `tool_calls`): Ý định gọi hàm do Agent quyết định.
+3. `ToolMessage`: Kết quả trả về thành công hoặc lỗi (`ValidationError`) từ ToolNode.
+4. `AIMessage`: Phản hồi cuối cùng trả về cho người lái xe sau khi lệnh đã hoàn tất.
