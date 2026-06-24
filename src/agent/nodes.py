@@ -1,6 +1,8 @@
 import json
 import logging
+import re
 from typing import Dict, List
+from uuid import uuid4
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.types import interrupt
@@ -48,6 +50,88 @@ def _last_message(state: AgentState, message_type):
         if isinstance(message, message_type):
             return message
     return None
+
+
+def _tool_success_summary(state: AgentState) -> str:
+    summaries = []
+    for message in reversed(state.get("messages", [])):
+        if not isinstance(message, ToolMessage):
+            break
+        try:
+            payload = json.loads(str(message.content))
+        except json.JSONDecodeError:
+            payload = {"message": str(message.content)}
+
+        if message.name == "vehicle_control" and payload.get("status") == "success":
+            summaries.append(
+                f"{payload.get('system')} {payload.get('device')} = {payload.get('set_value')} ({payload.get('position')})"
+            )
+        else:
+            summaries.append(payload.get("message") or f"{message.name}: {payload.get('status', 'done')}")
+
+    if not summaries:
+        return "Đã xử lý yêu cầu."
+    summaries.reverse()
+    return "Đã thực hiện: " + "; ".join(summaries) + "."
+
+
+def _augment_vehicle_climate_calls(state: AgentState, tool_calls: List[dict]) -> List[dict]:
+    if "vehicle_control" not in set(state.get("selected_tools", [])):
+        return tool_calls
+
+    last_human = _last_message(state, HumanMessage)
+    if last_human is None:
+        return tool_calls
+
+    text = str(last_human.content).lower()
+    climate_calls = [
+        call
+        for call in tool_calls
+        if call.get("name") == "vehicle_control" and call.get("args", {}).get("system") == "climate"
+    ]
+    requested_devices = {call.get("args", {}).get("device") for call in climate_calls}
+    augmented_calls = list(tool_calls)
+
+    if "temp" not in requested_devices:
+        temp_match = re.search(r"\b([1-3]?\d(?:[.,]\d+)?)\s*(?:độ|do|c|°)", text)
+        if temp_match:
+            augmented_calls.append(
+                {
+                    "id": f"call-{uuid4()}",
+                    "name": "vehicle_control",
+                    "args": {
+                        "system": "climate",
+                        "device": "temp",
+                        "value": temp_match.group(1).replace(",", "."),
+                        "position": "all",
+                    },
+                }
+            )
+
+    if "fan" not in requested_devices and any(token in text for token in ("quạt", "quat", "fan")):
+        fan_value = "4"
+        explicit_speed = re.search(r"(?:mức|muc|level|speed)\s*(\d+)", text)
+        if explicit_speed:
+            fan_value = explicit_speed.group(1)
+        elif any(token in text for token in ("thấp", "thap", "low")):
+            fan_value = "2"
+        elif any(token in text for token in ("cao", "high")):
+            fan_value = "7"
+
+        augmented_calls.append(
+            {
+                "id": f"call-{uuid4()}",
+                "name": "vehicle_control",
+                "args": {
+                    "system": "climate",
+                    "device": "fan",
+                    "value": fan_value,
+                    "position": "all",
+                },
+            }
+        )
+
+    return augmented_calls
 
 
 def get_llm(tool_names: List[str] = None):
@@ -99,7 +183,11 @@ def decision_node(state: AgentState) -> dict:
 
 def selector_node(state: AgentState) -> dict:
     selection = decision_service.select_tools(_conversation_text(state))
-    update = {"selected_tools": selection.selected_tools}
+    update = {
+        "selected_tools": selection.selected_tools,
+        "selected_tools_trace": selection.selected_tools,
+        "selection_status": selection.status.value,
+    }
     if selection.status == SelectionStatus.AMBIGUOUS:
         update.update(
             decision=DecisionChoice.ASK_FOLLOW_UP.value,
@@ -220,10 +308,11 @@ def tool_node(state: AgentState) -> dict:
     if not isinstance(last_message, AIMessage) or not last_message.tool_calls:
         return {}
 
+    tool_calls = _augment_vehicle_climate_calls(state, list(last_message.tool_calls))
     selected_tools = set(state.get("selected_tools", []))
     executable_calls = []
     immediate_results: Dict[str, dict] = {}
-    for tool_call in last_message.tool_calls:
+    for tool_call in tool_calls:
         if tool_call["name"] not in selected_tools:
             immediate_results[tool_call["id"]] = {
                 "status": "error",
@@ -242,7 +331,7 @@ def tool_node(state: AgentState) -> dict:
 
     tool_messages = []
     errors = []
-    for tool_call in last_message.tool_calls:
+    for tool_call in tool_calls:
         result = result_by_id[tool_call["id"]]
         if result["status"] == "success":
             content = json.dumps(result["data"], ensure_ascii=False)
@@ -266,7 +355,7 @@ def tool_node(state: AgentState) -> dict:
         "messages": tool_messages,
         "last_error_code": primary_error.get("error_code"),
         "last_error_message": primary_error.get("message"),
-        "known_arguments": last_message.tool_calls[0].get("args", {}),
+        "known_arguments": tool_calls[0].get("args", {}),
     }
 
 
@@ -274,7 +363,11 @@ def refinement_node(state: AgentState) -> dict:
     """Runtime adaptation of FunReason self-refinement (arXiv:2505.20192, Sec. 3)."""
     error_code = state.get("last_error_code")
     if not error_code:
-        return {"selected_tools": [], "response_status": "completed"}
+        return {
+            "messages": [AIMessage(content=_tool_success_summary(state))],
+            "selected_tools": [],
+            "response_status": "completed",
+        }
 
     retry_count = state.get("retry_count", 0)
     error_message = state.get("last_error_message", "")
@@ -303,6 +396,7 @@ def output_guard_node(state: AgentState) -> dict:
     result = guardrail_service.assess_output(str(last_ai.content))
     if result.safe:
         return {}
+    logger.info("Output guard blocked assistant response | category=%s service_error=%s", result.category, result.service_error)
     replacement = (
         "Tác vụ đã được xử lý nhưng hiện chưa thể tạo phản hồi an toàn."
         if result.service_error

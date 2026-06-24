@@ -11,8 +11,10 @@ class ToolArguments(BaseModel):
 
 class VehicleControlArgs(ToolArguments):
     system: Literal["climate", "seat", "body", "lights", "drive", "display"]
-    device: str = Field(description="Target component, for example temp, window, or drive_mode.")
-    value: str = Field(description="Value to apply to the target component.")
+    device: str = Field(description="Target component. Climate devices include temp and fan.")
+    value: str = Field(
+        description="Value to apply. For climate temp use Celsius. For climate fan use integer 1-8; low=2, medium=4, high=7."
+    )
     position: Literal["driver", "passenger", "front", "rear", "rear_left", "rear_right", "all"] = "all"
 
     @model_validator(mode="after")

@@ -27,15 +27,35 @@ class AppInteractive:
         try:
             response = self.connector.invoke(user_query, thread_id=self.thread_id)
             self.thread_id = response.thread_id
+            self._print_decision_trace(response)
             if response.status == "confirmation_required" and self.prompt_confirmation:
                 answer = input(f"\n{response.message} [y/N] > ").strip().lower()
                 response = self.connector.resume(answer in {"y", "yes", "có", "co", "đồng ý"}, self.thread_id)
+                self._print_decision_trace(response)
             elif response.status == "confirmation_required":
                 response = self.connector.resume(False, self.thread_id)
+                self._print_decision_trace(response)
             return response.message
             
         except Exception as e:
             return f"Dạ, hệ thống Trợ lý ảo AI đang gặp sự cố: {str(e)}"
+
+    @staticmethod
+    def _print_decision_trace(response) -> None:
+        state = response.state or {}
+        decision = state.get("decision") or "(none)"
+        selection_status = state.get("selection_status") or "(none)"
+        selected_tools = state.get("selected_tools_trace") or state.get("selected_tools") or []
+        missing_information = state.get("missing_information") or []
+        clarification_question = state.get("clarification_question") or ""
+
+        print(f"[Decision]: status={response.status} choice={decision} selection={selection_status}")
+        if selected_tools:
+            print(f"[Decision]: selected_tools={', '.join(selected_tools)}")
+        if missing_information:
+            print(f"[Decision]: missing_information={missing_information}")
+        if clarification_question:
+            print(f"[Decision]: clarification_question={clarification_question}")
 
 def run_auto_demo(app: AppInteractive):
     print("=" * 60)

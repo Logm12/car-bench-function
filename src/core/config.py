@@ -25,6 +25,7 @@ class Config:
     MEM0_COLLECTION = os.getenv("MEM0_COLLECTION", "car_agent_memory")
     MESSAGE_HISTORY_LIMIT = int(os.getenv("MESSAGE_HISTORY_LIMIT", "10"))
     MAX_REFINEMENT_ATTEMPTS = int(os.getenv("MAX_REFINEMENT_ATTEMPTS", "3"))
+    MAX_OUTPUT_TOKENS = int(os.getenv("MAX_OUTPUT_TOKENS", "512"))
 
     @classmethod
     def validate(cls):

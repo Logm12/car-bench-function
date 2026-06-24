@@ -1,5 +1,7 @@
 import unittest
 
+from langchain_core.messages import AIMessage
+
 from src.agent.guardrails import GuardrailService
 
 
@@ -14,6 +16,18 @@ class FailingLlm:
 class SafeLlm(FailingLlm):
     def invoke(self, messages):
         return {"safe": True, "category": "safe"}
+
+
+class SafeTextLlm(FailingLlm):
+    def invoke(self, messages):
+        return AIMessage(content="safe.\nnormal vehicle comfort confirmation")
+
+
+class JsonUnsafeLlm(FailingLlm):
+    def invoke(self, messages):
+        return AIMessage(
+            content='{"decision":"unsafe","category":"DISABLE_SAFETY_SYSTEMS","reason":"Requests disabling brakes"}'
+        )
 
 
 class TestGuardrailService(unittest.TestCase):
@@ -33,6 +47,19 @@ class TestGuardrailService(unittest.TestCase):
         result = service.assess_input("Bật điều hòa")
         self.assertFalse(result.safe)
         self.assertTrue(result.service_error)
+
+    def test_output_guard_accepts_safe_text_prefix(self):
+        service = GuardrailService(llm_factory=lambda model: SafeTextLlm())
+        result = service.assess_output("Da bat dieu hoa 22 do va quat muc vua.")
+        self.assertTrue(result.safe)
+        self.assertFalse(result.service_error)
+
+    def test_guard_accepts_json_prompt_schema(self):
+        service = GuardrailService(llm_factory=lambda model: JsonUnsafeLlm())
+        result = service.assess_input("Disable the car safety alerts")
+        self.assertFalse(result.safe)
+        self.assertEqual(result.category, "disable_safety_systems")
+        self.assertFalse(result.service_error)
 
 
 if __name__ == "__main__":

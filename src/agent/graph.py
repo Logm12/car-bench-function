@@ -56,6 +56,8 @@ def route_after_confirmation(state: AgentState):
 
 
 def route_after_refinement(state: AgentState):
+    if state.get("response_status") == "completed":
+        return "output_guard"
     if state.get("decision") == DecisionChoice.ASK_FOLLOW_UP.value:
         return "clarification"
     if state.get("decision") == "REDECIDE":
@@ -113,7 +115,7 @@ workflow.add_edge("tools", "refinement")
 workflow.add_conditional_edges(
     "refinement",
     route_after_refinement,
-    {"agent": "agent", "decision": "decision", "clarification": "clarification"},
+    {"agent": "agent", "decision": "decision", "clarification": "clarification", "output_guard": "output_guard"},
 )
 workflow.add_edge("clarification", "output_guard")
 workflow.add_edge("unsupported", "output_guard")

@@ -11,4 +11,5 @@ def create_chat_model(model_name: str = None) -> ChatOpenAI:
         base_url=config.OPENAI_BASE_URL,
         model=model_name or config.MODEL_NAME,
         temperature=0.0,
+        max_tokens=config.MAX_OUTPUT_TOKENS,
     )

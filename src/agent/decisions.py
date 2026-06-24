@@ -1,15 +1,53 @@
 import logging
+import json
+import re
+import unicodedata
 from enum import Enum
 from typing import Callable, List, Literal, Optional
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict, Field, create_model, model_validator
 
 from src.agent.llm import create_chat_model
+from src.agent.prompts import DECISION_PROMPT, SELECTOR_PROMPT
 from src.core.config import config
 from src.tools.registry import ToolRegistry, registry
 
 logger = logging.getLogger("DecisionService")
+
+DIRECT_RESPONSE_PATTERNS = (
+    r"^(xin\s+chao|chao|hello|hi|hey|alo|good\s+morning|good\s+afternoon|good\s+evening)\b.*$",
+    r"^(cam\s+on|thanks|thank\s+you)\b.*$",
+)
+
+TOOL_ACTION_KEYWORDS = (
+    "bat",
+    "tat",
+    "mo",
+    "dong",
+    "dan duong",
+    "chi duong",
+    "den ",
+    "tim",
+    "phat",
+    "choi",
+    "nhac",
+    "goi",
+    "nhan",
+    "dat",
+    "sac",
+    "kich hoat",
+    "huy",
+    "kiem tra",
+    "nhiet do",
+    "quat",
+    "dieu hoa",
+    "valet",
+    "sos",
+    "khan cap",
+    "weather",
+    "search",
+)
 
 
 class DecisionChoice(str, Enum):
@@ -54,21 +92,6 @@ class ToolSelectionDecision(BaseModel):
         return self
 
 
-DECISION_PROMPT = """You are the When2Call decision gate for an in-car assistant.
-Choose exactly one option:
-- CALL_TOOLS: one or more available tools are needed and the request is sufficiently clear.
-- ANSWER_DIRECTLY: answer conversationally without tools.
-- ASK_FOLLOW_UP: required information is missing or the request is ambiguous.
-- CANNOT_ANSWER_WITH_AVAILABLE_TOOLS: the request cannot be completed with the listed tools.
-Do not invent tool capabilities. Do not provide hidden reasoning.
-"""
-
-SELECTOR_PROMPT = """Select the exact registered tools needed for the request.
-Choose multiple tools only when the user explicitly requests independent actions.
-Return AMBIGUOUS if the request does not identify a clear capability and NO_MATCH if no tool applies.
-Never invent a tool name.
-"""
-
 
 class DecisionService:
     def __init__(
@@ -82,6 +105,9 @@ class DecisionService:
         self.max_model_retries = max_model_retries
 
     def decide(self, conversation: str, memory_context: str = "") -> When2CallDecision:
+        if self._is_obvious_direct_response(conversation):
+            return When2CallDecision(choice=DecisionChoice.ANSWER_DIRECTLY)
+
         tool_summary = self._tool_summary()
         user_prompt = (
             f"Available capabilities:\n{tool_summary}\n\n"
@@ -126,10 +152,21 @@ class DecisionService:
                 raw_result = structured_llm.invoke(messages)
                 if isinstance(raw_result, BaseModel):
                     return schema.model_validate(raw_result.model_dump())
+                if raw_result is None:
+                    raw_result = self._invoke_json_fallback(llm, messages)
                 return schema.model_validate(raw_result)
             except Exception as exc:
                 logger.warning("Structured decision attempt %s failed: %s", attempt + 1, exc)
         return fallback
+
+    @staticmethod
+    def _invoke_json_fallback(llm, messages):
+        raw_result = llm.invoke(messages)
+        raw_content = raw_result.content if isinstance(raw_result, AIMessage) else str(raw_result)
+        stripped = raw_content.strip()
+        if stripped.startswith("```"):
+            stripped = re.sub(r"^```(?:json)?\s*|\s*```$", "", stripped, flags=re.IGNORECASE | re.DOTALL).strip()
+        return json.loads(stripped)
 
     def _tool_summary(self) -> str:
         lines = []
@@ -137,3 +174,24 @@ class DecisionService:
             function_schema = schema["function"]
             lines.append(f"- {function_schema['name']}: {function_schema.get('description', '')}")
         return "\n".join(lines)
+
+    @staticmethod
+    def _is_obvious_direct_response(conversation: str) -> bool:
+        lines = [line.strip() for line in conversation.splitlines() if line.strip()]
+        if not lines:
+            return False
+        last_line = lines[-1].lower()
+        last_line = re.sub(r"^(user|human)\s*:\s*", "", last_line).strip()
+        last_line = re.sub(r"[.!?,。…]+$", "", last_line).strip()
+        normalized = DecisionService._normalize_text(last_line)
+        if len(normalized.split()) > 12:
+            return False
+        if any(keyword in f"{normalized} " for keyword in TOOL_ACTION_KEYWORDS):
+            return False
+        return any(re.fullmatch(pattern, normalized) for pattern in DIRECT_RESPONSE_PATTERNS)
+
+    @staticmethod
+    def _normalize_text(text: str) -> str:
+        text = unicodedata.normalize("NFKD", text)
+        text = "".join(ch for ch in text if not unicodedata.combining(ch))
+        return re.sub(r"\s+", " ", text).strip().lower()

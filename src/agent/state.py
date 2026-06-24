@@ -13,6 +13,8 @@ class AgentState(TypedDict, total=False):
     memory_context: str
     decision: str
     selected_tools: List[str]
+    selected_tools_trace: List[str]
+    selection_status: str
     missing_information: List[str]
     clarification_question: Optional[str]
     pending_intent: Optional[Dict[str, Any]]
