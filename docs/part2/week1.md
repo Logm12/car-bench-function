@@ -77,3 +77,10 @@ Dựa trên yêu cầu của hệ thống về khả năng xử lý hội thoạ
    * **LangGraph:** Quản lý luồng trạng thái (Stateful Workflow) của Agent, xử lý các tác vụ phức tạp như Auto-Retry khi gọi hàm lỗi hoặc vòng lặp xin ý kiến người dùng (Human-in-the-loop).
 3. **Data Validation:** Sử dụng thư viện `Pydantic` (chuẩn công nghiệp đi kèm LangChain) để định nghĩa cấu trúc dữ liệu khắt khe và tự động xác thực đối số truyền vào các hàm.
 4. **Tool Registry:** Tận dụng module `@tool` của LangChain để định nghĩa và đăng ký các công cụ điều khiển xe hơi một cách nhanh chóng.
+
+---
+
+## 📚 Nghiên cứu Tham khảo (Research Papers)
+Khi thiết lập luồng gọi hàm tổng thể, cấu trúc hệ thống được dựa trên:
+*   **When2Call: Learning to Call Tools at the Right Time** ([arXiv:2504.18851](https://arxiv.org/pdf/2504.18851))
+    *   *Hỗ trợ cho:* Mục 1 (Luồng Gọi Hàm - Function Calling Flow). Bài toán cốt lõi xác định *khi nào* LLM nên sử dụng Tool và khi nào nên tự trả lời, tối ưu hóa quá trình quyết định trong kiến trúc LangChain/LangGraph.

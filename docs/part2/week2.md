@@ -382,3 +382,10 @@ graph TD
     J -- Thành công --> M[Trả về kết quả có cấu trúc JSON]
 ```
 Trong các tuần tiếp theo, chúng tôi sẽ cụ thể hóa các lớp **Validator**, **Registry**, **Executor** bằng mã nguồn Python thực tế.
+
+---
+
+## 📚 Nghiên cứu Tham khảo (Research Papers)
+Khi thiết kế Schema cho các cụm công cụ, các nguyên tắc khai báo được đúc kết từ:
+*   **When2Call: Learning to Call Tools at the Right Time** ([arXiv:2504.18851](https://arxiv.org/pdf/2504.18851))
+    *   *Hỗ trợ cho:* Mục 1 (Thiết kế Sơ đồ Công cụ). Hướng dẫn thiết kế mô tả (`description`) và định cấu hình tham số trực quan, giúp LLM xác định chính xác thời điểm nào cần kích hoạt Tool (When to call) và khi nào không cần, giảm thiểu rủi ro gọi hàm sai mục đích.

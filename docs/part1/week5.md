@@ -26,3 +26,10 @@ Hệ thống được đưa vào kiểm thử với các kịch bản đầu và
 *   **Tracing:** Ghi lại toàn bộ đường đi của một Node trong biểu đồ LangGraph để dễ dàng tìm ra nút thắt (bottleneck) làm trợ lý phản hồi chậm.
 *   **Đo lường độ trễ (Latency):** Lưu lại thời gian phản hồi của LLM API (Time to First Token) để đưa ra quyết định chọn nhà cung cấp mô hình phù hợp.
 *   **Chất lượng hội thoại:** Lưu trữ lịch sử `State` ẩn danh để đội ngũ phát triển dùng làm tập dữ liệu (dataset) huấn luyện tinh chỉnh (Fine-tuning) LLM sau này.
+
+---
+
+## 📚 Nghiên cứu Tham khảo (Research Papers)
+Khi tích hợp các rào chắn an toàn, hãy áp dụng các tiêu chuẩn kiểm duyệt từ:
+*   **Llama Guard 3: Safeguarding Human-AI Conversations (2024)** ([arXiv:2408.15190](https://arxiv.org/pdf/2408.15190))
+    *   *Hỗ trợ cho:* Mục 3 (Tích hợp LLM Guardrails). Phiên bản mới nhất (2024) tối ưu hóa việc kiểm duyệt (Moderation) các lệnh Prompt Injection tinh vi và hạn chế hội thoại vào đúng ngữ cảnh ô tô (Topic Restriction) một cách chuẩn xác.

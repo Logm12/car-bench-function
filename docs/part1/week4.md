@@ -30,3 +30,9 @@ Khi tích hợp module thực thi, các tác vụ mang rủi ro cao phải đư�
 2. LangGraph chặn luồng chạy (Interrupt before node).
 3. HMI hiển thị thông báo "Xác nhận gửi tín hiệu khẩn cấp?" hoặc Agent hỏi bằng giọng nói.
 4. Chỉ khi người lái trả lời "Đồng ý" hoặc bấm nút trên vô lăng, luồng mới được resume (tiếp tục) và gọi lệnh.
+
+---
+
+## 📚 Nghiên cứu Tham khảo (Research Papers)
+*   **FunReason-MT: Overcoming Complexity Barrier in Multi-Turn Function Calling (2025)** ([arXiv:2510.24645](https://arxiv.org/pdf/2510.24645))
+    *   *Hỗ trợ cho:* Mục 2 (Hội thoại Nhiều lượt). Tập trung giải quyết trực tiếp bài toán thiếu tham số ở lượt hội thoại trước, giúp Agent nối chuỗi ngữ cảnh mượt mà để hỏi lại người dùng (ví dụ: "Gửi tin nhắn" -> "Gửi cho ai?") trước khi chính thức kích hoạt ToolNode.

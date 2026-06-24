@@ -29,3 +29,12 @@ Trợ lý cần đáp ứng được 4 nhóm nhu cầu chính của người dù
 *   **Action Intent:** Yêu cầu thực thi lệnh (Ví dụ: *"Bật điều hòa 24 độ"*). Luồng này bắt buộc phải kích hoạt Function Calling.
 *   **Knowledge/Query Intent:** Hỏi thông tin hoặc hỏi tình trạng (Ví dụ: *"Lốp xe bơm mấy cân là chuẩn?"*, *"Thời tiết hôm nay sao?"*). Luồng này kích hoạt công cụ tra cứu (RAG/Web Search).
 *   **Chit-chat Intent:** Trò chuyện phiếm (Ví dụ: *"Hôm nay bạn thấy thế nào?"*). Luồng này chỉ cần LLM trả lời trực tiếp mà không cần gọi hàm.
+
+---
+
+## 📚 Nghiên cứu Tham khảo (Research Papers)
+Khi thiết kế kiến trúc phân loại ý định (Intent) và luồng hoạt động tổng thể, hãy tham khảo:
+*   **xLAM: A Family of Large Action Models to Empower AI Agent Systems (2024)** ([arXiv:2409.03215](https://arxiv.org/pdf/2409.03215))
+    *   *Hỗ trợ cho:* Mục 1 và 4. Thay vì dùng LLM chung chung (General LLM), paper định nghĩa "Large Action Model" chuyên biệt cho tác vụ điều khiển (Action), giúp tăng độ chính xác tuyệt đối khi phân loại ý định và gọi hàm xe hơi.
+*   **LLM Multi-Agent Systems: Challenges and Open Problems (2024)** ([arXiv:2402.05120](https://arxiv.org/pdf/2402.05120))
+    *   *Hỗ trợ cho:* Mục 1 (Kiến trúc Lớp Tác nhân). Cập nhật mới nhất về việc thiết kế luồng đa tác nhân (Multi-agent Flow). Thay vì 1 Agent ôm đồm, hệ thống chia thành "Agent Điều hướng", "Agent Giải trí", và "Agent Điều phối" giúp dễ quản lý và debug hơn.

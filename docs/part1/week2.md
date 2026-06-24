@@ -35,3 +35,12 @@ Sử dụng cấu trúc `StateGraph` của LangGraph để theo dõi trạng th�
 *   Trợ lý có khả năng duy trì ngữ cảnh. Ví dụ:
     *   *Người dùng:* "Tìm cho tôi quán phở gần đây." (Agent gọi `navigation_poi_searcher`)
     *   *Người dùng:* "Dẫn đường đến quán thứ 2 đi." (Agent tự hiểu đích đến dựa vào lịch sử, không cần hỏi lại tên quán).
+
+---
+
+## 📚 Nghiên cứu Tham khảo (Research Papers)
+Khi lập trình phần Quản lý Trạng thái và System Prompt, code của bạn nên triển khai các khái niệm từ:
+*   **Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory (2025)** ([arXiv:2504.19413](https://arxiv.org/pdf/2504.19413))
+    *   *Hỗ trợ cho:* Mục 3 (Quản lý Trạng thái). Cung cấp kiến trúc "Tầng bộ nhớ" (Memory Layer) siêu việt, dễ triển khai mà không cần tới Knowledge Graph phức tạp. Hệ thống tự động trích xuất, hợp nhất (consolidate) và lưu trữ thói quen của tài xế vào cơ sở dữ liệu Vector để chữa bệnh "mất trí nhớ ngắn hạn" của LLM giữa các chuyến đi.
+*   **CoALM: Conversational Agentic Language Model (2025)** ([arXiv:2502.08820](https://arxiv.org/pdf/2502.08820))
+    *   *Hỗ trợ cho:* Mục 1 (Thiết kế System Prompt & Luồng). Giải quyết bài toán thực tế nan giải: làm sao để 1 Agent vừa giỏi nói chuyện phiếm thân thiện (Chit-chat) vừa giỏi gọi hàm chính xác (Agentic) mà không bị "rối trí".

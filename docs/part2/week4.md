@@ -40,3 +40,10 @@ Luồng thực thi không sử dụng các chuỗi trạng thái rời rạc th�
 2. `AIMessage` (có chứa thuộc tính `tool_calls`): Ý định gọi hàm do Agent quyết định.
 3. `ToolMessage`: Kết quả trả về thành công hoặc lỗi (`ValidationError`) từ ToolNode.
 4. `AIMessage`: Phản hồi cuối cùng trả về cho người lái xe sau khi lệnh đã hoàn tất.
+
+---
+
+## 📚 Nghiên cứu Tham khảo (Research Papers)
+Để lập trình cơ chế Validator và Agentic Retry mượt mà, hãy tham khảo giải pháp của:
+*   **FunReason: Enhancing LLMs' Function Calling via Self-Refinement (2025)** ([arXiv:2505.20192](https://arxiv.org/pdf/2505.20192))
+    *   *Hỗ trợ cho:* Mục 1 và Mục 3 (Cơ chế Validator và Auto-Retry). Minh họa cực kỳ dễ hiểu cơ chế **Agentic Retry**: Khi Pydantic ném lỗi (Validation Error), hệ thống không sập mà bắt LLM tự soi lại lỗi của mình (Self-Refinement) và sinh lại JSON chuẩn xác.

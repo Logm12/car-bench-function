@@ -23,3 +23,10 @@ Quá trình ghép nối các module thường phát sinh lỗi không lường t
 
 ## 3. Hoàn thiện Tài liệu Kỹ thuật nội bộ
 Đi đôi với việc gỡ lỗi, toàn bộ các quy trình thay đổi cấu trúc mã nguồn, tinh chỉnh Pydantic Field, hoặc cách bắt các mã lỗi mới (`ToolExecutionError`, `TimeoutError`) đều phải được cập nhật lại vào mã nguồn qua các Docstring để chuẩn bị cho giai đoạn bàn giao ở Tuần 6.
+
+---
+
+## 📚 Nghiên cứu Tham khảo (Research Papers)
+Khi chạy kiểm thử toàn trình đa công cụ, các chiến lược xử lý đồng thời được tham khảo từ:
+*   **CoALM: A Unified Conversational Agentic Language Model (2025)** ([arXiv:2502.08820](https://arxiv.org/pdf/2502.08820))
+    *   *Hỗ trợ cho:* Mục 1 và Mục 2 (Kiểm thử E2E và Debug). Bài toán gỡ lỗi trong môi trường thực tế khi LLM phải vừa thực thi nhiều lệnh cùng lúc (Parallel Tool Calling) vừa phải duy trì trạng thái trò chuyện mượt mà.
