@@ -2,6 +2,7 @@ import time
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Dict, List, Optional
+
 from src.tools.registry import registry
 from src.tools.validator import validate_arguments
 
@@ -27,6 +28,14 @@ class ToolExecutor:
         self.default_retry_delay_sec = default_retry_delay_sec
         self.status = STATUS_IDLE
 
+    @staticmethod
+    def _error_result(error_code: str, message: str) -> Dict[str, Any]:
+        return {
+            "status": "error",
+            "error_code": error_code,
+            "message": message,
+        }
+
     def execute(self, tool_name: str, arguments: Dict[str, Any], callback: Optional[Callable[[str, Dict[str, Any]], None]] = None) -> Dict[str, Any]:
         """
         Executes a registered tool by name with arguments.
@@ -36,7 +45,7 @@ class ToolExecutor:
             self.status = new_status
             if callback:
                 callback(new_status, meta or {})
-            logger.info(f"Tool '{tool_name}' Status: {new_status} | Meta: {meta}")
+            logger.info("Tool '%s' Status: %s | Meta: %s", tool_name, new_status, meta)
 
         update_status(STATUS_VALIDATING, {"arguments": arguments})
 
@@ -48,11 +57,7 @@ class ToolExecutor:
         if not schema or not tool_func:
             err_msg = f"Tool '{tool_name}' is not registered in the system."
             update_status(STATUS_FAILED, {"error": "TOOL_NOT_FOUND", "message": err_msg})
-            return {
-                "status": "error",
-                "error_code": "TOOL_NOT_FOUND",
-                "message": err_msg
-            }
+            return self._error_result("TOOL_NOT_FOUND", err_msg)
 
         # 2. Validate parameters against schema
         is_valid, error_msg, cleaned_args = validate_arguments(
@@ -62,11 +67,7 @@ class ToolExecutor:
         )
         if not is_valid:
             update_status(STATUS_FAILED, {"error": "INVALID_ARGUMENTS", "message": error_msg})
-            return {
-                "status": "error",
-                "error_code": "INVALID_ARGUMENTS",
-                "message": error_msg
-            }
+            return self._error_result("INVALID_ARGUMENTS", error_msg)
 
         # 3. Execution with Retry Logic
         update_status(STATUS_EXECUTING, {"cleaned_arguments": cleaned_args})
@@ -84,11 +85,7 @@ class ToolExecutor:
                 if isinstance(result, dict) and result.get("status") == "error":
                     err_msg = result.get("message", "Tool returned a business error.")
                     update_status(STATUS_FAILED, {"error": "TOOL_EXECUTION_ERROR", "message": err_msg})
-                    return {
-                        "status": "error",
-                        "error_code": "TOOL_EXECUTION_ERROR",
-                        "message": err_msg,
-                    }
+                    return self._error_result("TOOL_EXECUTION_ERROR", err_msg)
                 
                 # Successful execution
                 update_status(STATUS_SUCCESS, {"attempts": attempts, "result_summary": str(result)[:100]})
@@ -113,29 +110,17 @@ class ToolExecutor:
                     # Exceeded max retries
                     err_msg = f"Failed after {attempts} attempts. Last error: {str(e)}"
                     update_status(STATUS_FAILED, {"error": "EXECUTION_TIMEOUT", "message": err_msg})
-                    return {
-                        "status": "error",
-                        "error_code": "EXECUTION_TIMEOUT",
-                        "message": err_msg
-                    }
+                    return self._error_result("EXECUTION_TIMEOUT", err_msg)
                     
             except ValueError as e:
                 err_msg = f"Tool execution error: {str(e)}"
                 update_status(STATUS_FAILED, {"error": "TOOL_EXECUTION_ERROR", "message": err_msg})
-                return {
-                    "status": "error",
-                    "error_code": "TOOL_EXECUTION_ERROR",
-                    "message": err_msg
-                }
+                return self._error_result("TOOL_EXECUTION_ERROR", err_msg)
 
             except Exception as e:
                 err_msg = f"Fatal execution error: {str(e)}"
                 update_status(STATUS_FAILED, {"error": "EXECUTION_FAILED", "message": err_msg})
-                return {
-                    "status": "error",
-                    "error_code": "EXECUTION_FAILED",
-                    "message": err_msg,
-                }
+                return self._error_result("EXECUTION_FAILED", err_msg)
 
     def execute_many(self, tool_calls: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """Run independent tool groups concurrently and preserve input ordering."""

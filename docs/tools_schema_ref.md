@@ -20,6 +20,32 @@ Nguồn sự thật của schema là các Pydantic model trong `src/tools/models
 
 Tool cùng `concurrency_key` chạy tuần tự; các nhóm độc lập có thể chạy song song. `weather_assistant` và `web_search` vẫn trả dữ liệu mock.
 
+```mermaid
+flowchart TB
+    Registry[Tool Registry]
+    Registry --> Vehicle[Vehicle]
+    Registry --> Navigation[Navigation]
+    Registry --> Information[Information]
+    Registry --> Safety[Safety and charging]
+
+    Vehicle --> vehicle_control
+    Vehicle --> multimedia_control
+
+    Navigation --> navigation_route_planner
+    Navigation --> navigation_poi_searcher
+    Navigation --> traffic_monitor
+    Navigation --> navigation_map_view
+    Navigation --> saved_locations_manager
+
+    Information --> weather_assistant
+    Information --> web_search
+    Information --> vehicle_troubleshooter_kb
+
+    Safety --> charging_reservation_system
+    Safety --> valet_guardian
+    Safety --> emergency_sos_trigger
+```
+
 Để xem schema JSON thực tế:
 
 ```powershell

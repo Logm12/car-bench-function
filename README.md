@@ -4,14 +4,30 @@ Trợ lý xe hơi dùng LangGraph và NVIDIA NIM để quyết định khi nào 
 
 ## Luồng runtime
 
-```text
-Input Guard -> Mem0 Read -> When2Call Decision
-  -> ANSWER_DIRECTLY -> Agent
-  -> ASK_FOLLOW_UP -> Clarification
-  -> CANNOT_ANSWER_WITH_AVAILABLE_TOOLS -> Unsupported
-  -> CALL_TOOLS -> Constrained Selector -> Bound Agent
-       -> HITL Confirmation -> Executor -> Refinement -> Agent
-Output Guard -> Mem0 Write
+```mermaid
+flowchart TD
+    A[Input Guard] -->|safe| B[Mem0 Read]
+    A -->|blocked| Z[END]
+    B --> C[When2Call Decision]
+    C -->|ANSWER_DIRECTLY| D[Agent]
+    C -->|ASK_FOLLOW_UP| E[Clarification]
+    C -->|CANNOT_ANSWER_WITH_AVAILABLE_TOOLS| F[Unsupported]
+    C -->|CALL_TOOLS| G[Constrained Selector]
+    G -->|selected| D
+    G -->|ambiguous| E
+    G -->|no match| F
+    D -->|tool calls| H[HITL Confirmation]
+    D -->|final answer| I[Output Guard]
+    H -->|approved| J[Executor]
+    H -->|rejected or blocked| I
+    J --> K[Refinement]
+    K -->|retry| D
+    K -->|ask follow-up| E
+    K -->|done| I
+    E --> I
+    F --> I
+    I --> L[Mem0 Write]
+    L --> Z
 ```
 
 Decision Gate và Tool Selector là hai model call riêng. Chỉ schema của các tool được Selector chọn mới được truyền vào `bind_tools`; tên tool ngoài Registry bị Pydantic từ chối.
