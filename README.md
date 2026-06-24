@@ -77,7 +77,7 @@ python -m unittest discover -s tests -v
 python -m compileall -q src tests
 ```
 
-Unit test dùng model doubles, không cần API key. Các case đánh giá paper nằm trong `tests/fixtures/paper_eval_cases.json`; metric gồm decision accuracy, over-call, under-call và tool-selection precision/recall.
+Unit test dùng model doubles, không cần API key. Các case đánh giá model nằm trong `tests/fixtures/real_model_cases.json`; metric gồm decision accuracy, over-call, under-call và tool-selection precision/recall.
 
 ## Paper mapping
 

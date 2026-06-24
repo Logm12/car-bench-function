@@ -11,6 +11,6 @@ Các nhóm test chính:
 - Mem0 isolation và sensitive-data filtering.
 - Guard model fail-closed.
 
-`tests/fixtures/paper_eval_cases.json` bao phủ chit-chat, car knowledge, single-tool, multi-tool, clarification và unsupported request. Metric gồm decision accuracy, over-call, under-call, clarification, unsupported và tool-selection precision/recall/exact-match.
+`tests/fixtures/real_model_cases.json` bao phủ chit-chat, car knowledge, single-tool, multi-tool, clarification và unsupported request. Metric gồm decision accuracy, over-call, under-call, clarification, unsupported và tool-selection precision/recall/exact-match.
 
 [CoALM](https://arxiv.org/abs/2502.08820) chỉ là design reference cho eval kết hợp conversational và agentic behavior.
