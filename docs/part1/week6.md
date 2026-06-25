@@ -3,8 +3,8 @@
 Graph hiện tại:
 
 ```text
-Input Guard -> Memory Read -> Decision -> Selector -> Agent
-                                     \-> Clarification/Unsupported
+Input Guard -> Memory Read -> Decision -> Agent
+                           \-> Clarification/Unsupported
 Agent -> Confirmation -> Tools -> Refinement -> Agent
 Final response -> Output Guard -> Memory Write
 ```
@@ -13,4 +13,4 @@ Final response -> Output Guard -> Memory Write
 
 NVIDIA NIM được gọi qua `ChatOpenAI` với endpoint OpenAI-compatible. Import module và unit test không tạo network request.
 
-Các tên ReAct, MRKL, Self-Refine, When2Call, Llama Guard, Mem0 và ToolSword chỉ xuất hiện ở module/tài liệu có mapping cụ thể; system prompt không còn được dùng để giả lập việc triển khai paper.
+Các paper liên quan được ghi rõ trong [paper implementation matrix](../paper_implementation_matrix.md).

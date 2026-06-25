@@ -55,11 +55,11 @@ const statusMeta = {
 };
 
 const eventMeta = {
-  called: { label: "Called", variant: "success", icon: CheckCircle2, color: "text-emerald-500", bg: "bg-emerald-50", border: "bg-emerald-400" },
-  selected: { label: "Selected", variant: "info", icon: Wrench, color: "text-blue-500", bg: "bg-blue-50", border: "bg-blue-400" },
-  requires_confirmation: { label: "Confirm", variant: "warning", icon: ShieldAlert, color: "text-amber-500", bg: "bg-amber-50", border: "bg-amber-400" },
-  clarification: { label: "Needs info", variant: "warning", icon: HelpCircle, color: "text-orange-500", bg: "bg-orange-50", border: "bg-orange-400" },
-  failed: { label: "Failed", variant: "danger", icon: ShieldAlert, color: "text-red-500", bg: "bg-red-50", border: "bg-red-400" },
+  called: { label: "Đã gọi", variant: "success", icon: CheckCircle2, color: "text-emerald-500", bg: "bg-emerald-50", border: "bg-emerald-400" },
+  selected: { label: "Đã chọn", variant: "info", icon: Wrench, color: "text-blue-500", bg: "bg-blue-50", border: "bg-blue-400" },
+  requires_confirmation: { label: "Xác nhận", variant: "warning", icon: ShieldAlert, color: "text-amber-500", bg: "bg-amber-50", border: "bg-amber-400" },
+  clarification: { label: "Cần hỏi", variant: "warning", icon: HelpCircle, color: "text-orange-500", bg: "bg-orange-50", border: "bg-orange-400" },
+  failed: { label: "Lỗi", variant: "danger", icon: ShieldAlert, color: "text-red-500", bg: "bg-red-50", border: "bg-red-400" },
 };
 
 const flowMeta = {
@@ -71,12 +71,12 @@ const flowMeta = {
 };
 
 const PROCESSING_STEPS = [
-  "Input guard",
-  "Memory read",
-  "Decision",
-  "Tool selection",
-  "Agent / tool call",
-  "Output guard",
+  "Kiểm tra đầu vào",
+  "Đọc bộ nhớ",
+  "Quyết định",
+  "Chọn công cụ",
+  "Gọi công cụ",
+  "Kiểm tra đầu ra",
 ];
 
 const COMPACT_FLOW_STATUSES = new Set([
@@ -274,13 +274,13 @@ function makeAgentFlow(message) {
     if (finalStatus === "blocked") {
       return [
         {
-          label: "Input guard",
+          label: "Kiểm tra đầu vào",
           status: inputGuard.decision,
           tone: "danger",
           detail: inputGuard.reason || message.content,
         },
         {
-          label: "Final response",
+          label: "Phản hồi cuối",
           status: finalStatus,
           tone: "danger",
           detail: message.content,
@@ -291,13 +291,13 @@ function makeAgentFlow(message) {
     if (finalStatus === "clarification_required") {
       return [
         {
-          label: "Decision",
+          label: "Quyết định",
           status: decisionOutput.choice || "ASK_FOLLOW_UP",
           tone: "warning",
           detail: decisionOutput.clarification_question || message.content,
         },
         {
-          label: "Final response",
+          label: "Phản hồi cuối",
           status: finalStatus,
           tone: "warning",
           detail: message.content,
@@ -307,15 +307,15 @@ function makeAgentFlow(message) {
 
     return [
       {
-        label: finalStatus === "unsupported" ? "Decision" : "Error",
+        label: finalStatus === "unsupported" ? "Quyết định" : "Lỗi",
         status: finalStatus === "unsupported" ? (decisionOutput.choice || "NO_MATCH") : (message.lastError?.code || "failed"),
-        tone: finalStatus === "unsupported" ? "muted" : "danger",
+        tone: "danger",
         detail: message.lastError?.message || decisionOutput.reason || message.content,
       },
       {
-        label: "Final response",
+        label: "Phản hồi cuối",
         status: finalStatus,
-        tone: finalStatus === "unsupported" ? "muted" : "danger",
+        tone: "danger",
         detail: message.content,
       },
     ];
@@ -323,39 +323,39 @@ function makeAgentFlow(message) {
 
   const steps = [
     {
-      label: "Input guard",
+      label: "Kiểm tra đầu vào",
       status: inputGuard.decision,
       tone: inputGuard.decision === "unsafe" ? "danger" : "safe",
       detail: inputGuard.reason,
       json: inputGuard,
     },
     {
-      label: "Memory read",
-      status: hasMemory ? "Retrieved" : "No context",
+      label: "Đọc bộ nhớ",
+      status: hasMemory ? "Đã tải" : "Không có",
       tone: hasMemory ? "info" : "muted",
       detail: formatMemoryContext(message.memoryContext),
       json: message.memoryContext ? { memoryContext: message.memoryContext } : null,
     },
     {
-      label: "Decision",
+      label: "Quyết định",
       status: decisionOutput.choice || "-",
       tone: decisionOutput.choice === "ASK_FOLLOW_UP" ? "warning" : "info",
-      detail: decisionOutput.reason || (missingInfo.length ? `Missing information: ${formatFlowValue(missingInfo)}` : "No missing information."),
+      detail: decisionOutput.reason || (missingInfo.length ? `Thiếu thông tin: ${formatFlowValue(missingInfo)}` : "Không thiếu thông tin."),
       json: decisionOutput,
     },
     {
-      label: "Tool selection",
+      label: "Chọn công cụ",
       status: selectorOutput.status || "NO_MATCH",
       tone: selectorOutput.status === "AMBIGUOUS" ? "warning" : selectedTools.length ? "info" : "muted",
-      detail: selectorOutput.reason || (selectedTools.length ? formatFlowValue(selectedTools) : "The agent did not select a tool for this turn."),
+      detail: selectorOutput.reason || (selectedTools.length ? formatFlowValue(selectedTools) : "Agent không chọn công cụ nào."),
       json: selectorOutput,
     },
   ];
 
   if (message.confirmation) {
     steps.push({
-      label: "Confirmation",
-      status: "Waiting approval",
+      label: "Xác nhận",
+      status: "Chờ duyệt",
       tone: "warning",
       detail: formatFlowValue(message.confirmation.tool_calls || message.confirmation),
       json: message.confirmation,
@@ -364,8 +364,8 @@ function makeAgentFlow(message) {
 
   if (toolEvents.length) {
     steps.push({
-      label: "Tool execution",
-      status: `${toolEvents.length} call${toolEvents.length > 1 ? "s" : ""}`,
+      label: "Chạy công cụ",
+      status: `${toolEvents.length} lượt gọi`,
       tone: "safe",
       detail: toolEvents.map((tool) => `${tool.name}: ${tool.status}`).join("\n"),
       toolEvents,
@@ -373,8 +373,8 @@ function makeAgentFlow(message) {
     });
   } else if (pendingIntent) {
     steps.push({
-      label: "Pending intent",
-      status: "Waiting user",
+      label: "Ý định đang chờ",
+      status: "Chờ người dùng",
       tone: "warning",
       detail: formatFlowValue(pendingIntent),
       json: pendingIntent,
@@ -383,16 +383,16 @@ function makeAgentFlow(message) {
 
   if (message.lastError || retryCount > 0) {
     steps.push({
-      label: "Retry / error",
-      status: message.lastError?.code || `${retryCount} retries`,
+      label: "Thử lại / Lỗi",
+      status: message.lastError?.code || `${retryCount} lần thử lại`,
       tone: message.lastError ? "danger" : "warning",
-      detail: message.lastError?.message || `Retry count: ${retryCount}`,
+      detail: message.lastError?.message || `Số lần thử lại: ${retryCount}`,
       json: message.lastError || { retryCount },
     });
   }
 
   steps.push({
-    label: "Output guard",
+    label: "Kiểm tra đầu ra",
     status: outputGuard.decision,
     tone: outputGuard.decision === "unsafe" ? "danger" : "safe",
     detail: outputGuard.reason,
@@ -400,7 +400,7 @@ function makeAgentFlow(message) {
   });
 
   steps.push({
-    label: "Final response",
+    label: "Phản hồi cuối",
     status: finalStatus,
     tone: finalStatus === "failed" || finalStatus === "blocked" ? "danger" : "safe",
     detail: message.content,
@@ -475,7 +475,7 @@ function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
             <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-50 text-blue-600">
               <MessageSquareText className="h-3 w-3" />
             </div>
-            Agent flow: {agentFlow.length} steps
+            Tiến trình: {agentFlow.length} bước
             {toolsExpanded ? <ChevronDown className="ml-1 h-3.5 w-3.5 text-slate-400" /> : <ChevronRight className="ml-1 h-3.5 w-3.5 text-slate-400" />}
           </button>
           
@@ -505,7 +505,7 @@ function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
                       ) : null}
                       {step.json ? (
                         <div className="ml-7 mt-2.5">
-                          <div className="mb-1 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Output JSON</div>
+                          <div className="mb-1 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Đầu ra JSON</div>
                           <pre className="max-h-48 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-2 font-mono text-[11px] text-slate-700 shadow-sm">
                             {JSON.stringify(step.json, null, 2)}
                           </pre>
@@ -560,12 +560,12 @@ function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
       <div
         className={
           isUser
-            ? "max-w-[82%] rounded-2xl rounded-tr-sm bg-slate-950 px-4 py-3 text-sm leading-6 text-white shadow-sm"
-            : "max-w-[82%] rounded-2xl rounded-tl-sm border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-800 shadow-sm"
+            ? "max-w-[82%] rounded-2xl rounded-tr-sm bg-gradient-to-br from-indigo-600 to-blue-600 px-5 py-3.5 text-sm leading-6 text-white shadow-md shadow-blue-500/20 ring-1 ring-inset ring-white/10 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/30"
+            : "max-w-[82%] rounded-2xl rounded-tl-sm border border-slate-100 bg-gradient-to-br from-white to-slate-50/90 px-5 py-3.5 text-sm leading-6 text-slate-800 shadow-md backdrop-blur-sm transition-all duration-300 hover:shadow-lg hover:border-indigo-100"
         }
       >
-        <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold opacity-70">
-          {isUser ? <UserRound className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
+        <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold opacity-90">
+          {isUser ? <UserRound className="h-3.5 w-3.5 text-indigo-200" /> : <Bot className="h-3.5 w-3.5 text-indigo-500" />}
           {isUser ? "Bạn" : "Agent"}
           {message.status ? (
             <Badge variant={statusMeta[message.status]?.variant || "secondary"} className="px-1.5 py-0 text-[10px] uppercase tracking-wider">

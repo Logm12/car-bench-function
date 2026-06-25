@@ -4,7 +4,7 @@
 
 `ToolDefinition` gom callable, schema, Pydantic model, read-only flag, concurrency key và confirmation policy. API decorator cũ `@register_tool(schema)` vẫn được giữ để không phá test/custom tools.
 
-`list_schemas(names)` chỉ trả schema thuộc exact allowlist do Selector tạo. Đây là ranh giới ngăn Agent nhìn thấy tool không liên quan.
+`list_schemas(names)` chỉ trả schema thuộc exact allowlist do Decision step tạo. Agent không bind các tool ngoài allowlist.
 
 ## Executor
 

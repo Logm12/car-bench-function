@@ -401,7 +401,7 @@ export default function Home() {
                     <Menu className="h-4 w-4" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-[320px] sm:w-[360px] p-0 border-l border-slate-200">
+                <SheetContent side="right" className="w-[320px] sm:w-[420px] p-0 border-l border-slate-200">
                   <div className="h-full flex flex-col bg-slate-50 overflow-hidden">
                     {sidebarContent}
                   </div>
@@ -427,7 +427,7 @@ export default function Home() {
           </div>
         </section>
 
-        <aside className="w-[360px] h-full shrink-0 overflow-hidden border-l border-slate-200 hidden xl:flex flex-col bg-slate-50">
+        <aside className="w-[420px] h-full shrink-0 overflow-hidden border-l border-slate-200 hidden xl:flex flex-col bg-slate-50">
           {sidebarContent}
         </aside>
       </div>

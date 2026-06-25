@@ -2,10 +2,11 @@
 
 Nguồn sự thật của schema là các Pydantic model trong `src/tools/models.py`. Registry sinh OpenAI-compatible JSON Schema từ các model này.
 
-Thiết kế hiện tại tách nhóm vehicle thành các tool nhỏ theo miền thao tác. Cách này giúp Tool Selector chọn đúng khả năng đang có, tránh một tool quá rộng nhận mọi tham số xe.
+Nhóm vehicle được tách thành các tool nhỏ theo miền thao tác. Decision step chọn đúng tool theo description và schema arguments trong Registry.
 
 | Tool | Read-only | Concurrency key | Cần xác nhận |
 |---|---:|---|---|
+| `battery_soc` | Có | `vehicle` | Không |
 | `climate_control` | Không | `vehicle` | Không |
 | `seat_control` | Không | `vehicle` | Không |
 | `body_control` | Không | `vehicle` | Không |
@@ -32,6 +33,7 @@ Tool cùng `concurrency_key` chạy tuần tự; các nhóm độc lập có th�
 
 | Tool | Phạm vi |
 |---|---|
+| `battery_soc` | Mức pin, tầm hoạt động ước tính, trạng thái sạc |
 | `climate_control` | Điều hòa, nhiệt độ, quạt, sấy kính, hướng gió, lấy gió trong, sưởi vô lăng |
 | `seat_control` | Sưởi ghế, làm mát ghế, massage ghế |
 | `body_control` | Cửa kính, cửa sổ trời, rèm cửa sổ trời, gương, khóa, cốp, cổng sạc |
@@ -51,6 +53,7 @@ flowchart TB
     Registry --> Safety[Safety and charging]
 
     Vehicle --> climate_control
+    Vehicle --> battery_soc
     Vehicle --> seat_control
     Vehicle --> body_control
     Vehicle --> light_control

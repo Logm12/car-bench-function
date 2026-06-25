@@ -16,4 +16,4 @@ Connector trả `confirmation_required`; `resume(approved, thread_id)` tiếp t�
 
 ## Paper liên quan
 
-[When2Call](https://arxiv.org/abs/2504.18851) cung cấp nhãn `ASK_FOLLOW_UP` cho request thiếu thông tin. [ReAct](https://arxiv.org/abs/2210.03629) cung cấp cách nhìn runtime cho vòng lặp user-state-tool-observation. Pending-state graph là runtime adaptation, không phải reproduction training pipeline.
+[When2Call](https://arxiv.org/abs/2504.18851) cung cấp nhãn `ASK_FOLLOW_UP` cho request thiếu thông tin. [ReAct](https://arxiv.org/abs/2210.03629) mô tả vòng lặp user-state-tool-observation.

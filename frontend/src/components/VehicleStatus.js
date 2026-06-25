@@ -121,7 +121,7 @@ function formatTemp(value) {
 }
 
 function formatBool(value) {
-  return value ? "On" : "Off";
+  return value ? "Bật" : "Tắt";
 }
 
 function formatValue(value, suffix = "") {
@@ -192,12 +192,12 @@ export default function VehicleStatus({ state, driverId, onDriverIdChange, vehic
           <div className="min-w-0">
             <CardTitle className="flex items-center gap-2 text-base">
               <CarFront className="h-5 w-5 text-blue-600" />
-              Vehicle
+              Thông tin Xe
             </CardTitle>
-            <CardDescription className="mt-1 leading-5">Context sent with the agent turn</CardDescription>
+            <CardDescription className="mt-1 leading-5">Dữ liệu xe tại thời điểm tương tác</CardDescription>
           </div>
           <Badge variant={statusVariant[snapshot.status] || "secondary"} className="shrink-0">
-            {snapshot.status || "idle"}
+            {snapshot.status || "sẵn sàng"}
           </Badge>
         </div>
       </CardHeader>
@@ -206,7 +206,7 @@ export default function VehicleStatus({ state, driverId, onDriverIdChange, vehic
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 shadow-sm">
           <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase text-slate-500" htmlFor="driver-id">
             <UserRound className="h-3.5 w-3.5" />
-            Driver state
+            Hồ sơ thiết lập
           </label>
           <select
             id="driver-id"
@@ -224,57 +224,57 @@ export default function VehicleStatus({ state, driverId, onDriverIdChange, vehic
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <SummaryTile icon={BatteryCharging} label="Battery" value={formatPercent(data.battery)} helper="SOC" className="bg-emerald-100 text-emerald-700" />
-          <SummaryTile icon={Gauge} label="Range" value={`${formatValue(data.range)} km`} helper="Estimated" className="bg-blue-100 text-blue-700" />
-          <SummaryTile icon={Thermometer} label="Cabin" value={formatTemp(climate.temp_driver)} helper={`P ${formatTemp(climate.temp_passenger)}`} className="bg-orange-100 text-orange-700" />
-          <SummaryTile icon={doorsLocked ? Lock : Unlock} label="Doors" value={doorsLocked ? "Locked" : "Unlocked"} helper={data.stateId} className={doorsLocked ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"} />
+          <SummaryTile icon={BatteryCharging} label="Pin" value={formatPercent(data.battery)} helper="SOC" className="bg-emerald-100 text-emerald-700" />
+          <SummaryTile icon={Gauge} label="Phạm vi" value={`${formatValue(data.range)} km`} helper="Ước lượng" className="bg-blue-100 text-blue-700" />
+          <SummaryTile icon={Thermometer} label="Nhiệt độ" value={formatTemp(climate.temp_driver)} helper={`Phụ ${formatTemp(climate.temp_passenger)}`} className="bg-orange-100 text-orange-700" />
+          <SummaryTile icon={doorsLocked ? Lock : Unlock} label="Cửa xe" value={doorsLocked ? "Đã khóa" : "Mở khóa"} helper={data.stateId} className={doorsLocked ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"} />
         </div>
 
         {!compactTurn ? (
           <>
-            <InfoSection icon={Fan} title="Climate">
+            <InfoSection icon={Fan} title="Điều hòa">
               <InfoItem label="AC" value={formatBool(climate.ac_on)} />
-              <InfoItem label="Fan" value={formatValue(climate.fan_speed)} />
-              <InfoItem label="Direction" value={formatValue(climate.fan_direction)} />
-              <InfoItem label="Defrost" value={formatBool(climate.defrost)} />
-              <InfoItem label="Recirc" value={formatBool(climate.recirculation)} />
-              <InfoItem label="Steering heat" value={formatBool(climate.steering_heat)} />
+              <InfoItem label="Mức quạt" value={formatValue(climate.fan_speed)} />
+              <InfoItem label="Hướng gió" value={formatValue(climate.fan_direction)} />
+              <InfoItem label="Sấy kính" value={formatBool(climate.defrost)} />
+              <InfoItem label="Lấy gió trong" value={formatBool(climate.recirculation)} />
+              <InfoItem label="Sưởi vô lăng" value={formatBool(climate.steering_heat)} />
             </InfoSection>
 
-            <InfoSection icon={PanelTopOpen} title="Body and Windows">
-              <InfoItem label="Driver win" value={formatPercent(windows.driver)} />
-              <InfoItem label="Passenger win" value={formatPercent(windows.passenger)} />
-              <InfoItem label="Rear L win" value={formatPercent(windows.rear_left)} />
-              <InfoItem label="Rear R win" value={formatPercent(windows.rear_right)} />
-              <InfoItem label="Sunroof" value={formatPercent(data.body?.sunroof)} />
-              <InfoItem label="Sunshade" value={formatPercent(windows.sunroof_shade)} />
-              <InfoItem label="Mirror L/R" value={`${data.body?.mirrors?.left} / ${data.body?.mirrors?.right}`} />
-              <InfoItem label="Trunk/Port" value={`${data.body?.trunk} / ${data.body?.charge_port}`} />
+            <InfoSection icon={PanelTopOpen} title="Thân vỏ & Cửa sổ">
+              <InfoItem label="Kính tài xế" value={formatPercent(windows.driver)} />
+              <InfoItem label="Kính phụ" value={formatPercent(windows.passenger)} />
+              <InfoItem label="Kính sau T" value={formatPercent(windows.rear_left)} />
+              <InfoItem label="Kính sau P" value={formatPercent(windows.rear_right)} />
+              <InfoItem label="Cửa sổ trời" value={formatPercent(data.body?.sunroof)} />
+              <InfoItem label="Rèm che nắng" value={formatPercent(windows.sunroof_shade)} />
+              <InfoItem label="Gương Trái/Phải" value={`${data.body?.mirrors?.left} / ${data.body?.mirrors?.right}`} />
+              <InfoItem label="Cốp/Cổng sạc" value={`${data.body?.trunk} / ${data.body?.charge_port}`} />
             </InfoSection>
 
-            <InfoSection icon={Armchair} title="Seats">
-              <SeatItem label="Driver" seat={data.seats?.driver} />
-              <SeatItem label="Passenger" seat={data.seats?.passenger} />
-              <SeatItem label="Rear left" seat={data.seats?.rear_left} />
-              <SeatItem label="Rear right" seat={data.seats?.rear_right} />
+            <InfoSection icon={Armchair} title="Ghế ngồi">
+              <SeatItem label="Tài xế" seat={data.seats?.driver} />
+              <SeatItem label="Ghế phụ" seat={data.seats?.passenger} />
+              <SeatItem label="Sau trái" seat={data.seats?.rear_left} />
+              <SeatItem label="Sau phải" seat={data.seats?.rear_right} />
             </InfoSection>
 
-            <InfoSection icon={Lightbulb} title="Lights and Display">
-              <InfoItem label="Ambient" value={formatValue(data.lights?.ambient)} />
-              <InfoItem label="Cabin" value={formatValue(data.lights?.cabin_light)} />
-              <InfoItem label="Headlight" value={formatValue(data.lights?.headlight)} />
-              <InfoItem label="Fog" value={formatValue(data.lights?.fog_light)} />
-              <InfoItem label="Display" value={formatPercent(data.display?.brightness)} />
-              <InfoItem label="Source" value={data.source || "runtime"} />
+            <InfoSection icon={Lightbulb} title="Đèn & Màn hình">
+              <InfoItem label="Đèn viền" value={formatValue(data.lights?.ambient)} />
+              <InfoItem label="Đèn trần" value={formatValue(data.lights?.cabin_light)} />
+              <InfoItem label="Đèn pha" value={formatValue(data.lights?.headlight)} />
+              <InfoItem label="Đèn gầm" value={formatValue(data.lights?.fog_light)} />
+              <InfoItem label="Màn hình" value={formatPercent(data.display?.brightness)} />
+              <InfoItem label="Nguồn cấp" value={data.source || "runtime"} />
             </InfoSection>
 
-            <InfoSection icon={Wind} title="Drive and Comfort">
-              <InfoItem label="Drive mode" value={formatValue(data.drive?.drive_mode)} />
-              <InfoItem label="Regen" value={formatValue(data.drive?.regen_brake)} />
-              <InfoItem label="ADAS" value={formatValue(data.drive?.adas_settings)} />
-              <InfoItem label="Perfume" value={formatValue(data.comfort?.perfume_diffuser)} />
-              <InfoItem label="Privacy" value={formatBool(data.comfort?.privacy_mode)} />
-              <InfoItem label="Thread" value={snapshot.threadId || "New"} />
+            <InfoSection icon={Wind} title="Lái & Tiện ích">
+              <InfoItem label="Chế độ lái" value={formatValue(data.drive?.drive_mode)} />
+              <InfoItem label="Phanh tái sinh" value={formatValue(data.drive?.regen_brake)} />
+              <InfoItem label="Trợ lái ADAS" value={formatValue(data.drive?.adas_settings)} />
+              <InfoItem label="Nước hoa" value={formatValue(data.comfort?.perfume_diffuser)} />
+              <InfoItem label="Riêng tư" value={formatBool(data.comfort?.privacy_mode)} />
+              <InfoItem label="Phiên (Thread)" value={snapshot.threadId || "Mới"} />
             </InfoSection>
           </>
         ) : null}
@@ -282,21 +282,21 @@ export default function VehicleStatus({ state, driverId, onDriverIdChange, vehic
         <section className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
           <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase text-slate-500">
             <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
-            Agent
+            Tác tử Agent
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <InfoItem label="Decision" value={snapshot.decision || "None"} />
-            <InfoItem label="State" value={data.stateId || "Unknown"} />
+            <InfoItem label="Quyết định" value={snapshot.decision || "Không"} />
+            <InfoItem label="Trạng thái" value={data.stateId || "Không rõ"} />
           </div>
           {compactTurn ? (
             <div className="mt-2 rounded-md bg-slate-50 px-2.5 py-2 text-xs font-medium leading-5 text-slate-600">
-              {snapshot.message || "No vehicle tool was executed for this turn."}
+              {snapshot.message || "Không có công cụ xe nào được gọi trong lượt này."}
             </div>
           ) : null}
           {!compactTurn ? <div className="mt-2 border-t border-slate-100 pt-2">
             <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase text-slate-500">
               <Sparkles className="h-3.5 w-3.5" />
-              Selected tools
+              Công cụ đã chọn
             </div>
             <div className="flex flex-wrap gap-1.5">
               {selectedTools.length ? (

@@ -1,6 +1,6 @@
 # Car Agent Function Calling
 
-Trợ lý xe hơi dùng LangGraph và NVIDIA NIM để quyết định khi nào cần tool, chọn đúng tool, xác thực tham số và thực thi qua lớp Registry - Validator - Executor.
+Trợ lý xe hơi dùng LangGraph và NVIDIA NIM để xử lý hội thoại, gọi tool, xác thực tham số và thực thi qua lớp Registry - Validator - Executor.
 
 ## Luồng runtime
 
@@ -27,7 +27,7 @@ flowchart TD
     L --> Z
 ```
 
-Decision step gộp routing và tool selection trong một model call. Chỉ schema của các tool được decision chọn mới được truyền vào `bind_tools`; tên tool ngoài Registry bị Pydantic từ chối.
+Decision step trả về hướng xử lý và danh sách tool cần dùng trong cùng một model call. Agent chỉ nhận schema của các tool đã được chọn; tên tool ngoài Registry bị Pydantic từ chối.
 
 ## Danh mục tool
 
@@ -149,9 +149,45 @@ python -m compileall -q src tests
 
 Unit test dùng model doubles, không cần API key. Các case đánh giá model nằm trong `tests/fixtures/real_model_cases.json`; metric gồm decision accuracy, over-call, under-call và tool-selection precision/recall.
 
+## Sinh mock data
+
+Mock data nằm trong `tests/fixtures/mock_data/`. Các file JSONL mô tả dữ liệu môi trường cho tool: weather, POI, media, charging station, saved places, troubleshooting KB, emergency contacts và vehicle state.
+
+Các script generator nằm trong `scripts/generate_mock_data/`. Những script dùng LLM cần `.env` có `NVIDIA_API_KEY` và package `tqdm`:
+
+```powershell
+python scripts/generate_mock_data/gen_weather.py
+python scripts/generate_mock_data/gen_pois.py
+python scripts/generate_mock_data/gen_saved_places.py
+python scripts/generate_mock_data/gen_locations.py
+python scripts/generate_mock_data/gen_music.py
+python scripts/generate_mock_data/gen_charging_stations.py
+python scripts/generate_mock_data/gen_emergency_contacts.py
+python scripts/generate_mock_data/gen_troubleshoot_kb.py
+python scripts/generate_mock_data/gen_vehicle_state.py
+```
+
+Output chính:
+
+- `tests/fixtures/mock_data/information/weather.jsonl`
+- `tests/fixtures/mock_data/navigation/pois.jsonl`
+- `tests/fixtures/mock_data/navigation/saved_places.jsonl`
+- `tests/fixtures/mock_data/navigation/locations.jsonl`
+- `tests/fixtures/mock_data/multimedia/music.jsonl`
+- `tests/fixtures/mock_data/vehicle/charging_stations.jsonl`
+- `tests/fixtures/mock_data/vehicle/emergency_contacts.jsonl`
+- `tests/fixtures/mock_data/vehicle/troubleshoot_kb.jsonl`
+- `tests/fixtures/mock_data/vehicle/vehicle_state.jsonl`
+
+Verify format mock data sau khi sinh:
+
+```powershell
+python -m pytest tests/test_mock_data_format.py
+```
+
 ## Sinh synthetic tasks
 
-Generator sinh task theo registry/schema hiện tại, bao phủ toàn bộ 20 tool, có cả single-tool lẫn multi-tool cases, và có suite riêng cho guardrails. Mặc định script chạy deterministic, không cần API key; thêm `--use-llm` nếu muốn dùng NVIDIA NIM để paraphrase `simulated_input`.
+Generator sinh task theo registry/schema hiện tại. Mỗi task có `task_id`, `task_type`, `persona`, `instruction`, `context_init_config`, `actions` và `simulated_input`; hallucination có thêm `removed_part`. Bộ task bao phủ 20 tool, gồm single-tool, multi-tool, disambiguation, hallucination và guardrail cases. Mặc định script chạy deterministic, không cần API key; thêm `--use-llm` nếu muốn dùng NVIDIA NIM để paraphrase `simulated_input`.
 
 Chạy base trước:
 
@@ -188,4 +224,4 @@ python -m pytest tests/test_synthetic_tasks_format.py
 
 ## Paper mapping
 
-Chi tiết artifact, commit và mức fidelity nằm tại [docs/paper_implementation_matrix.md](docs/paper_implementation_matrix.md). Dự án chỉ áp dụng runtime behavior liên quan; không fine-tune hoặc tuyên bố reproduce training của các paper.
+Chi tiết paper, artifact và phạm vi áp dụng nằm tại [docs/paper_implementation_matrix.md](docs/paper_implementation_matrix.md).

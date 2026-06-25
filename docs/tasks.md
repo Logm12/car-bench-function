@@ -3,7 +3,7 @@
 ## Agent Layer
 
 - [x] Input/output Guard adapter qua NVIDIA NIM.
-- [x] When2Call Decision Gate và constrained Tool Selector.
+- [x] Decision step gộp When2Call và tool selection.
 - [x] Dynamic binding theo exact tool allowlist.
 - [x] Self-Refine-style bounded refinement.
 - [x] Pending intent và clarification nhiều lượt.
@@ -14,7 +14,7 @@
 ## Tool Call Layer
 
 - [x] Registry metadata và schema filtering.
-- [x] Pydantic models cho 19 tool.
+- [x] Pydantic models cho 20 tool.
 - [x] Conditional validation theo action.
 - [x] Business-error normalization và timeout retry.
 - [x] Parallel execution theo concurrency group.

@@ -15,4 +15,4 @@ Mem0 được bật bằng `MEM0_ENABLED=true`. Unit test dùng backend giả v�
 
 ## ReAct và MRKL
 
-[ReAct](https://arxiv.org/abs/2210.03629) và [MRKL Systems](https://arxiv.org/abs/2205.00445) được dùng làm reference cho việc thống nhất hội thoại trực tiếp, memory context và tool calling trong cùng graph runtime. Dự án không train hoặc fine-tune theo các paper này.
+[ReAct](https://arxiv.org/abs/2210.03629) và [MRKL Systems](https://arxiv.org/abs/2205.00445) là paper nền cho luồng hội thoại, memory context và tool calling trong cùng graph runtime.

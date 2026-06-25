@@ -5,7 +5,7 @@ Unit test dùng fake structured LLM, fake guard và fake memory nên chạy khô
 Các nhóm test chính:
 
 - Bốn lựa chọn When2Call và fallback khi output sai.
-- Selector single/multi-tool và tên tool hallucinated.
+- Decision single/multi-tool và tên tool hallucinated.
 - Pydantic validation, conditional fields và business errors.
 - LangGraph interrupt/resume cho tool rủi ro.
 - Mem0 isolation và sensitive-data filtering.
@@ -13,4 +13,4 @@ Các nhóm test chính:
 
 `tests/fixtures/real_model_cases.json` bao phủ chit-chat, car knowledge, single-tool, multi-tool, clarification và unsupported request. Metric gồm decision accuracy, over-call, under-call, clarification, unsupported và tool-selection precision/recall/exact-match.
 
-[ReAct](https://arxiv.org/abs/2210.03629) và [ToolSword](https://arxiv.org/abs/2402.10753) là reference cho eval kết hợp conversational, agentic behavior và rủi ro tool-use safety.
+[ReAct](https://arxiv.org/abs/2210.03629) và [ToolSword](https://arxiv.org/abs/2402.10753) là paper nền cho eval hội thoại, agentic behavior và rủi ro tool-use safety.

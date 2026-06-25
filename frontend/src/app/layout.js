@@ -1,14 +1,15 @@
-import { Inter, Fira_Code } from "next/font/google";
+import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const inter = Be_Vietnam_Pro({
   variable: "--font-inter",
+  weight: ["300", "400", "500", "600", "700"],
   subsets: ["latin", "vietnamese"],
 });
 
-const firaCode = Fira_Code({
+const firaCode = JetBrains_Mono({
   variable: "--font-fira-code",
-  subsets: ["latin"],
+  subsets: ["latin", "vietnamese"],
 });
 
 export const metadata = {
