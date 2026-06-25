@@ -62,6 +62,8 @@ def expected_decision(case):
 
 
 def expected_tools(case):
+    if expected_decision(case) != "CALL_TOOLS":
+        return []
     actions = json.loads(case.get("actions", "[]"))
     return [action["name"] for action in actions if action.get("name")]
 

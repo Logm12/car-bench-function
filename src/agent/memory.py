@@ -91,6 +91,25 @@ class MemoryService:
             logger.warning("Mem0 search failed: %s", exc)
             return ""
 
+    def get_all(self, driver_id: str) -> List[str]:
+        if not self.enabled or not driver_id:
+            return []
+        try:
+            result = self._client().get_all(filters={"user_id": driver_id})
+            records = result.get("results", []) if isinstance(result, dict) else result
+            memories: List[str] = []
+            for record in records or []:
+                if isinstance(record, dict):
+                    text = record.get("memory") or record.get("text")
+                else:
+                    text = str(record)
+                if text:
+                    memories.append(text)
+            return memories
+        except Exception as exc:
+            logger.warning("Mem0 get_all failed: %s", exc)
+            return []
+
     def remember(self, user_text: str, assistant_text: str, driver_id: str) -> bool:
         if not self.enabled or not driver_id:
             return False

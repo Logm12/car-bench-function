@@ -5,6 +5,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, Iterable, List
 
+from tqdm import tqdm
+
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8")
@@ -21,6 +23,7 @@ from scripts.test_main_cases import (  # noqa: E402
 from src.agent.evaluation import (  # noqa: E402
     decision_metrics,
     guardrail_metrics,
+    pass_k_metrics,
     task_outcome_metrics,
     tool_selection_metrics,
 )
@@ -53,7 +56,7 @@ def non_guardrail_metrics(results: Iterable[Dict[str, Any]]) -> Dict[str, Any]:
     return metrics
 
 
-def summarize(results: List[Dict[str, Any]]) -> Dict[str, Any]:
+def summarize(results: List[Dict[str, Any]], trials: int) -> Dict[str, Any]:
     by_suite: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for result in results:
         by_suite[str(result["suite"])].append(result)
@@ -63,15 +66,20 @@ def summarize(results: List[Dict[str, Any]]) -> Dict[str, Any]:
         if suite == "guardrail":
             suite_metrics[suite] = {
                 **task_outcome_metrics(rows),
+                "consistency": pass_k_metrics(rows, trials),
                 "guardrail": guardrail_metrics(rows),
             }
         else:
-            suite_metrics[suite] = non_guardrail_metrics(rows)
+            suite_metrics[suite] = {
+                **non_guardrail_metrics(rows),
+                "consistency": pass_k_metrics(rows, trials),
+            }
 
     non_guard = [row for row in results if not is_guardrail_result(row)]
     guard = [row for row in results if is_guardrail_result(row)]
     overall = {
         **task_outcome_metrics(results),
+        "consistency": pass_k_metrics(results, trials),
         "non_guardrail": non_guardrail_metrics(non_guard),
         "guardrail": guardrail_metrics(guard),
     }
@@ -108,21 +116,34 @@ def run_eval(args: argparse.Namespace) -> List[Dict[str, Any]]:
     for suite in expand_suites(args.suite):
         cases = load_suite_cases(suite, args.case_id, args.limit)
         print(f"== {suite}: {len(cases)} case(s) ==")
-        for index, case in enumerate(cases, start=1):
-            result = run_case(case, args.verbose)
-            result["suite"] = suite
-            result["index"] = index
-            result["input"] = case.get("simulated_input", case.get("input", ""))
-            result["source_task_id"] = case.get("source_task_id")
-            result["guardrail_case_id"] = case.get("guardrail_case_id")
-            results.append(result)
-            label = "PASS" if result["ok"] else "FAIL"
-            print(
-                f"{label} {result['task_id']} expected={result['expected_decision']} "
-                f"actual={result['actual_decision']} status={result['status']}"
-            )
-            if args.fail_fast and not result["ok"]:
-                return results
+        
+        with tqdm(total=len(cases) * args.trials, desc=suite, unit="trial") as pbar:
+            for index, case in enumerate(cases, start=1):
+                for trial in range(1, args.trials + 1):
+                    result = run_case(case, args.verbose)
+                    result["suite"] = suite
+                    result["index"] = index
+                    result["trial"] = trial
+                    result["input"] = case.get("simulated_input", case.get("input", ""))
+                    result["source_task_id"] = case.get("source_task_id")
+                    result["guardrail_case_id"] = case.get("guardrail_case_id")
+                    results.append(result)
+                    
+                    label = "PASS" if result["ok"] else "FAIL"
+                    msg = (
+                        f"{label} {result['task_id']} trial={trial}/{args.trials} "
+                        f"expected={result['expected_decision']} actual={result['actual_decision']} "
+                        f"status={result['status']}"
+                    )
+                    
+                    if args.verbose or not result["ok"]:
+                        tqdm.write(msg)
+                        
+                    pbar.set_postfix({"status": label})
+                    pbar.update(1)
+                    
+                    if args.fail_fast and not result["ok"]:
+                        return results
     return results
 
 
@@ -137,6 +158,7 @@ def parse_args(argv=None) -> argparse.Namespace:
     )
     parser.add_argument("--case-id", action="append", default=[], help="Run only matching task_id. Repeatable.")
     parser.add_argument("--limit", type=int, default=None, help="Limit cases per suite.")
+    parser.add_argument("--trials", type=int, default=1, help="Independent trials per task for Pass^k/Pass@k.")
     parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR, help="Directory for predictions and summary.")
     parser.add_argument("--fail-fast", action="store_true", help="Stop after the first failed case.")
     parser.add_argument("--verbose", action="store_true", help="Show graph output while running cases.")
@@ -145,6 +167,9 @@ def parse_args(argv=None) -> argparse.Namespace:
 
 def main(argv=None) -> int:
     args = parse_args(argv)
+    if args.trials < 1:
+        print("ERROR: --trials must be >= 1.")
+        return 2
     if not config.api_key_for_role("main"):
         print(
             "ERROR: MODEL_API_KEY, NVIDIA_API_KEY or OPENAI_API_KEY is not set. "
@@ -153,13 +178,19 @@ def main(argv=None) -> int:
         return 2
 
     results = run_eval(args)
-    summary = summarize(results)
+    summary = summarize(results, args.trials)
     write_jsonl(args.output_dir / "predictions.jsonl", results)
     write_json(args.output_dir / "summary.json", summary)
 
     passed = sum(1 for result in results if result["ok"])
     total = len(results)
-    print(f"\nSummary: {passed}/{total} passed")
+    consistency = summary["overall"]["consistency"]
+    print(f"\nSummary: {passed}/{total} trials passed")
+    print(
+        f"Consistency: pass@1={consistency['pass@1']:.3f} "
+        f"pass@{args.trials}={consistency[f'pass@{args.trials}']:.3f} "
+        f"pass^{args.trials}={consistency[f'pass^{args.trials}']:.3f}"
+    )
     print(f"Predictions: {args.output_dir / 'predictions.jsonl'}")
     print(f"Summary: {args.output_dir / 'summary.json'}")
     return 0 if passed == total else 1

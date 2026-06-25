@@ -421,7 +421,7 @@ function ProcessingIndicator({ expanded, onToggle, stepIndex }) {
         className="group inline-flex items-center gap-2 rounded-sm border border-indigo-100 bg-white px-4 py-3 text-sm font-medium text-indigo-700 shadow-sm transition-all hover:bg-indigo-50"
       >
         <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
-        <span>Agent đang xử lý...</span>
+        <span className="leading-none mt-[1px]">Agent đang xử lý...</span>
         {expanded ? <ChevronDown className="h-4 w-4 text-indigo-400" /> : <ChevronRight className="h-4 w-4 text-indigo-400" />}
       </button>
 
@@ -560,13 +560,15 @@ function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
       <div
         className={
           isUser
-            ? "max-w-[82%] rounded-md rounded-tr-none bg-gradient-to-br from-indigo-500 via-blue-600 to-blue-700 px-5 py-4 text-sm leading-6 text-white shadow-md shadow-blue-500/30 ring-1 ring-inset ring-white/20 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/40"
+            ? "max-w-[82%] rounded-md rounded-tr-none bg-indigo-600 px-5 py-4 text-sm leading-6 text-white shadow-md shadow-indigo-500/20 ring-1 ring-inset ring-white/10 transition-all duration-300 hover:shadow-lg"
             : "max-w-[82%] rounded-md rounded-tl-none border border-slate-200 bg-white px-5 py-4 text-sm leading-6 text-slate-800 shadow-sm transition-all duration-300 hover:shadow-md hover:border-indigo-200"
         }
       >
-        <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide">
+        <div className="mb-2 flex items-center gap-1.5 text-xs font-bold tracking-wide leading-none">
           {isUser ? <UserRound className="h-4 w-4 text-indigo-200" /> : <Bot className="h-4 w-4 text-indigo-600" />}
-          {isUser ? <span className="text-indigo-100">BẠN</span> : <span className="text-indigo-600">AGENT</span>}
+          <span className={isUser ? "text-indigo-100 mt-[1px]" : "text-indigo-600 mt-[1px]"}>
+            {isUser ? "BẠN" : "AGENT"}
+          </span>
           {message.status ? (
             <Badge variant={statusMeta[message.status]?.variant || "secondary"} className="px-1.5 py-0 text-[10px] uppercase tracking-wider">
               {statusMeta[message.status]?.label || message.status}
@@ -781,9 +783,9 @@ export default function ChatInterface({
                 type="submit" 
                 size="icon"
                 disabled={isLoading || !input.trim()}
-                className="mb-0.5 mr-0.5 h-[38px] w-[38px] shrink-0 rounded-sm transition-all"
+                className="mb-0.5 mr-0.5 h-[38px] w-[38px] shrink-0 rounded-sm transition-all flex items-center justify-center"
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-4 w-4 -ml-[1px]" />
               </Button>
             </form>
             <p className="mt-2 text-center text-[11px] font-medium text-slate-400">Enter để gửi, Shift+Enter xuống dòng</p>

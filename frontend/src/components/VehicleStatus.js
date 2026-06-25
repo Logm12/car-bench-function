@@ -15,6 +15,7 @@ import {
   Unlock,
   UserRound,
   Wind,
+  Brain,
 } from "lucide-react";
 
 import { Badge } from "./ui/badge";
@@ -176,7 +177,7 @@ function SeatItem({ label, seat }) {
   );
 }
 
-export default function VehicleStatus({ state, driverId, onDriverIdChange, vehicleStates = [], agentSnapshot }) {
+export default function VehicleStatus({ state, driverId, onDriverIdChange, vehicleStates = [], agentSnapshot, onViewMemory }) {
   const data = normalizeVehicleState(state);
   const snapshot = agentSnapshot || {};
   const compactTurn = compactStatuses.has(snapshot.status);
@@ -208,19 +209,28 @@ export default function VehicleStatus({ state, driverId, onDriverIdChange, vehic
             <UserRound className="h-3.5 w-3.5" />
             Hồ sơ thiết lập
           </label>
-          <select
-            id="driver-id"
-            value={driverId}
-            onChange={(event) => onDriverIdChange(event.target.value)}
-            className="h-8 w-full rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 shadow-sm outline-none transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-          >
-            {vehicleStates.length ? null : <option value={driverId}>{driverId}</option>}
-            {vehicleStates.map((vehicleState) => (
-              <option key={vehicleState.state_id} value={vehicleState.state_id}>
-                {vehicleState.state_id}
-              </option>
-            ))}
-          </select>
+          <div className="flex items-center gap-2">
+            <select
+              id="driver-id"
+              value={driverId}
+              onChange={(event) => onDriverIdChange(event.target.value)}
+              className="h-8 w-full rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 shadow-sm outline-none transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            >
+              {vehicleStates.length ? null : <option value={driverId}>{driverId}</option>}
+              {vehicleStates.map((vehicleState) => (
+                <option key={vehicleState.state_id} value={vehicleState.state_id}>
+                  {vehicleState.state_id}
+                </option>
+              ))}
+            </select>
+            <button
+              onClick={onViewMemory}
+              title="Xem trí nhớ của Agent về tài xế này"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm transition-all hover:bg-slate-50 hover:text-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            >
+              <Brain className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2">

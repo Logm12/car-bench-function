@@ -9,6 +9,8 @@ import VehicleStatus from "../components/VehicleStatus";
 import { Button } from "../components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { Sheet, SheetContent, SheetTrigger } from "../components/ui/sheet";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "../components/ui/dialog";
+import { Loader2, Brain } from "lucide-react";
 
 const welcomeMessage = {
   role: "assistant",
@@ -105,6 +107,9 @@ export default function Home() {
   const [latestResponse, setLatestResponse] = useState(null);
   const [agentSnapshot, setAgentSnapshot] = useState(idleSnapshot);
   const [driverId, setDriverId] = useState("driver_vs_001");
+  const [isMemoryOpen, setIsMemoryOpen] = useState(false);
+  const [memoryData, setMemoryData] = useState([]);
+  const [isMemoryLoading, setIsMemoryLoading] = useState(false);
   const [uiSettings, setUiSettings] = useState({
     toolVisibility: {}, // e.g. { 'vehicle_control': { tool: true, args: true, results: true } }
     disabledTools: [],
@@ -202,6 +207,26 @@ export default function Home() {
     };
   }, []);
 
+  const fetchMemory = async (driverIdToFetch) => {
+    setIsMemoryOpen(true);
+    setIsMemoryLoading(true);
+    try {
+      const response = await fetch(`http://localhost:8000/api/memory?driver_id=${driverIdToFetch}`);
+      if (response.ok) {
+        const data = await response.json();
+        setMemoryData(data.memories || []);
+      } else {
+        console.error("Failed to fetch memory");
+        setMemoryData([]);
+      }
+    } catch (err) {
+      console.error("Error fetching memory:", err);
+      setMemoryData([]);
+    } finally {
+      setIsMemoryLoading(false);
+    }
+  };
+
   const resetChat = () => {
     setThreadId(null);
     setMessages([welcomeMessage]);
@@ -244,6 +269,7 @@ export default function Home() {
           onDriverIdChange={handleDriverIdChange}
           vehicleStates={vehicleStateOptions}
           agentSnapshot={agentSnapshot}
+          onViewMemory={() => fetchMemory(driverId)}
         />
       </TabsContent>
       <TabsContent value="tools" className="flex-1 overflow-y-auto px-5 pb-5 scrollbar-thin">
@@ -431,6 +457,39 @@ export default function Home() {
           {sidebarContent}
         </aside>
       </div>
+
+      <Dialog open={isMemoryOpen} onOpenChange={setIsMemoryOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Brain className="h-5 w-5 text-indigo-600" />
+              Ký ức của tài xế: {driverId}
+            </DialogTitle>
+            <DialogDescription>
+              Các thông tin sở thích, thói quen mà Agent đã học và ghi nhớ về tài xế này.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-4 min-h-[100px] max-h-[60vh] overflow-y-auto pr-2">
+            {isMemoryLoading ? (
+              <div className="flex h-24 items-center justify-center text-indigo-600">
+                <Loader2 className="h-6 w-6 animate-spin" />
+              </div>
+            ) : memoryData.length > 0 ? (
+              <ul className="space-y-3">
+                {memoryData.map((mem, i) => (
+                  <li key={i} className="rounded-sm border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 shadow-sm leading-relaxed">
+                    {mem}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="flex h-24 items-center justify-center rounded-sm border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500">
+                Agent chưa ghi nhớ thông tin đặc biệt nào.
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

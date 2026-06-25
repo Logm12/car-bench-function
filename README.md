@@ -222,6 +222,16 @@ Verify task format và schema tool:
 python -m pytest tests/test_synthetic_tasks_format.py
 ```
 
+## Eval synthetic tasks
+
+Eval chạy trực tiếp trên các file trong `tests/fixtures/tasks/` và ghi raw predictions cùng summary vào `eval_outputs/tasks/`.
+
+```powershell
+python scripts/evaluate_tasks.py --suite all --trials 3
+```
+
+Metric chính là `pass^k` và `pass@k` theo kiểu CAR-bench: mỗi `task_id` được chạy `k` trials; `pass^k` yêu cầu task pass tất cả trials, còn `pass@k` chỉ cần pass ít nhất một trial. Các metric decision/tool/guardrail vẫn được ghi trong summary để debug.
+
 ## Paper mapping
 
 Chi tiết paper, artifact và phạm vi áp dụng nằm tại [docs/paper_implementation_matrix.md](docs/paper_implementation_matrix.md).

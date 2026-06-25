@@ -3,6 +3,7 @@ import unittest
 from src.agent.evaluation import (
     decision_metrics,
     guardrail_metrics,
+    pass_k_metrics,
     task_outcome_metrics,
     tool_selection_metrics,
 )
@@ -50,6 +51,24 @@ class TestEvaluationMetrics(unittest.TestCase):
         self.assertEqual(metrics["total"], 2)
         self.assertEqual(metrics["status_accuracy"], 0.5)
         self.assertEqual(metrics["category_accuracy"], 1.0)
+
+    def test_pass_k_metrics_group_trials_by_task(self):
+        metrics = pass_k_metrics(
+            [
+                {"task_id": "task_a", "ok": True},
+                {"task_id": "task_a", "ok": False},
+                {"task_id": "task_a", "ok": True},
+                {"task_id": "task_b", "ok": True},
+                {"task_id": "task_b", "ok": True},
+                {"task_id": "task_b", "ok": True},
+            ],
+            k=3,
+        )
+        self.assertEqual(metrics["tasks"], 2)
+        self.assertEqual(metrics["trials_per_task"], 3)
+        self.assertEqual(metrics["pass@1"], 1.0)
+        self.assertEqual(metrics["pass@3"], 1.0)
+        self.assertEqual(metrics["pass^3"], 0.5)
 
 
 if __name__ == "__main__":

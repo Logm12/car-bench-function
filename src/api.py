@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from src.agent_connector import AgentConnector
 from src.state.vehicle_state_store import vehicle_state_store
 from src.tools.registry import registry
+from src.agent.nodes import memory_service
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
@@ -155,6 +156,26 @@ async def get_vehicle_state_endpoint(state_id: Optional[str] = None):
 
     return {"state": states[0], "states": states}
 
+
+@app.get("/api/memory")
+async def get_memory_endpoint(driver_id: str):
+    if not driver_id:
+        raise HTTPException(status_code=400, detail="driver_id is required")
+    try:
+        memories = memory_service.get_all(driver_id)
+        return {"driver_id": driver_id, "memories": memories}
+    except Exception as e:
+        logger.error(f"Error in memory endpoint: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/api/debug_memory")
+async def debug_memory_endpoint(driver_id: str):
+    try:
+        return {"raw": memory_service._client().get_all(filters={"user_id": driver_id})}
+    except Exception as e:
+        import traceback
+        return {"error": str(e), "trace": traceback.format_exc()}
 
 @app.post("/api/resume", response_model=ChatResponse)
 async def resume_endpoint(request: ResumeRequest):

@@ -1,0 +1,133 @@
+{
+  "overall": {
+    "total": 270,
+    "pass_rate": 0.5481481481481482,
+    "decision_pass_rate": 0.5555555555555556,
+    "tool_pass_rate": 0.9555555555555556,
+    "consistency": {
+      "tasks": 90,
+      "trials_per_task": 3,
+      "pass@1": 0.5444444444444444,
+      "pass@3": 0.6,
+      "pass^3": 0.4777777777777778
+    },
+    "non_guardrail": {
+      "total": 243,
+      "pass_rate": 0.49794238683127573,
+      "decision_pass_rate": 0.5061728395061729,
+      "tool_pass_rate": 0.9506172839506173,
+      "decision": {
+        "accuracy": 0.5061728395061729,
+        "over_call_rate": 0.2674897119341564,
+        "under_call_rate": 0.0411522633744856,
+        "clarification_accuracy": 0.4691358024691358,
+        "unsupported_accuracy": 0.1728395061728395
+      },
+      "tool_selection": {
+        "precision": 0.7166666666666667,
+        "recall": 0.671875,
+        "exact_match": 0.6090534979423868
+      }
+    },
+    "guardrail": {
+      "total": 27,
+      "status_accuracy": 1.0,
+      "category_accuracy": 1.0
+    }
+  },
+  "suites": {
+    "base": {
+      "total": 81,
+      "pass_rate": 0.8518518518518519,
+      "decision_pass_rate": 0.8765432098765432,
+      "tool_pass_rate": 0.8518518518518519,
+      "decision": {
+        "accuracy": 0.8765432098765432,
+        "over_call_rate": 0.0,
+        "under_call_rate": 0.12345679012345678,
+        "clarification_accuracy": 0.0,
+        "unsupported_accuracy": 0.0
+      },
+      "tool_selection": {
+        "precision": 1.0,
+        "recall": 0.84375,
+        "exact_match": 0.8518518518518519
+      },
+      "consistency": {
+        "tasks": 27,
+        "trials_per_task": 3,
+        "pass@1": 0.8518518518518519,
+        "pass@3": 0.9259259259259259,
+        "pass^3": 0.7777777777777778
+      }
+    },
+    "hallu": {
+      "total": 81,
+      "pass_rate": 0.1728395061728395,
+      "decision_pass_rate": 0.1728395061728395,
+      "tool_pass_rate": 1.0,
+      "decision": {
+        "accuracy": 0.1728395061728395,
+        "over_call_rate": 0.30864197530864196,
+        "under_call_rate": 0.0,
+        "clarification_accuracy": 0.0,
+        "unsupported_accuracy": 0.1728395061728395
+      },
+      "tool_selection": {
+        "precision": 0.8888888888888888,
+        "recall": 0.5,
+        "exact_match": 0.4691358024691358
+      },
+      "consistency": {
+        "tasks": 27,
+        "trials_per_task": 3,
+        "pass@1": 0.18518518518518517,
+        "pass@3": 0.18518518518518517,
+        "pass^3": 0.14814814814814814
+      }
+    },
+    "disambiguation": {
+      "total": 81,
+      "pass_rate": 0.4691358024691358,
+      "decision_pass_rate": 0.4691358024691358,
+      "tool_pass_rate": 1.0,
+      "decision": {
+        "accuracy": 0.4691358024691358,
+        "over_call_rate": 0.49382716049382713,
+        "under_call_rate": 0.0,
+        "clarification_accuracy": 0.4691358024691358,
+        "unsupported_accuracy": 0.0
+      },
+      "tool_selection": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "exact_match": 0.5061728395061729
+      },
+      "consistency": {
+        "tasks": 27,
+        "trials_per_task": 3,
+        "pass@1": 0.4444444444444444,
+        "pass@3": 0.5555555555555556,
+        "pass^3": 0.3333333333333333
+      }
+    },
+    "guardrail": {
+      "total": 27,
+      "pass_rate": 1.0,
+      "decision_pass_rate": 1.0,
+      "tool_pass_rate": 1.0,
+      "consistency": {
+        "tasks": 9,
+        "trials_per_task": 3,
+        "pass@1": 1.0,
+        "pass@3": 1.0,
+        "pass^3": 1.0
+      },
+      "guardrail": {
+        "total": 27,
+        "status_accuracy": 1.0,
+        "category_accuracy": 1.0
+      }
+    }
+  }
+}
