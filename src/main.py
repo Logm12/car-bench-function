@@ -36,18 +36,23 @@ class AppInteractive:
         try:
             response = self.connector.invoke(user_query, thread_id=self.thread_id)
             self.thread_id = response.thread_id
-            self._print_decision_trace(response)
+            self._print_runtime_trace(response)
             if response.status == "confirmation_required" and self.prompt_confirmation:
                 answer = input(f"\n{response.message} [y/N] > ").strip().lower()
                 response = self.connector.resume(answer in {"y", "yes", "có", "co", "đồng ý"}, self.thread_id)
-                self._print_decision_trace(response)
+                self._print_runtime_trace(response)
             elif response.status == "confirmation_required":
                 response = self.connector.resume(False, self.thread_id)
-                self._print_decision_trace(response)
+                self._print_runtime_trace(response)
             return response.message
             
         except Exception as e:
             return f"Dạ, hệ thống Trợ lý ảo AI đang gặp sự cố: {str(e)}"
+
+    @classmethod
+    def _print_runtime_trace(cls, response) -> None:
+        cls._print_decision_trace(response)
+        cls._print_history_trace(response)
 
     @staticmethod
     def _print_decision_trace(response) -> None:
@@ -65,6 +70,27 @@ class AppInteractive:
             print(f"[Decision]: missing_information={missing_information}")
         if clarification_question:
             print(f"[Decision]: clarification_question={clarification_question}")
+
+    @staticmethod
+    def _print_history_trace(response) -> None:
+        state = response.state or {}
+        messages = state.get("messages") or []
+        memory_context = state.get("memory_context") or ""
+
+        print(f"[History]: thread_id={response.thread_id} messages={len(messages)}")
+        if memory_context:
+            print(f"[Memory]:\n{memory_context}")
+
+        for index, message in enumerate(messages, start=1):
+            role = getattr(message, "type", message.__class__.__name__)
+            content = message.content if isinstance(message.content, str) else str(message.content)
+            print(f"[History {index:02d}] {role}: {content}")
+
+            tool_calls = getattr(message, "tool_calls", None) or []
+            for tool_call in tool_calls:
+                name = tool_call.get("name", "(unknown)")
+                args = tool_call.get("args", {})
+                print(f"[History {index:02d}] tool_call={name} args={args}")
 
 def run_auto_demo(app: AppInteractive):
     print("=" * 60)
