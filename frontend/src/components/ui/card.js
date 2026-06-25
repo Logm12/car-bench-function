@@ -3,7 +3,15 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 function Card({ className, ...props }) {
-  return <div className={cn("rounded-lg border border-slate-200 bg-white text-slate-950 shadow-sm", className)} {...props} />;
+  return (
+    <div
+      className={cn(
+        "rounded-lg border border-slate-200 bg-white text-slate-950 shadow-[0_1px_2px_rgba(16,24,40,0.06)]",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 function CardHeader({ className, ...props }) {
