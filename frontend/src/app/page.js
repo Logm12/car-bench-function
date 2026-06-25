@@ -184,33 +184,39 @@ export default function Home() {
                     const vis = uiSettings.toolVisibility[tool] || { tool: true, args: true, results: true, argFields: {}, resultFields: {} };
                     const isExpandedArgs = expandedState[tool]?.args;
                     const isExpandedResults = expandedState[tool]?.results;
+                    const isExpandedTool = expandedState[tool]?.root;
                     
                     return (
                       <div key={tool} className="flex flex-col gap-2 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-semibold text-slate-700">{tool}</span>
-                          <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+                        <div className="flex items-center gap-1">
+                          <button 
+                            onClick={() => toggleExpand(tool, 'root')}
+                            className="flex items-center justify-center h-4 w-4 text-slate-500 hover:text-slate-700"
+                          >
+                            {isExpandedTool ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                          </button>
+                          <label className="flex items-center gap-2 cursor-pointer w-full">
                             <input
                               type="checkbox"
                               checked={vis.tool}
                               onChange={(e) => handleVisibilityChange(tool, 'tool', null, e.target.checked)}
                               className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                             />
-                            Tool
+                            <span className="text-sm font-semibold text-slate-700">{tool}</span>
                           </label>
                         </div>
                         
-                        <div className="flex flex-col gap-2 pl-2 border-l-2 border-slate-100 ml-1">
+                        {isExpandedTool && (
+                          <div className="flex flex-col gap-2 pl-6 border-l-2 border-slate-100 ml-2">
                           <div className="flex flex-col gap-1">
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-1">
                               <button 
                                 onClick={() => toggleExpand(tool, 'args')}
-                                className="flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-700"
+                                className="flex items-center justify-center h-4 w-4 text-slate-500 hover:text-slate-700"
                               >
                                 {isExpandedArgs ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                                Args
                               </button>
-                              <label className={`flex items-center gap-1.5 text-xs cursor-pointer ${!vis.tool ? 'opacity-50 text-slate-400' : 'text-slate-600'}`}>
+                              <label className={`flex items-center gap-1.5 text-xs font-medium cursor-pointer ${!vis.tool ? 'opacity-50 text-slate-400' : 'text-slate-600'}`}>
                                 <input
                                   type="checkbox"
                                   checked={vis.args}
@@ -218,7 +224,7 @@ export default function Home() {
                                   className="h-3 w-3 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                                   disabled={!vis.tool}
                                 />
-                                Tất cả
+                                Args
                               </label>
                             </div>
                             {isExpandedArgs && (
@@ -226,11 +232,7 @@ export default function Home() {
                                 {argsKeys.map(argKey => {
                                   const argSchema = toolObj.function.parameters?.properties?.[argKey] || {};
                                   return (
-                                    <label key={`arg-${argKey}`} className={`flex items-start justify-between text-[11px] cursor-pointer ${(!vis.tool || !vis.args) ? 'opacity-50 text-slate-400' : 'text-slate-500'} hover:bg-slate-50 p-1 rounded`}>
-                                      <div className="flex flex-col pr-2">
-                                        <span className="font-medium">{argKey}</span>
-                                        {argSchema.description && <span className="text-[9px] text-slate-400 leading-tight">{argSchema.description}</span>}
-                                      </div>
+                                    <label key={`arg-${argKey}`} className={`flex items-start gap-2 text-[11px] cursor-pointer ${(!vis.tool || !vis.args) ? 'opacity-50 text-slate-400' : 'text-slate-500'} hover:bg-slate-50 p-1 rounded`}>
                                       <input
                                         type="checkbox"
                                         checked={vis.argFields?.[argKey] ?? true}
@@ -238,6 +240,10 @@ export default function Home() {
                                         className="h-3 w-3 mt-0.5 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                                         disabled={!vis.tool || !vis.args}
                                       />
+                                      <div className="flex flex-col">
+                                        <span className="font-medium">{argKey}</span>
+                                        {argSchema.description && <span className="text-[9px] text-slate-400 leading-tight">{argSchema.description}</span>}
+                                      </div>
                                     </label>
                                   );
                                 })}
@@ -247,15 +253,14 @@ export default function Home() {
                           </div>
 
                           <div className="flex flex-col gap-1">
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-1">
                               <button 
                                 onClick={() => toggleExpand(tool, 'results')}
-                                className="flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-700"
+                                className="flex items-center justify-center h-4 w-4 text-slate-500 hover:text-slate-700"
                               >
                                 {isExpandedResults ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                                Results
                               </button>
-                              <label className={`flex items-center gap-1.5 text-xs cursor-pointer ${!vis.tool ? 'opacity-50 text-slate-400' : 'text-slate-600'}`}>
+                              <label className={`flex items-center gap-1.5 text-xs font-medium cursor-pointer ${!vis.tool ? 'opacity-50 text-slate-400' : 'text-slate-600'}`}>
                                 <input
                                   type="checkbox"
                                   checked={vis.results}
@@ -263,14 +268,13 @@ export default function Home() {
                                   className="h-3 w-3 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                                   disabled={!vis.tool}
                                 />
-                                Tất cả
+                                Results
                               </label>
                             </div>
                             {isExpandedResults && (
                               <div className="flex flex-col gap-1 pl-5">
                                 {resultKeys.map(resKey => (
-                                  <label key={`res-${resKey}`} className={`flex items-center justify-between text-[11px] cursor-pointer ${(!vis.tool || !vis.results) ? 'opacity-50 text-slate-400' : 'text-slate-500'}`}>
-                                    <span>{resKey}</span>
+                                  <label key={`res-${resKey}`} className={`flex items-center gap-2 text-[11px] cursor-pointer ${(!vis.tool || !vis.results) ? 'opacity-50 text-slate-400' : 'text-slate-500'} hover:bg-slate-50 p-1 rounded`}>
                                     <input
                                       type="checkbox"
                                       checked={vis.resultFields?.[resKey] ?? true}
@@ -278,19 +282,21 @@ export default function Home() {
                                       className="h-3 w-3 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                                       disabled={!vis.tool || !vis.results}
                                     />
+                                    <span>{resKey}</span>
                                   </label>
                                 ))}
                               </div>
                             )}
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                  {allTools.length === 0 && <span className="text-xs text-slate-500 italic">Loading tools...</span>}
-                </div>
+                      )}
+                    </div>
+                  );
+                })}
+                {allTools.length === 0 && <span className="text-xs text-slate-500 italic">Loading tools...</span>}
               </div>
-            </TabsContent>
+            </div>
+          </TabsContent>
           </Tabs>
         </aside>
       </div>
