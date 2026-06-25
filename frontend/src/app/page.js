@@ -65,9 +65,16 @@ export default function Home() {
   const handleVisibilityChange = (toolName, field, subfield, value) => {
     setUiSettings(prev => {
       const currentToolVis = prev.toolVisibility[toolName] || { tool: true, args: true, results: true, argFields: {}, resultFields: {} };
+      const nextDisabledTools =
+        field === "tool" && !subfield
+          ? value
+            ? prev.disabledTools.filter((name) => name !== toolName)
+            : Array.from(new Set([...prev.disabledTools, toolName]))
+          : prev.disabledTools;
       if (subfield) {
         return {
           ...prev,
+          disabledTools: nextDisabledTools,
           toolVisibility: {
             ...prev.toolVisibility,
             [toolName]: {
@@ -82,6 +89,7 @@ export default function Home() {
       }
       return {
         ...prev,
+        disabledTools: nextDisabledTools,
         toolVisibility: {
           ...prev.toolVisibility,
           [toolName]: {
@@ -93,6 +101,7 @@ export default function Home() {
     });
   };
   const [allTools, setAllTools] = useState([]);
+  const [toolsLoadError, setToolsLoadError] = useState("");
   const [vehicleState, setVehicleState] = useState({
     battery: 84,
     range: 256,
@@ -106,8 +115,12 @@ export default function Home() {
       if (res) {
         const toolsWithSchemas = res.schemas ? res.schemas : (res.tools || []).map(t => ({ function: { name: t, parameters: { properties: {} } } }));
         setAllTools(toolsWithSchemas);
+        setToolsLoadError("");
       }
-    }).catch(err => console.error("Failed to fetch tools:", err));
+    }).catch(() => {
+      setAllTools([]);
+      setToolsLoadError("Backend API chưa kết nối. Khởi động server ở http://localhost:8000 để tải danh sách tools.");
+    });
   }, []);
 
   const resetChat = () => {
@@ -262,7 +275,13 @@ export default function Home() {
               </div>
             );
           })}
-          {allTools.length === 0 && <span className="text-xs text-slate-500 italic">Loading tools...</span>}
+          {toolsLoadError ? (
+            <span className="block rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+              {toolsLoadError}
+            </span>
+          ) : allTools.length === 0 ? (
+            <span className="text-xs text-slate-500 italic">Loading tools...</span>
+          ) : null}
         </div>
       </div>
     </TabsContent>
