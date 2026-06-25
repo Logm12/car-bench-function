@@ -232,9 +232,9 @@ export default function Home() {
   const sidebarContent = (
     <Tabs defaultValue="vehicle" className="w-full flex flex-col h-full">
       <div className="shrink-0 pt-5 px-5">
-        <TabsList className="w-full grid grid-cols-2 mb-4">
-          <TabsTrigger value="vehicle">Thông số xe</TabsTrigger>
-          <TabsTrigger value="tools">Danh sách tools</TabsTrigger>
+        <TabsList className="w-full grid grid-cols-2 mb-4 rounded-sm bg-slate-200/50 p-1">
+          <TabsTrigger value="vehicle" className="rounded-sm">Thông số xe</TabsTrigger>
+          <TabsTrigger value="tools" className="rounded-sm">Danh sách tools</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="vehicle" className="flex-1 overflow-y-auto px-5 pb-5 scrollbar-thin">
@@ -247,7 +247,7 @@ export default function Home() {
         />
       </TabsContent>
       <TabsContent value="tools" className="flex-1 overflow-y-auto px-5 pb-5 scrollbar-thin">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-sm border border-slate-200 bg-white p-4 shadow-sm">
           <h3 className="mb-4 text-sm font-semibold text-slate-800">Cấu hình hiển thị theo công cụ</h3>
           <div className="space-y-4">
             {allTools.map((toolObj) => {
@@ -383,16 +383,16 @@ export default function Home() {
     <main className="h-[100dvh] bg-white text-slate-950 overflow-hidden">
       <div className="flex h-full w-full">
         <section className="relative flex flex-1 flex-col min-w-0 h-full">
-          <div className="absolute top-0 left-0 p-3 px-5 z-10 flex items-center justify-between bg-white/95 backdrop-blur-sm w-full border-b border-slate-200 shadow-sm">
+          <div className="absolute top-0 left-0 p-3 px-5 z-10 flex items-center justify-between bg-white/95 backdrop-blur-sm w-full border-b border-indigo-100 shadow-sm">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-                <Car className="h-5 w-5" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-md bg-gradient-to-br from-indigo-500 to-blue-600 text-white shadow-md">
+                <Car className="h-6 w-6" />
               </div>
               <span className="font-bold text-slate-800 text-lg tracking-tight">Car Agent</span>
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={resetChat} className="h-8 gap-1.5 text-xs font-semibold">
-                <Bot className="h-3.5 w-3.5" />
+              <Button variant="outline" size="sm" onClick={resetChat} className="h-9 gap-1.5 text-xs font-semibold rounded-sm border-slate-200 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 transition-colors">
+                <Bot className="h-4 w-4" />
                 <span className="hidden sm:inline">Reset Chat</span>
               </Button>
               <Sheet>
@@ -427,7 +427,7 @@ export default function Home() {
           </div>
         </section>
 
-        <aside className="w-[420px] h-full shrink-0 overflow-hidden border-l border-slate-200 hidden xl:flex flex-col bg-slate-50">
+        <aside className="w-[420px] h-full shrink-0 overflow-hidden border-l border-indigo-100 hidden xl:flex flex-col bg-slate-50/80">
           {sidebarContent}
         </aside>
       </div>

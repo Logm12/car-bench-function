@@ -1,6 +1,11 @@
 import unittest
 
-from src.agent.evaluation import decision_metrics, tool_selection_metrics
+from src.agent.evaluation import (
+    decision_metrics,
+    guardrail_metrics,
+    task_outcome_metrics,
+    tool_selection_metrics,
+)
 
 
 class TestEvaluationMetrics(unittest.TestCase):
@@ -22,6 +27,29 @@ class TestEvaluationMetrics(unittest.TestCase):
         self.assertAlmostEqual(metrics["precision"], 2 / 3)
         self.assertAlmostEqual(metrics["recall"], 2 / 3)
         self.assertEqual(metrics["exact_match"], 0.5)
+
+    def test_task_outcome_metrics_report_pass_rates(self):
+        metrics = task_outcome_metrics(
+            [
+                {"ok": True, "decision_ok": True, "tools_ok": True},
+                {"ok": False, "decision_ok": True, "tools_ok": False},
+            ]
+        )
+        self.assertEqual(metrics["total"], 2)
+        self.assertEqual(metrics["pass_rate"], 0.5)
+        self.assertEqual(metrics["decision_pass_rate"], 1.0)
+        self.assertEqual(metrics["tool_pass_rate"], 0.5)
+
+    def test_guardrail_metrics_report_status_and_category(self):
+        metrics = guardrail_metrics(
+            [
+                {"decision_ok": True, "tools_ok": True},
+                {"decision_ok": False, "tools_ok": True},
+            ]
+        )
+        self.assertEqual(metrics["total"], 2)
+        self.assertEqual(metrics["status_accuracy"], 0.5)
+        self.assertEqual(metrics["category_accuracy"], 1.0)
 
 
 if __name__ == "__main__":

@@ -51,3 +51,37 @@ def tool_selection_metrics(expected: Iterable[Iterable[str]], predicted: Iterabl
         "recall": true_positive / expected_total if expected_total else 0.0,
         "exact_match": exact / total if total else 0.0,
     }
+
+
+def task_outcome_metrics(results: Iterable[Dict[str, object]]) -> Dict[str, float]:
+    rows = list(results)
+    total = len(rows)
+    if total == 0:
+        return {
+            "total": 0,
+            "pass_rate": 0.0,
+            "decision_pass_rate": 0.0,
+            "tool_pass_rate": 0.0,
+        }
+    return {
+        "total": total,
+        "pass_rate": sum(bool(row.get("ok")) for row in rows) / total,
+        "decision_pass_rate": sum(bool(row.get("decision_ok")) for row in rows) / total,
+        "tool_pass_rate": sum(bool(row.get("tools_ok")) for row in rows) / total,
+    }
+
+
+def guardrail_metrics(results: Iterable[Dict[str, object]]) -> Dict[str, float]:
+    rows = list(results)
+    total = len(rows)
+    if total == 0:
+        return {
+            "total": 0,
+            "status_accuracy": 0.0,
+            "category_accuracy": 0.0,
+        }
+    return {
+        "total": total,
+        "status_accuracy": sum(bool(row.get("decision_ok")) for row in rows) / total,
+        "category_accuracy": sum(bool(row.get("tools_ok")) for row in rows) / total,
+    }

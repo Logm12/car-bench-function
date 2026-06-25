@@ -418,15 +418,15 @@ function ProcessingIndicator({ expanded, onToggle, stepIndex }) {
       <button
         type="button"
         onClick={onToggle}
-        className="group inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-sm transition-all hover:bg-slate-50"
+        className="group inline-flex items-center gap-2 rounded-sm border border-indigo-100 bg-white px-4 py-3 text-sm font-medium text-indigo-700 shadow-sm transition-all hover:bg-indigo-50"
       >
-        <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+        <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
         <span>Agent đang xử lý...</span>
-        {expanded ? <ChevronDown className="h-4 w-4 text-slate-400" /> : <ChevronRight className="h-4 w-4 text-slate-400" />}
+        {expanded ? <ChevronDown className="h-4 w-4 text-indigo-400" /> : <ChevronRight className="h-4 w-4 text-indigo-400" />}
       </button>
 
       {expanded ? (
-        <div className="mt-2 w-full max-w-md rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div className="mt-2 w-full max-w-md rounded-sm border border-indigo-100 bg-white p-3 shadow-sm">
           <div className="mb-2 text-xs font-semibold text-slate-500">
             {currentStep}
           </div>
@@ -469,24 +469,24 @@ function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
         <div className="ml-1 w-full max-w-[82%]">
           <button 
             onClick={() => setToolsExpanded(!toolsExpanded)} 
-            className="group flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition-all hover:bg-slate-50"
+            className="group flex items-center gap-2 rounded-sm border border-indigo-100 bg-white px-3 py-1.5 text-xs font-medium text-indigo-700 shadow-sm transition-all hover:bg-indigo-50"
             type="button"
           >
-            <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-              <MessageSquareText className="h-3 w-3" />
+            <div className="flex h-6 w-6 items-center justify-center rounded-sm bg-indigo-100 text-indigo-600">
+              <MessageSquareText className="h-3.5 w-3.5" />
             </div>
             Tiến trình: {agentFlow.length} bước
-            {toolsExpanded ? <ChevronDown className="ml-1 h-3.5 w-3.5 text-slate-400" /> : <ChevronRight className="ml-1 h-3.5 w-3.5 text-slate-400" />}
+            {toolsExpanded ? <ChevronDown className="ml-1 h-4 w-4 text-indigo-400" /> : <ChevronRight className="ml-1 h-4 w-4 text-indigo-400" />}
           </button>
           
           {toolsExpanded && (
             <div className="mt-2.5 flex flex-col gap-2.5 pl-3">
-              <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+              <div className="flex flex-col gap-2.5 rounded-sm border border-slate-200 bg-slate-50/50 p-3 shadow-sm">
                 {agentFlow.map((step, index) => {
                   const meta = flowMeta[step.tone] || flowMeta.muted;
 
                   return (
-                    <div key={`${step.label}-${index}`} className={`rounded-lg border ${meta.border} ${meta.bg} p-3`}>
+                    <div key={`${step.label}-${index}`} className={`rounded-sm border ${meta.border} ${meta.bg} p-3`}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-2">
                           <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white ${meta.color}`}>
@@ -499,14 +499,14 @@ function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
                         </Badge>
                       </div>
                       {step.detail ? (
-                        <pre className="ml-7 mt-2.5 max-h-32 overflow-auto whitespace-pre-wrap rounded-lg border border-white/80 bg-white/80 p-2 font-mono text-[11px] leading-5 text-slate-600">
+                        <pre className="ml-7 mt-2.5 max-h-32 overflow-auto whitespace-pre-wrap rounded-sm border border-white/80 bg-white/80 p-2 font-mono text-[11px] leading-5 text-slate-600">
                           {step.detail}
                         </pre>
                       ) : null}
                       {step.json ? (
                         <div className="ml-7 mt-2.5">
                           <div className="mb-1 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Đầu ra JSON</div>
-                          <pre className="max-h-48 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-2 font-mono text-[11px] text-slate-700 shadow-sm">
+                          <pre className="max-h-48 overflow-auto rounded-sm border border-slate-200 bg-slate-50 p-2 font-mono text-[11px] text-slate-700 shadow-sm">
                             {JSON.stringify(step.json, null, 2)}
                           </pre>
                         </div>
@@ -522,8 +522,8 @@ function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
                 const vis = uiSettings?.toolVisibility?.[tool.name] || { args: true, results: true };
                 
                 return (
-                  <div key={tool.id} className="relative rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                    <div className={`absolute bottom-0 left-0 top-0 w-1 rounded-l-xl ${meta.border}`} />
+                  <div key={tool.id} className="relative rounded-sm border border-slate-200 bg-white p-3 shadow-sm">
+                    <div className={`absolute bottom-0 left-0 top-0 w-1 rounded-l-sm ${meta.border}`} />
                     <div className="flex items-start justify-between gap-3 pl-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
@@ -540,12 +540,12 @@ function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
                       )}
                     </div>
                     {tool.args && Object.keys(tool.args).length > 0 && vis.args !== false && (
-                      <pre className="ml-7 mt-2.5 max-h-32 overflow-auto rounded-lg border border-slate-100 bg-slate-50/80 p-2 font-mono text-[11px] text-slate-600">
+                      <pre className="ml-7 mt-2.5 max-h-32 overflow-auto rounded-sm border border-slate-100 bg-slate-50/80 p-2 font-mono text-[11px] text-slate-600">
                         {formatArgs(filterVisibleFields(tool.args, vis.argFields))}
                       </pre>
                     )}
                     {tool.result && vis.results !== false && (
-                      <pre className="ml-7 mt-2.5 max-h-44 overflow-auto rounded-lg border border-emerald-100 bg-emerald-50/60 p-2 font-mono text-[11px] text-slate-700">
+                      <pre className="ml-7 mt-2.5 max-h-44 overflow-auto rounded-sm border border-emerald-100 bg-emerald-50/60 p-2 font-mono text-[11px] text-slate-700">
                         {JSON.stringify(filterVisibleFields(tool.result, vis.resultFields), null, 2)}
                       </pre>
                     )}
@@ -560,13 +560,13 @@ function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
       <div
         className={
           isUser
-            ? "max-w-[82%] rounded-2xl rounded-tr-sm bg-gradient-to-br from-indigo-600 to-blue-600 px-5 py-3.5 text-sm leading-6 text-white shadow-md shadow-blue-500/20 ring-1 ring-inset ring-white/10 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/30"
-            : "max-w-[82%] rounded-2xl rounded-tl-sm border border-slate-100 bg-gradient-to-br from-white to-slate-50/90 px-5 py-3.5 text-sm leading-6 text-slate-800 shadow-md backdrop-blur-sm transition-all duration-300 hover:shadow-lg hover:border-indigo-100"
+            ? "max-w-[82%] rounded-md rounded-tr-none bg-gradient-to-br from-indigo-500 via-blue-600 to-blue-700 px-5 py-4 text-sm leading-6 text-white shadow-md shadow-blue-500/30 ring-1 ring-inset ring-white/20 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/40"
+            : "max-w-[82%] rounded-md rounded-tl-none border border-slate-200 bg-white px-5 py-4 text-sm leading-6 text-slate-800 shadow-sm transition-all duration-300 hover:shadow-md hover:border-indigo-200"
         }
       >
-        <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold opacity-90">
-          {isUser ? <UserRound className="h-3.5 w-3.5 text-indigo-200" /> : <Bot className="h-3.5 w-3.5 text-indigo-500" />}
-          {isUser ? "Bạn" : "Agent"}
+        <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wide">
+          {isUser ? <UserRound className="h-4 w-4 text-indigo-200" /> : <Bot className="h-4 w-4 text-indigo-600" />}
+          {isUser ? <span className="text-indigo-100">BẠN</span> : <span className="text-indigo-600">AGENT</span>}
           {message.status ? (
             <Badge variant={statusMeta[message.status]?.variant || "secondary"} className="px-1.5 py-0 text-[10px] uppercase tracking-wider">
               {statusMeta[message.status]?.label || message.status}
@@ -761,7 +761,7 @@ export default function ChatInterface({
           ) : null}
 
           <div className="flex flex-col">
-            <form onSubmit={handleSend} className="relative flex items-end gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all">
+            <form onSubmit={handleSend} className="relative flex items-end gap-1 rounded-sm border border-slate-200 bg-white p-1 shadow-sm focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 transition-all">
               <Textarea
                 ref={inputRef}
                 value={input}
@@ -781,7 +781,7 @@ export default function ChatInterface({
                 type="submit" 
                 size="icon"
                 disabled={isLoading || !input.trim()}
-                className="mb-0.5 mr-0.5 h-[38px] w-[38px] shrink-0 rounded-xl transition-all"
+                className="mb-0.5 mr-0.5 h-[38px] w-[38px] shrink-0 rounded-sm transition-all"
               >
                 <Send className="h-4 w-4" />
               </Button>

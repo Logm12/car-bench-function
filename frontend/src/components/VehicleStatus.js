@@ -133,10 +133,10 @@ function formatValue(value, suffix = "") {
 
 function SummaryTile({ icon: Icon, label, value, helper, className }) {
   return (
-    <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+    <div className="min-w-0 rounded-sm border border-slate-200 bg-white p-3 shadow-sm">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${className || "bg-slate-100 text-slate-600"}`}>
-          <Icon className="h-4 w-4" />
+        <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-sm ${className || "bg-slate-100 text-slate-600"}`}>
+          <Icon className="h-5 w-5" />
         </div>
         <span className="truncate text-[10px] font-bold uppercase text-slate-400">{label}</span>
       </div>
@@ -148,9 +148,9 @@ function SummaryTile({ icon: Icon, label, value, helper, className }) {
 
 function InfoSection({ icon: Icon, title, children }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
-      <div className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase text-slate-500">
-        <Icon className="h-3.5 w-3.5 text-slate-400" />
+    <section className="rounded-sm border border-slate-200 bg-white p-3 shadow-sm">
+      <div className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase text-indigo-500">
+        <Icon className="h-4 w-4 text-indigo-400" />
         <span>{title}</span>
       </div>
       <div className="grid grid-cols-2 gap-2">{children}</div>
@@ -160,9 +160,9 @@ function InfoSection({ icon: Icon, title, children }) {
 
 function InfoItem({ label, value }) {
   return (
-    <div className="min-w-0 rounded-md bg-slate-50 px-2.5 py-2">
-      <div className="truncate text-[10px] font-semibold uppercase text-slate-400">{label}</div>
-      <div className="mt-0.5 truncate text-xs font-semibold text-slate-800">{value}</div>
+    <div className="min-w-0 rounded-sm border border-slate-100 bg-slate-50/50 px-2.5 py-2">
+      <div className="truncate text-[10px] font-semibold uppercase text-slate-500">{label}</div>
+      <div className="mt-0.5 truncate text-xs font-semibold text-slate-900">{value}</div>
     </div>
   );
 }
@@ -203,7 +203,7 @@ export default function VehicleStatus({ state, driverId, onDriverIdChange, vehic
       </CardHeader>
 
       <CardContent className="space-y-3 p-4 pt-0">
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 shadow-sm">
+        <div className="rounded-sm border border-slate-200 bg-slate-50 p-3 shadow-sm">
           <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase text-slate-500" htmlFor="driver-id">
             <UserRound className="h-3.5 w-3.5" />
             Hồ sơ thiết lập
@@ -279,7 +279,7 @@ export default function VehicleStatus({ state, driverId, onDriverIdChange, vehic
           </>
         ) : null}
 
-        <section className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+        <section className="rounded-sm border border-slate-200 bg-white p-3 shadow-sm">
           <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase text-slate-500">
             <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
             Tác tử Agent
