@@ -207,6 +207,10 @@ function makeToolEvents(data) {
 
 function updateVehicleFromTools(toolCalls, onVehicleStateChange) {
   for (const call of normalizeToolCalls(toolCalls || [])) {
+    if (call.result?.vehicle_state) {
+      onVehicleStateChange(call.result.vehicle_state);
+      continue;
+    }
     const args = call.args || {};
     if (call.name === "climate_control" && normalizeClimateDevice(args.device) === "temp") {
       onVehicleStateChange({ temp: args.value });
@@ -579,7 +583,11 @@ export default function ChatInterface({
       selectedTools: data.selected_tools || [],
     });
 
-    updateVehicleFromTools(data.tool_executions?.length ? data.tool_executions : data.tool_calls || [], onVehicleStateChange);
+    if (data.vehicle_state) {
+      onVehicleStateChange(data.vehicle_state);
+    } else {
+      updateVehicleFromTools(data.tool_executions?.length ? data.tool_executions : data.tool_calls || [], onVehicleStateChange);
+    }
     window.setTimeout(() => inputRef.current?.focus(), 0);
   };
 

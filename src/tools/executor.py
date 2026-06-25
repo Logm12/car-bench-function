@@ -3,6 +3,7 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Dict, List, Optional
 
+from src.state.vehicle_state_store import reset_current_vehicle_state_id, set_current_vehicle_state_id
 from src.tools.registry import registry
 from src.tools.validator import validate_arguments
 
@@ -36,7 +37,13 @@ class ToolExecutor:
             "message": message,
         }
 
-    def execute(self, tool_name: str, arguments: Dict[str, Any], callback: Optional[Callable[[str, Dict[str, Any]], None]] = None) -> Dict[str, Any]:
+    def execute(
+        self,
+        tool_name: str,
+        arguments: Dict[str, Any],
+        callback: Optional[Callable[[str, Dict[str, Any]], None]] = None,
+        context: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
         """
         Executes a registered tool by name with arguments.
         Provides parameter validation and automatic retries for recoverable errors.
@@ -78,6 +85,7 @@ class ToolExecutor:
         
         attempts = 0
         while True:
+            context_token = set_current_vehicle_state_id((context or {}).get("vehicle_state_id"))
             try:
                 attempts += 1
                 result = tool_func(**cleaned_args)
@@ -93,7 +101,7 @@ class ToolExecutor:
                     "status": "success",
                     "data": result
                 }
-                
+
             except RecoverableError as e:
                 # Recoverable error, check if we can retry
                 if attempts < max_retries:
@@ -121,8 +129,10 @@ class ToolExecutor:
                 err_msg = f"Fatal execution error: {str(e)}"
                 update_status(STATUS_FAILED, {"error": "EXECUTION_FAILED", "message": err_msg})
                 return self._error_result("EXECUTION_FAILED", err_msg)
+            finally:
+                reset_current_vehicle_state_id(context_token)
 
-    def execute_many(self, tool_calls: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def execute_many(self, tool_calls: List[Dict[str, Any]], context: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
         """Run independent tool groups concurrently and preserve input ordering."""
         if not tool_calls:
             return []
@@ -139,7 +149,7 @@ class ToolExecutor:
 
         def run_group(items: List[tuple]) -> None:
             for index, tool_call in items:
-                ordered_results[index] = self.execute(tool_call["name"], tool_call.get("args", {}))
+                ordered_results[index] = self.execute(tool_call["name"], tool_call.get("args", {}), context=context)
 
         with ThreadPoolExecutor(max_workers=len(grouped_calls)) as pool:
             futures = [pool.submit(run_group, items) for items in grouped_calls.values()]

@@ -30,3 +30,4 @@ class AgentState(TypedDict, total=False):
     response_status: str
     disabled_tools: List[str]
     executed_tool_calls: List[Dict[str, Any]]
+    vehicle_state: Dict[str, Any]

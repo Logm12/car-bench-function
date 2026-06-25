@@ -2,12 +2,14 @@ import unittest
 from src.tools.registry import ToolRegistry
 from src.tools.executor import ToolExecutor, RecoverableError
 import src.tools.implementations  # Trigger tool registration
+from src.state.vehicle_state_store import vehicle_state_store
 
 
 class TestToolExecutor(unittest.TestCase):
     def setUp(self):
         self.test_registry = ToolRegistry()
         self.executor = ToolExecutor(default_max_retries=2, default_retry_delay_sec=0.01)
+        vehicle_state_store.reset()
 
     def test_execute_unregistered_tool(self):
         # Using registry search since executor references global registry, 
@@ -31,6 +33,18 @@ class TestToolExecutor(unittest.TestCase):
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["data"]["battery_soc"], 20)
         self.assertEqual(result["data"]["range_km"], 80)
+
+    def test_vehicle_control_updates_runtime_state_store(self):
+        result = self.executor.execute(
+            "climate_control",
+            {"device": "fan", "value": "6"},
+            context={"vehicle_state_id": "driver_vs_003"},
+        )
+
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["data"]["state_delta"], {"climate": {"fan_speed": 6}})
+        self.assertEqual(result["data"]["vehicle_state"]["state_id"], "driver_vs_003")
+        self.assertEqual(result["data"]["vehicle_state"]["climate"]["fan_speed"], 6)
 
     def test_multimedia_play_requires_target(self):
         result = self.executor.execute("media_control", {"command": "play", "media_type": "music"})

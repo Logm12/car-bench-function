@@ -18,6 +18,7 @@ from src.agent.memory import MemoryService
 from src.agent.prompts import SYSTEM_PROMPT
 from src.agent.state import AgentState
 from src.core.config import config
+from src.state.vehicle_state_store import vehicle_state_store
 from src.tools.executor import executor
 from src.tools.registry import registry
 
@@ -438,7 +439,11 @@ def tool_node(state: AgentState) -> dict:
         else:
             executable_calls.append(tool_call)
 
-    executed_results = executor.execute_many(executable_calls)
+    vehicle_state_id = state.get("driver_id", "default-driver")
+    executed_results = executor.execute_many(
+        executable_calls,
+        context={"vehicle_state_id": vehicle_state_id},
+    )
     result_by_id = {
         tool_call["id"]: result
         for tool_call, result in zip(executable_calls, executed_results)
@@ -448,10 +453,12 @@ def tool_node(state: AgentState) -> dict:
     tool_messages = []
     executed_tool_calls = []
     errors = []
+    vehicle_state = None
     for tool_call in tool_calls:
         result = result_by_id[tool_call["id"]]
         if result["status"] == "success":
             payload = result["data"]
+            vehicle_state = payload.get("vehicle_state") or vehicle_state
             content = json.dumps(payload, ensure_ascii=False)
         else:
             errors.append(result)
@@ -477,6 +484,7 @@ def tool_node(state: AgentState) -> dict:
             "retry_count": 0,
             "last_error_code": None,
             "last_error_message": None,
+            "vehicle_state": vehicle_state or vehicle_state_store.get_state(vehicle_state_id),
         }
 
     primary_error = errors[0]
@@ -486,6 +494,7 @@ def tool_node(state: AgentState) -> dict:
         "last_error_code": primary_error.get("error_code"),
         "last_error_message": primary_error.get("message"),
         "known_arguments": tool_calls[0].get("args", {}),
+        "vehicle_state": vehicle_state or vehicle_state_store.get_state(vehicle_state_id),
     }
 
 

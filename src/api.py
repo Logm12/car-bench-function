@@ -11,8 +11,8 @@ from pydantic import BaseModel, Field
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from src.agent_connector import AgentConnector
+from src.state.vehicle_state_store import vehicle_state_store
 from src.tools.registry import registry
-from src.utils.mock_loader import load_mock_data
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
@@ -56,6 +56,7 @@ class ChatResponse(BaseModel):
     confirmation: Optional[Dict[str, Any]] = None
     memory_context: Optional[str] = None
     last_error: Optional[Dict[str, Any]] = None
+    vehicle_state: Optional[Dict[str, Any]] = None
     trace: Dict[str, Any] = Field(default_factory=dict)
 
 
@@ -113,6 +114,7 @@ def _to_chat_response(response) -> ChatResponse:
         confirmation=response.confirmation,
         memory_context=state.get("memory_context"),
         last_error=last_error,
+        vehicle_state=state.get("vehicle_state") or vehicle_state_store.get_state(state.get("driver_id")),
         trace=trace,
     )
 
@@ -141,14 +143,14 @@ async def get_tools_endpoint():
 
 @app.get("/api/vehicle-state")
 async def get_vehicle_state_endpoint(state_id: Optional[str] = None):
-    states = load_mock_data("vehicle", "vehicle_state.jsonl")
+    states = vehicle_state_store.list_states()
     if not states:
         raise HTTPException(status_code=404, detail="Vehicle state fixture not found")
 
     if state_id:
-        for state in states:
-            if state.get("state_id") == state_id:
-                return {"state": state, "states": states}
+        state = vehicle_state_store.get_state(state_id)
+        if state and state.get("state_id") == state_id:
+            return {"state": state, "states": states}
         raise HTTPException(status_code=404, detail=f"Vehicle state '{state_id}' not found")
 
     return {"state": states[0], "states": states}

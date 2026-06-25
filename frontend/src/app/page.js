@@ -219,6 +219,13 @@ export default function Home() {
   };
 
   const handleVehicleStateChange = (updates) => {
+    if (updates?.state_id) {
+      setVehicleState(mapVehicleFixtureState(updates));
+      setVehicleStateOptions((prev) =>
+        prev.map((record) => (record.state_id === updates.state_id ? updates : record))
+      );
+      return;
+    }
     setVehicleState((prev) => ({ ...prev, ...updates }));
   };
 

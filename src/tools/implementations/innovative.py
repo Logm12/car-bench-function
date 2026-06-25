@@ -7,6 +7,7 @@ from src.tools.models import (
     ValetGuardianArgs,
     build_tool_schema,
 )
+from src.state.vehicle_state_store import vehicle_state_store
 from src.utils.mock_loader import load_mock_data
 
 CHARGING_RESERVATION_SCHEMA = build_tool_schema(
@@ -93,6 +94,10 @@ def valet_guardian(action: str, pin: str = None, speed_limit_kph: int = 50, geof
          return {"status": "error", "message": "Security PIN must be exactly 4 digits."}
          
     if action == "activate":
+        state_update = vehicle_state_store.apply_tool_update(
+            "valet_guardian",
+            {"action": action},
+        )
         return {
             "status": "success",
             "valet_mode": "ACTIVE",
@@ -100,12 +105,18 @@ def valet_guardian(action: str, pin: str = None, speed_limit_kph: int = 50, geof
             "geofence_boundary_meters": geofence_radius_meters,
             "screen_lock": "ENABLED",
             "glovebox_lock": "LOCKED",
+            **state_update,
             "message": f"Valet Mode ACTIVATED. Speed capped at {speed_limit_kph}km/h, Geofence radius {geofence_radius_meters}m."
         }
     elif action == "deactivate":
+        state_update = vehicle_state_store.apply_tool_update(
+            "valet_guardian",
+            {"action": action},
+        )
         return {
             "status": "success",
             "valet_mode": "INACTIVE",
+            **state_update,
             "message": "Valet Mode DEACTIVATED successfully. Glove box unlocked, screen restrictions lifted."
         }
     else:

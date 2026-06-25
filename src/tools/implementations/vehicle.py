@@ -11,7 +11,8 @@ from src.tools.models import (
     SeatControlArgs,
     build_tool_schema,
 )
-from src.utils.mock_loader import find_mock_item, load_mock_data
+from src.state.vehicle_state_store import vehicle_state_store
+from src.utils.mock_loader import find_mock_item
 
 
 BATTERY_SOC_SCHEMA = build_tool_schema(
@@ -84,6 +85,14 @@ def _control_result(system: str, device: str, value: str, position: str = None, 
     return result
 
 
+def _stateful_control_result(tool_name: str, system: str, device: str, value: str, position: str = None, **extra) -> dict:
+    state_update = vehicle_state_store.apply_tool_update(
+        tool_name,
+        {"device": device, "value": value, "position": position},
+    )
+    return _control_result(system, device, value, position, **extra, **state_update)
+
+
 @register_tool(
     BATTERY_SOC_SCHEMA,
     schema_model=BatterySocArgs,
@@ -91,21 +100,18 @@ def _control_result(system: str, device: str, value: str, position: str = None, 
     concurrency_key="vehicle",
 )
 def battery_soc(state_id: str = None) -> dict:
-    states = load_mock_data("vehicle", "vehicle_state.jsonl")
-    if not states:
+    selected = vehicle_state_store.get_state(state_id)
+    if not selected:
         return {"status": "error", "message": "Vehicle state fixture not found."}
-
-    selected = states[0]
-    if state_id:
-        selected = next((state for state in states if state.get("state_id") == state_id), None)
-        if selected is None:
-            return {"status": "error", "message": f"Vehicle state '{state_id}' not found."}
+    if state_id and selected.get("state_id") != state_id:
+        return {"status": "error", "message": f"Vehicle state '{state_id}' not found."}
 
     return {
         "status": "success",
         "state_id": selected.get("state_id"),
         "battery_soc": selected.get("battery_soc"),
         "range_km": selected.get("range_km"),
+        "vehicle_state": selected,
         "message": f"Battery SOC is {selected.get('battery_soc')}% with estimated range {selected.get('range_km')} km.",
     }
 
@@ -117,7 +123,7 @@ def battery_soc(state_id: str = None) -> dict:
     concurrency_key="vehicle",
 )
 def climate_control(device: str, value: str, position: str = "all", unit: str = "C") -> dict:
-    return _control_result("climate", device, value, position, unit=unit)
+    return _stateful_control_result("climate_control", "climate", device, value, position, unit=unit)
 
 
 @register_tool(
@@ -127,7 +133,7 @@ def climate_control(device: str, value: str, position: str = "all", unit: str = 
     concurrency_key="vehicle",
 )
 def seat_control(device: str, value: str, position: str = "driver") -> dict:
-    return _control_result("seat", device, value, position)
+    return _stateful_control_result("seat_control", "seat", device, value, position)
 
 
 @register_tool(
@@ -137,7 +143,7 @@ def seat_control(device: str, value: str, position: str = "driver") -> dict:
     concurrency_key="vehicle",
 )
 def body_control(device: str, value: str, position: str = "all") -> dict:
-    return _control_result("body", device, value, position)
+    return _stateful_control_result("body_control", "body", device, value, position)
 
 
 @register_tool(
@@ -147,7 +153,7 @@ def body_control(device: str, value: str, position: str = "all") -> dict:
     concurrency_key="vehicle",
 )
 def light_control(device: str, value: str, position: str = "all") -> dict:
-    return _control_result("lights", device, value, position)
+    return _stateful_control_result("light_control", "lights", device, value, position)
 
 
 @register_tool(
@@ -157,7 +163,7 @@ def light_control(device: str, value: str, position: str = "all") -> dict:
     concurrency_key="vehicle",
 )
 def display_control(device: str, value: str) -> dict:
-    return _control_result("display", device, value)
+    return _stateful_control_result("display_control", "display", device, value)
 
 
 @register_tool(
@@ -169,7 +175,7 @@ def display_control(device: str, value: str) -> dict:
     state_change_policy=lambda args: True,
 )
 def drive_system(device: str, value: str) -> dict:
-    return _control_result("drive", device, value)
+    return _stateful_control_result("drive_system", "drive", device, value)
 
 
 @register_tool(
@@ -179,7 +185,7 @@ def drive_system(device: str, value: str) -> dict:
     concurrency_key="vehicle",
 )
 def comfort_control(device: str, value: str) -> dict:
-    return _control_result("comfort", device, value)
+    return _stateful_control_result("comfort_control", "comfort", device, value)
 
 
 @register_tool(
