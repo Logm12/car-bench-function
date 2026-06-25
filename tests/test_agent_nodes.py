@@ -51,12 +51,12 @@ class TestAgentNodes(unittest.TestCase):
                     ToolMessage(
                         content='{"status":"success","system":"climate","device":"temp","set_value":"22","position":"all"}',
                         tool_call_id="call-1",
-                        name="vehicle_control",
+                        name="climate_control",
                     ),
                     ToolMessage(
                         content='{"status":"success","system":"climate","device":"fan","set_value":"4","position":"all"}',
                         tool_call_id="call-2",
-                        name="vehicle_control",
+                        name="climate_control",
                     ),
                 ],
             }
@@ -69,7 +69,7 @@ class TestAgentNodes(unittest.TestCase):
     def test_tool_node_augments_missing_climate_fan_call(self):
         update = tool_node(
             {
-                "selected_tools": ["vehicle_control"],
+                "selected_tools": ["climate_control"],
                 "messages": [
                     HumanMessage(content="Troi hoi nong, bat dieu hoa len 22 do va quat muc vua nhe."),
                     AIMessage(
@@ -77,9 +77,8 @@ class TestAgentNodes(unittest.TestCase):
                         tool_calls=[
                             {
                                 "id": "call-temp",
-                                "name": "vehicle_control",
+                                "name": "climate_control",
                                 "args": {
-                                    "system": "climate",
                                     "device": "temp",
                                     "value": "22",
                                     "position": "all",

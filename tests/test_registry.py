@@ -50,10 +50,11 @@ class TestToolRegistry(unittest.TestCase):
     def test_global_registry(self):
         # Verify global registry has registered some actual car tools
         names = registry.list_tool_names()
-        self.assertIn("vehicle_control", names)
+        self.assertIn("climate_control", names)
+        self.assertIn("media_control", names)
         self.assertIn("navigation_route_planner", names)
         self.assertIn("charging_reservation_system", names)
-        self.assertEqual(len(names), 13)
+        self.assertEqual(len(names), 19)
 
     def test_metadata_and_filtered_schemas(self):
         definition = registry.get_definition("emergency_sos_trigger")

@@ -18,16 +18,16 @@ class TestToolExecutor(unittest.TestCase):
 
     def test_successful_execution(self):
         from src.tools.registry import registry
-        # We can use the registered vehicle_control or multimedia_control
+        # We can use the registered climate/media tools.
         result = self.executor.execute(
-            "multimedia_control",
+            "media_control",
             {"command": "play", "media_type": "music", "target": "Lac Troi"},
         )
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["data"]["command"], "play")
 
     def test_multimedia_play_requires_target(self):
-        result = self.executor.execute("multimedia_control", {"command": "play", "media_type": "music"})
+        result = self.executor.execute("media_control", {"command": "play", "media_type": "music"})
         self.assertEqual(result["status"], "error")
         self.assertEqual(result["error_code"], "INVALID_ARGUMENTS")
 
@@ -46,8 +46,7 @@ class TestToolExecutor(unittest.TestCase):
         self.assertEqual(result["data"]["destination"], "RetryTest")
 
     def test_invalid_vehicle_value_fails_validation(self):
-        result = self.executor.execute("vehicle_control", {
-            "system": "seat",
+        result = self.executor.execute("seat_control", {
             "device": "seat_heat",
             "value": "10"
         })

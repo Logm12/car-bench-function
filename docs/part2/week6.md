@@ -3,7 +3,7 @@
 Các phần đã có code và test:
 
 - Registry metadata và exact schema filtering.
-- Pydantic models cho 13 tool.
+- Pydantic models cho 19 tool.
 - Executor retry, business-error normalization và grouped parallel execution.
 - When2Call Decision Gate cùng constrained Selector.
 - Self-Refine-style bounded refinement và pending intent cho `ASK_FOLLOW_UP`.

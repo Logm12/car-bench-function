@@ -14,7 +14,7 @@ flowchart LR
     Tools --> Registry[Registry]
     Tools --> Validator[Validator]
     Tools --> Executor[Executor]
-    Executor --> Builtins[13 built-in car tools]
+    Executor --> Builtins[19 built-in car tools]
     Agent --> Response[Phản hồi]
     Response --> User
 ```
@@ -35,7 +35,7 @@ flowchart LR
 - Executor tách validation error, business error và timeout.
 - Tool độc lập chạy song song; tool xung đột chạy tuần tự.
 
-Phạm vi runtime là 13 tool trong [tools_schema_ref.md](tools_schema_ref.md). Ma trận paper nằm tại [paper_implementation_matrix.md](paper_implementation_matrix.md).
+Phạm vi runtime là 19 tool trong [tools_schema_ref.md](tools_schema_ref.md). Ma trận paper nằm tại [paper_implementation_matrix.md](paper_implementation_matrix.md).
 
 ## Luồng tool call
 

@@ -34,11 +34,11 @@ Decision Gate và Tool Selector là hai model call riêng. Chỉ schema của c�
 
 ## Danh mục tool
 
-Runtime đăng ký đúng 13 tool:
+Runtime đăng ký đúng 19 tool:
 
 | Nhóm | Tool |
 |---|---|
-| Vehicle | `vehicle_control`, `multimedia_control` |
+| Vehicle | `climate_control`, `seat_control`, `body_control`, `light_control`, `display_control`, `drive_system`, `comfort_control`, `media_control` |
 | Navigation | `navigation_route_planner`, `navigation_poi_searcher`, `traffic_monitor`, `navigation_map_view`, `saved_locations_manager` |
 | Information | `weather_assistant`, `web_search`, `vehicle_troubleshooter_kb` |
 | Safety and charging | `charging_reservation_system`, `valet_guardian`, `emergency_sos_trigger` |
@@ -47,7 +47,7 @@ Runtime đăng ký đúng 13 tool:
 
 ## Safety và validation
 
-- Pydantic là nguồn schema của 13 tool built-in; tham số thừa bị từ chối.
+- Pydantic là nguồn schema của 19 tool built-in; tham số thừa bị từ chối.
 - SOS, valet activate/deactivate và charging reserve/cancel bắt buộc xác nhận bằng LangGraph interrupt.
 - Timeout được retry trong Executor; lỗi tham số được chuyển sang refinement hoặc hỏi lại.
 - Llama Guard chạy qua NVIDIA NIM cho input/output moderation. Nếu guard lỗi, tool thay đổi trạng thái không được chạy.

@@ -16,8 +16,8 @@ class TestEvaluationMetrics(unittest.TestCase):
 
     def test_tool_selection_metrics_support_multiple_tools(self):
         metrics = tool_selection_metrics(
-            [["vehicle_control", "multimedia_control"], ["weather_assistant"]],
-            [["vehicle_control", "multimedia_control"], ["web_search"]],
+            [["climate_control", "media_control"], ["weather_assistant"]],
+            [["climate_control", "media_control"], ["web_search"]],
         )
         self.assertAlmostEqual(metrics["precision"], 2 / 3)
         self.assertAlmostEqual(metrics["recall"], 2 / 3)

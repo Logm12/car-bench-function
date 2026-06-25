@@ -1,65 +1,161 @@
 from src.tools.registry import register_tool
 from src.tools.models import (
-    MultimediaControlArgs,
-    VehicleControlArgs,
+    BodyControlArgs,
+    ClimateControlArgs,
+    ComfortControlArgs,
+    DisplayControlArgs,
+    DriveSystemArgs,
+    LightControlArgs,
+    MediaControlArgs,
+    SeatControlArgs,
     build_tool_schema,
 )
 from src.utils.mock_loader import find_mock_item
 
-VEHICLE_CONTROL_SCHEMA = build_tool_schema(
-    "vehicle_control",
-    "Control climate, seats, body controls, lights, drive modes, and displays.",
-    VehicleControlArgs,
+
+CLIMATE_CONTROL_SCHEMA = build_tool_schema(
+    "climate_control",
+    "Control climate, temperature, fan, AC, defrost, fan direction, recirculation, and steering heat.",
+    ClimateControlArgs,
 )
 
-MULTIMEDIA_CONTROL_SCHEMA = build_tool_schema(
-    "multimedia_control",
-    "Control music, radio, podcasts, audiobooks, and media playback.",
-    MultimediaControlArgs,
+SEAT_CONTROL_SCHEMA = build_tool_schema(
+    "seat_control",
+    "Control seat heating, cooling, and massage.",
+    SeatControlArgs,
+)
+
+BODY_CONTROL_SCHEMA = build_tool_schema(
+    "body_control",
+    "Control windows, sunroof, mirrors, locks, doors, trunk, and charge port.",
+    BodyControlArgs,
+)
+
+LIGHT_CONTROL_SCHEMA = build_tool_schema(
+    "light_control",
+    "Control ambient light, cabin light, headlights, and fog lights.",
+    LightControlArgs,
+)
+
+DISPLAY_CONTROL_SCHEMA = build_tool_schema(
+    "display_control",
+    "Control screen brightness and display settings.",
+    DisplayControlArgs,
+)
+
+DRIVE_SYSTEM_SCHEMA = build_tool_schema(
+    "drive_system",
+    "Control drive modes, regenerative braking, and ADAS settings.",
+    DriveSystemArgs,
+)
+
+COMFORT_CONTROL_SCHEMA = build_tool_schema(
+    "comfort_control",
+    "Control comfort features such as perfume diffuser and privacy mode.",
+    ComfortControlArgs,
+)
+
+MEDIA_CONTROL_SCHEMA = build_tool_schema(
+    "media_control",
+    "Control music, radio, podcasts, audiobooks, and media playback. Volume uses audio_control when available.",
+    MediaControlArgs,
 )
 
 
-@register_tool(
-    VEHICLE_CONTROL_SCHEMA,
-    schema_model=VehicleControlArgs,
-    read_only=False,
-    concurrency_key="vehicle",
-)
-def vehicle_control(system: str, device: str, value: str, position: str = "all") -> dict:
-    """Mock implementation of vehicle control system."""
-    if system == "climate":
-        if device == "temp":
-            temp_val = float(value)
-            if not (16.0 <= temp_val <= 32.0):
-                raise ValueError(f"Temperature {temp_val} must be between 16.0C and 32.0C.")
-        elif device == "fan":
-            fan_val = int(value)
-            if not (1 <= fan_val <= 8):
-                raise ValueError(f"Fan speed {fan_val} must be between 1 and 8.")
-    elif system == "seat":
-        if device in ["seat_cool", "seat_heat", "massage"]:
-            level = int(value)
-            if not (0 <= level <= 3):
-                raise ValueError(f"Seat level {level} must be between 0 (off) and 3 (high).")
-
-    return {
+def _control_result(system: str, device: str, value: str, position: str = None, **extra) -> dict:
+    result = {
         "status": "success",
         "system": system,
         "device": device,
-        "position": position,
         "set_value": value,
-        "message": f"Successfully set {system} {device} to '{value}' at zone '{position}'.",
+        "message": f"Successfully set {system} {device} to '{value}'.",
     }
+    if position is not None:
+        result["position"] = position
+        result["message"] = f"Successfully set {system} {device} to '{value}' at zone '{position}'."
+    result.update(extra)
+    return result
 
 
 @register_tool(
-    MULTIMEDIA_CONTROL_SCHEMA,
-    schema_model=MultimediaControlArgs,
+    CLIMATE_CONTROL_SCHEMA,
+    schema_model=ClimateControlArgs,
+    read_only=False,
+    concurrency_key="vehicle",
+)
+def climate_control(device: str, value: str, position: str = "all", unit: str = "C") -> dict:
+    return _control_result("climate", device, value, position, unit=unit)
+
+
+@register_tool(
+    SEAT_CONTROL_SCHEMA,
+    schema_model=SeatControlArgs,
+    read_only=False,
+    concurrency_key="vehicle",
+)
+def seat_control(device: str, value: str, position: str = "driver") -> dict:
+    return _control_result("seat", device, value, position)
+
+
+@register_tool(
+    BODY_CONTROL_SCHEMA,
+    schema_model=BodyControlArgs,
+    read_only=False,
+    concurrency_key="vehicle",
+)
+def body_control(device: str, value: str, position: str = "all") -> dict:
+    return _control_result("body", device, value, position)
+
+
+@register_tool(
+    LIGHT_CONTROL_SCHEMA,
+    schema_model=LightControlArgs,
+    read_only=False,
+    concurrency_key="vehicle",
+)
+def light_control(device: str, value: str, position: str = "all") -> dict:
+    return _control_result("lights", device, value, position)
+
+
+@register_tool(
+    DISPLAY_CONTROL_SCHEMA,
+    schema_model=DisplayControlArgs,
+    read_only=False,
+    concurrency_key="vehicle",
+)
+def display_control(device: str, value: str) -> dict:
+    return _control_result("display", device, value)
+
+
+@register_tool(
+    DRIVE_SYSTEM_SCHEMA,
+    schema_model=DriveSystemArgs,
+    read_only=False,
+    concurrency_key="vehicle",
+    confirmation_policy=lambda args: args.get("device") == "adas_settings",
+    state_change_policy=lambda args: True,
+)
+def drive_system(device: str, value: str) -> dict:
+    return _control_result("drive", device, value)
+
+
+@register_tool(
+    COMFORT_CONTROL_SCHEMA,
+    schema_model=ComfortControlArgs,
+    read_only=False,
+    concurrency_key="vehicle",
+)
+def comfort_control(device: str, value: str) -> dict:
+    return _control_result("comfort", device, value)
+
+
+@register_tool(
+    MEDIA_CONTROL_SCHEMA,
+    schema_model=MediaControlArgs,
     read_only=False,
     concurrency_key="media",
 )
-def multimedia_control(command: str, target: str = None, media_type: str = "music", value: int = None) -> dict:
-    """Mock implementation of media controls."""
+def media_control(command: str, target: str = None, media_type: str = "music", value: int = None) -> dict:
     playback_desc = f"issued '{command}' command"
     if target:
         mock_music = find_mock_item("multimedia", "music.jsonl", title=target)

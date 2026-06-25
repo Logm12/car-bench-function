@@ -50,13 +50,13 @@ class TestDecisionService(unittest.TestCase):
         fake = FakeStructuredLlm([
             {
                 "status": "SELECTED",
-                "selected_tools": ["vehicle_control", "multimedia_control"],
+                "selected_tools": ["climate_control", "media_control"],
             }
         ])
         service = DecisionService(llm_factory=lambda model: fake)
         result = service.select_tools("Lower temperature and play music")
         self.assertEqual(result.status, SelectionStatus.SELECTED)
-        self.assertEqual(result.selected_tools, ["vehicle_control", "multimedia_control"])
+        self.assertEqual(result.selected_tools, ["climate_control", "media_control"])
 
     def test_selector_rejects_hallucinated_tool_and_asks_for_clarification(self):
         fake = FakeStructuredLlm([
@@ -71,12 +71,12 @@ class TestDecisionService(unittest.TestCase):
     def test_selector_falls_back_to_json_when_structured_output_returns_none(self):
         service = DecisionService(
             llm_factory=lambda model: FakeJsonFallbackLlm(
-                '{"status":"SELECTED","selected_tools":["vehicle_control"]}'
+                '{"status":"SELECTED","selected_tools":["climate_control"]}'
             )
         )
         result = service.select_tools("Bat dieu hoa")
         self.assertEqual(result.status, SelectionStatus.SELECTED)
-        self.assertEqual(result.selected_tools, ["vehicle_control"])
+        self.assertEqual(result.selected_tools, ["climate_control"])
 
     def test_gate_failure_falls_back_to_follow_up(self):
         fake = FakeStructuredLlm([])

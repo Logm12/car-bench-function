@@ -14,7 +14,7 @@
 ## Tool Call Layer
 
 - [x] Registry metadata và schema filtering.
-- [x] Pydantic models cho 13 tool.
+- [x] Pydantic models cho 19 tool.
 - [x] Conditional validation theo action.
 - [x] Business-error normalization và timeout retry.
 - [x] Parallel execution theo concurrency group.

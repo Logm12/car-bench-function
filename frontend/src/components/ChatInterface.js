@@ -104,7 +104,7 @@ function normalizeClimateDevice(device) {
 
 function normalizeToolCall(call) {
   const args = call.args || {};
-  if (call.name !== "vehicle_control" || args.system !== "climate") {
+  if (call.name !== "climate_control") {
     return call;
   }
   return {
@@ -118,10 +118,9 @@ function normalizeToolCall(call) {
 
 function getToolCallKey(call) {
   const args = call.args || {};
-  if (call.name === "vehicle_control") {
+  if (call.name === "climate_control") {
     return [
       call.name,
-      args.system,
       normalizeClimateDevice(args.device),
       args.value,
       args.position || "all",
@@ -214,7 +213,7 @@ function makeToolEvents(data) {
 function updateVehicleFromTools(toolCalls, onVehicleStateChange) {
   for (const call of dedupeToolCalls(toolCalls || [])) {
     const args = call.args || {};
-    if (call.name === "vehicle_control" && args.system === "climate" && normalizeClimateDevice(args.device) === "temp") {
+    if (call.name === "climate_control" && normalizeClimateDevice(args.device) === "temp") {
       onVehicleStateChange({ temp: args.value });
     }
     if (call.name === "valet_guardian" && args.action === "activate") {

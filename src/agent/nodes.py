@@ -62,10 +62,19 @@ def _tool_success_summary(state: AgentState) -> str:
         except json.JSONDecodeError:
             payload = {"message": str(message.content)}
 
-        if message.name == "vehicle_control" and payload.get("status") == "success":
-            summaries.append(
-                f"{payload.get('system')} {payload.get('device')} = {payload.get('set_value')} ({payload.get('position')})"
-            )
+        if message.name in {
+            "climate_control",
+            "seat_control",
+            "body_control",
+            "light_control",
+            "display_control",
+            "drive_system",
+            "comfort_control",
+        } and payload.get("status") == "success":
+            summary = f"{payload.get('system')} {payload.get('device')} = {payload.get('set_value')}"
+            if payload.get("position") is not None:
+                summary = f"{summary} ({payload.get('position')})"
+            summaries.append(summary)
         else:
             summaries.append(payload.get("message") or f"{message.name}: {payload.get('status', 'done')}")
 
@@ -76,7 +85,7 @@ def _tool_success_summary(state: AgentState) -> str:
 
 
 def _augment_vehicle_climate_calls(state: AgentState, tool_calls: List[dict]) -> List[dict]:
-    if "vehicle_control" not in set(state.get("selected_tools", [])):
+    if "climate_control" not in set(state.get("selected_tools", [])):
         return tool_calls
 
     last_human = _last_message(state, HumanMessage)
@@ -87,7 +96,7 @@ def _augment_vehicle_climate_calls(state: AgentState, tool_calls: List[dict]) ->
     climate_calls = [
         call
         for call in tool_calls
-        if call.get("name") == "vehicle_control" and call.get("args", {}).get("system") == "climate"
+        if call.get("name") == "climate_control"
     ]
     requested_devices = {call.get("args", {}).get("device") for call in climate_calls}
     augmented_calls = list(tool_calls)
@@ -98,9 +107,8 @@ def _augment_vehicle_climate_calls(state: AgentState, tool_calls: List[dict]) ->
             augmented_calls.append(
                 {
                     "id": f"call-{uuid4()}",
-                    "name": "vehicle_control",
+                    "name": "climate_control",
                     "args": {
-                        "system": "climate",
                         "device": "temp",
                         "value": temp_match.group(1).replace(",", "."),
                         "position": "all",
@@ -121,9 +129,8 @@ def _augment_vehicle_climate_calls(state: AgentState, tool_calls: List[dict]) ->
         augmented_calls.append(
             {
                 "id": f"call-{uuid4()}",
-                "name": "vehicle_control",
+                "name": "climate_control",
                 "args": {
-                    "system": "climate",
                     "device": "fan",
                     "value": fan_value,
                     "position": "all",

@@ -122,8 +122,8 @@ def run_auto_demo(app: AppInteractive):
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="CLI cho Car Agent Function Calling.")
     parser.add_argument("--auto", action="store_true", help="Chạy kịch bản demo tự động.")
-    parser.add_argument("--remove-tool", action="append", default=[], help="Tool name to remove (e.g. multimedia_control)")
-    parser.add_argument("--remove-arg", action="append", default=[], help="Tool arg to remove (e.g. vehicle_control.value)")
+    parser.add_argument("--remove-tool", action="append", default=[], help="Tool name to remove (e.g. media_control)")
+    parser.add_argument("--remove-arg", action="append", default=[], help="Tool arg to remove (e.g. climate_control.value)")
     parser.add_argument("--remove-result", action="append", default=[], help="Tool result key to remove (e.g. result.navigation_poi_searcher.distance)")
     return parser.parse_args(argv)
 

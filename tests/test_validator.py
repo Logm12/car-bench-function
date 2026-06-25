@@ -2,9 +2,11 @@ import unittest
 from src.tools.validator import validate_arguments
 from src.tools.models import (
     ChargingReservationArgs,
+    ClimateControlArgs,
     MapViewArgs,
-    MultimediaControlArgs,
+    MediaControlArgs,
     SavedLocationsArgs,
+    SeatControlArgs,
     TrafficMonitorArgs,
     ValetGuardianArgs,
     WeatherAssistantArgs,
@@ -101,7 +103,7 @@ class TestArgumentValidator(unittest.TestCase):
         self.assertFalse(is_valid)
         self.assertIn("station_id is required", err_msg)
 
-    def test_multimedia_conditional_payloads(self):
+    def test_media_conditional_payloads(self):
         schema = {"function": {"parameters": {}}}
         cases = [
             ({"command": "play"}, "target is required"),
@@ -111,16 +113,29 @@ class TestArgumentValidator(unittest.TestCase):
         ]
         for args, expected_error in cases:
             with self.subTest(args=args):
-                is_valid, err_msg, cleaned = validate_arguments(schema, args, MultimediaControlArgs)
+                is_valid, err_msg, cleaned = validate_arguments(schema, args, MediaControlArgs)
                 self.assertFalse(is_valid)
                 self.assertIn(expected_error, err_msg)
 
         is_valid, err_msg, cleaned = validate_arguments(
             schema,
             {"command": "pause"},
-            MultimediaControlArgs,
+            MediaControlArgs,
         )
         self.assertTrue(is_valid)
+
+    def test_vehicle_domain_payloads(self):
+        schema = {"function": {"parameters": {}}}
+        invalid_cases = [
+            (ClimateControlArgs, {"device": "temperature", "value": "24"}, "Input should be"),
+            (ClimateControlArgs, {"device": "temp", "value": "40"}, "temperature must be between"),
+            (SeatControlArgs, {"device": "seat_heat", "value": "10"}, "seat level must be between"),
+        ]
+        for model, args, expected_error in invalid_cases:
+            with self.subTest(model=model.__name__, args=args):
+                is_valid, err_msg, cleaned = validate_arguments(schema, args, model)
+                self.assertFalse(is_valid)
+                self.assertIn(expected_error, err_msg)
 
     def test_navigation_conditional_payloads(self):
         schema = {"function": {"parameters": {}}}

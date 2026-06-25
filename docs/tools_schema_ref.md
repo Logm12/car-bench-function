@@ -2,10 +2,18 @@
 
 Nguồn sự thật của schema là các Pydantic model trong `src/tools/models.py`. Registry sinh OpenAI-compatible JSON Schema từ các model này.
 
+Thiết kế hiện tại tách nhóm vehicle thành các tool nhỏ theo miền thao tác. Cách này giúp Tool Selector chọn đúng khả năng đang có, tránh một tool quá rộng nhận mọi tham số xe.
+
 | Tool | Read-only | Concurrency key | Cần xác nhận |
 |---|---:|---|---|
-| `vehicle_control` | Không | `vehicle` | Không |
-| `multimedia_control` | Không | `media` | Không |
+| `climate_control` | Không | `vehicle` | Không |
+| `seat_control` | Không | `vehicle` | Không |
+| `body_control` | Không | `vehicle` | Không |
+| `light_control` | Không | `vehicle` | Không |
+| `display_control` | Không | `vehicle` | Không |
+| `drive_system` | Không | `vehicle` | `adas_settings` |
+| `comfort_control` | Không | `vehicle` | Không |
+| `media_control` | Không | `media` | Không |
 | `navigation_route_planner` | Có | `navigation` | Không |
 | `navigation_poi_searcher` | Có | `navigation` | Không |
 | `traffic_monitor` | Có | `navigation` | Không |
@@ -20,16 +28,36 @@ Nguồn sự thật của schema là các Pydantic model trong `src/tools/models
 
 Tool cùng `concurrency_key` chạy tuần tự; các nhóm độc lập có thể chạy song song. `weather_assistant` và `web_search` vẫn trả dữ liệu mock.
 
+## Vehicle and Media Tools
+
+| Tool | Phạm vi |
+|---|---|
+| `climate_control` | Điều hòa, nhiệt độ, quạt, sấy kính, hướng gió, lấy gió trong, sưởi vô lăng |
+| `seat_control` | Sưởi ghế, làm mát ghế, massage ghế |
+| `body_control` | Cửa kính, cửa sổ trời, rèm cửa sổ trời, gương, khóa, cốp, cổng sạc |
+| `light_control` | Đèn nội thất, đèn cabin, đèn pha, đèn sương mù |
+| `display_control` | Độ sáng màn hình |
+| `drive_system` | Chế độ lái, phanh tái sinh, ADAS |
+| `comfort_control` | Nước hoa, chế độ riêng tư |
+| `media_control` | Phát/tạm dừng/dừng/chuyển bài, tìm kiếm, radio, source, shuffle, repeat, playlist |
+
 ```mermaid
 flowchart TB
     Registry[Tool Registry]
     Registry --> Vehicle[Vehicle]
+    Registry --> Media[Media]
     Registry --> Navigation[Navigation]
     Registry --> Information[Information]
     Registry --> Safety[Safety and charging]
 
-    Vehicle --> vehicle_control
-    Vehicle --> multimedia_control
+    Vehicle --> climate_control
+    Vehicle --> seat_control
+    Vehicle --> body_control
+    Vehicle --> light_control
+    Vehicle --> display_control
+    Vehicle --> drive_system
+    Vehicle --> comfort_control
+    Media --> media_control
 
     Navigation --> navigation_route_planner
     Navigation --> navigation_poi_searcher

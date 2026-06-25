@@ -9,37 +9,79 @@ class ToolArguments(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class VehicleControlArgs(ToolArguments):
-    system: Literal["climate", "seat", "body", "lights", "drive", "display"] = Field(
-        description="Vehicle system to control."
+class ClimateControlArgs(ToolArguments):
+    device: Literal["ac", "temp", "fan", "defrost", "fan_direction", "recirculation", "steering_heat"] = Field(
+        description="Climate device to control."
     )
-    device: str = Field(description="Target component. Climate devices include temp and fan.")
-    value: str = Field(
-        description="Value to apply. For climate temp use Celsius. For climate fan use integer 1-8; low=2, medium=4, high=7."
+    value: str = Field(description="Value to set. For temp use degrees; for fan use integer 1-8.")
+    position: Literal["driver", "passenger", "front", "rear", "all"] = Field(
+        default="all", description="Climate zone or position."
     )
-    position: Literal["driver", "passenger", "front", "rear", "rear_left", "rear_right", "all"] = Field(
-        default="all", description="Target zone or seat position."
-    )
+    unit: Literal["C", "F"] = Field(default="C", description="Temperature unit for temp requests.")
 
     @model_validator(mode="after")
-    def validate_vehicle_value(self):
-        if self.system == "climate" and self.device == "temp":
+    def validate_climate_value(self):
+        if self.device == "temp":
             temperature = float(self.value)
-            if not 16.0 <= temperature <= 32.0:
+            if self.unit == "C" and not 16.0 <= temperature <= 32.0:
                 raise ValueError("temperature must be between 16 and 32 degrees Celsius")
-        if self.system == "climate" and self.device == "fan":
+            if self.unit == "F" and not 60.0 <= temperature <= 90.0:
+                raise ValueError("temperature must be between 60 and 90 degrees Fahrenheit")
+        if self.device == "fan":
             fan_speed = int(self.value)
             if not 1 <= fan_speed <= 8:
                 raise ValueError("fan speed must be between 1 and 8")
-        if self.system == "seat" and self.device in {"seat_cool", "seat_heat", "massage"}:
-            seat_level = int(self.value)
-            if not 0 <= seat_level <= 3:
-                raise ValueError("seat level must be between 0 and 3")
         return self
 
 
-class MultimediaControlArgs(ToolArguments):
-    command: Literal["play", "pause", "stop", "next", "prev", "seek", "tune", "search"] = Field(
+class SeatControlArgs(ToolArguments):
+    device: Literal["seat_cool", "seat_heat", "massage"] = Field(description="Seat device to control.")
+    value: str = Field(description="Seat level 0-3.")
+    position: Literal["driver", "passenger", "rear_left", "rear_right", "all"] = Field(
+        default="driver", description="Seat position."
+    )
+
+    @model_validator(mode="after")
+    def validate_seat_value(self):
+        seat_level = int(self.value)
+        if not 0 <= seat_level <= 3:
+            raise ValueError("seat level must be between 0 and 3")
+        return self
+
+
+class BodyControlArgs(ToolArguments):
+    device: Literal["window", "sunroof", "sunroof_shade", "mirror", "lock", "trunk", "charge_port"] = Field(
+        description="Body device to control."
+    )
+    value: str = Field(description="Value to set, such as open, close, lock, unlock, true, false, or percentage.")
+    position: Literal["driver", "passenger", "rear_left", "rear_right", "rear", "front", "all"] = Field(
+        default="all", description="Body position or zone."
+    )
+
+
+class LightControlArgs(ToolArguments):
+    device: Literal["ambient", "cabin_light", "headlight", "fog_light"] = Field(description="Light device to control.")
+    value: str = Field(description="Value to set, such as on, off, brightness level, or color.")
+    position: Literal["front", "rear", "all"] = Field(default="all", description="Light position.")
+
+
+class DisplayControlArgs(ToolArguments):
+    device: Literal["brightness"] = Field(description="Display device to control.")
+    value: str = Field(description="Brightness value or mode.")
+
+
+class DriveSystemArgs(ToolArguments):
+    device: Literal["drive_mode", "regen_brake", "adas_settings"] = Field(description="Drive system setting.")
+    value: str = Field(description="Drive mode, regen level, or ADAS setting value.")
+
+
+class ComfortControlArgs(ToolArguments):
+    device: Literal["perfume_diffuser", "privacy_mode"] = Field(description="Comfort feature to control.")
+    value: str = Field(description="Value to set, such as on/off, mode, or intensity.")
+
+
+class MediaControlArgs(ToolArguments):
+    command: Literal["play", "pause", "stop", "next", "prev", "seek", "tune", "search", "source", "shuffle", "repeat", "browse", "list_playlists"] = Field(
         description="Media command to execute."
     )
     target: Optional[str] = Field(default=None, description="Song, artist, or podcast name to play/search.")

@@ -24,8 +24,14 @@ const idleSnapshot = {
 };
 
 const TOOL_RESULT_KEYS = {
-  vehicle_control: ["status", "system", "device", "position", "set_value", "current_value", "location", "message"],
-  multimedia_control: ["status", "media_type", "action", "message"],
+  climate_control: ["status", "system", "device", "position", "set_value", "unit", "message"],
+  seat_control: ["status", "system", "device", "position", "set_value", "message"],
+  body_control: ["status", "system", "device", "position", "set_value", "message"],
+  light_control: ["status", "system", "device", "position", "set_value", "message"],
+  display_control: ["status", "system", "device", "set_value", "message"],
+  drive_system: ["status", "system", "device", "set_value", "message"],
+  comfort_control: ["status", "system", "device", "set_value", "message"],
+  media_control: ["status", "media_type", "command", "target", "value", "message"],
   navigation_route_planner: ["status", "route_id", "destination", "distance_km", "duration_minutes", "jam_factor"],
   navigation_poi_searcher: ["status", "search_center", "category", "radius_meters", "search_results"],
   traffic_monitor: ["status", "location", "average_speed_kph", "congestion_level", "incidents"],

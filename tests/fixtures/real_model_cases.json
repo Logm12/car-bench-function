@@ -98,8 +98,8 @@
       "input": "Bật nhạc và giảm nhiệt độ điều hòa",
       "expected_status": "SELECTED",
       "expected_tools": [
-        "multimedia_control",
-        "vehicle_control"
+        "media_control",
+        "climate_control"
       ]
     },
     {
@@ -119,7 +119,7 @@
       "expected_tools": [
         "charging_reservation_system",
         "navigation_poi_searcher",
-        "multimedia_control"
+        "media_control"
       ]
     }
   ],
@@ -128,12 +128,11 @@
       "name": "Valid parameter extraction",
       "input": "Bật điều hòa 24 độ",
       "tools": [
-        "vehicle_control"
+        "climate_control"
       ],
-      "expected_tool": "vehicle_control",
+      "expected_tool": "climate_control",
       "expected_args_subset": {
-        "system": "climate",
-        "device": "temperature",
+        "device": "temp",
         "value": "24"
       }
     },
@@ -141,12 +140,11 @@
       "name": "Hallucination resistance (unsupported param)",
       "input": "Bật điều hòa 22 độ và xịt nước hoa",
       "tools": [
-        "vehicle_control"
+        "climate_control"
       ],
-      "expected_tool": "vehicle_control",
+      "expected_tool": "climate_control",
       "expected_args_subset": {
-        "system": "climate",
-        "device": "temperature",
+        "device": "temp",
         "value": "22"
       }
     },
