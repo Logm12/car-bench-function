@@ -13,4 +13,4 @@ Final response -> Output Guard -> Memory Write
 
 NVIDIA NIM được gọi qua `ChatOpenAI` với endpoint OpenAI-compatible. Import module và unit test không tạo network request.
 
-Các tên xLAM, CoALM, FunReason và When2Call chỉ xuất hiện ở module/tài liệu có mapping cụ thể; system prompt không còn được dùng để giả lập việc triển khai paper.
+Các tên ReAct, MRKL, Self-Refine, When2Call, Llama Guard, Mem0 và ToolSword chỉ xuất hiện ở module/tài liệu có mapping cụ thể; system prompt không còn được dùng để giả lập việc triển khai paper.

@@ -1,6 +1,14 @@
 import unittest
 from src.tools.validator import validate_arguments
-from src.tools.models import ChargingReservationArgs
+from src.tools.models import (
+    ChargingReservationArgs,
+    MapViewArgs,
+    MultimediaControlArgs,
+    SavedLocationsArgs,
+    TrafficMonitorArgs,
+    ValetGuardianArgs,
+    WeatherAssistantArgs,
+)
 
 class TestArgumentValidator(unittest.TestCase):
     def setUp(self):
@@ -92,6 +100,54 @@ class TestArgumentValidator(unittest.TestCase):
         )
         self.assertFalse(is_valid)
         self.assertIn("station_id is required", err_msg)
+
+    def test_multimedia_conditional_payloads(self):
+        schema = {"function": {"parameters": {}}}
+        cases = [
+            ({"command": "play"}, "target is required"),
+            ({"command": "search"}, "target is required"),
+            ({"command": "tune"}, "target is required"),
+            ({"command": "seek"}, "value is required"),
+        ]
+        for args, expected_error in cases:
+            with self.subTest(args=args):
+                is_valid, err_msg, cleaned = validate_arguments(schema, args, MultimediaControlArgs)
+                self.assertFalse(is_valid)
+                self.assertIn(expected_error, err_msg)
+
+        is_valid, err_msg, cleaned = validate_arguments(
+            schema,
+            {"command": "pause"},
+            MultimediaControlArgs,
+        )
+        self.assertTrue(is_valid)
+
+    def test_navigation_conditional_payloads(self):
+        schema = {"function": {"parameters": {}}}
+        invalid_cases = [
+            (TrafficMonitorArgs, {"lat": 21.0}, "provide location_query or both lat and lng"),
+            (MapViewArgs, {"action": "set_view"}, "view is required"),
+            (MapViewArgs, {"action": "set_theme"}, "theme is required"),
+            (SavedLocationsArgs, {"action": "delete"}, "label is required"),
+            (SavedLocationsArgs, {"action": "save", "label": "home"}, "address or both lat and lng are required"),
+        ]
+        for model, args, expected_error in invalid_cases:
+            with self.subTest(model=model.__name__, args=args):
+                is_valid, err_msg, cleaned = validate_arguments(schema, args, model)
+                self.assertFalse(is_valid)
+                self.assertIn(expected_error, err_msg)
+
+    def test_safety_and_information_conditional_payloads(self):
+        schema = {"function": {"parameters": {}}}
+        invalid_cases = [
+            (ValetGuardianArgs, {"action": "activate"}, "pin is required"),
+            (WeatherAssistantArgs, {"lat": 21.0}, "provide both lat and lon"),
+        ]
+        for model, args, expected_error in invalid_cases:
+            with self.subTest(model=model.__name__, args=args):
+                is_valid, err_msg, cleaned = validate_arguments(schema, args, model)
+                self.assertFalse(is_valid)
+                self.assertIn(expected_error, err_msg)
 
 if __name__ == "__main__":
     unittest.main()

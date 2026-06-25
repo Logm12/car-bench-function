@@ -5,10 +5,10 @@
 - [x] Input/output Guard adapter qua NVIDIA NIM.
 - [x] When2Call Decision Gate và constrained Tool Selector.
 - [x] Dynamic binding theo exact tool allowlist.
-- [x] FunReason-style bounded refinement.
+- [x] Self-Refine-style bounded refinement.
 - [x] Pending intent và clarification nhiều lượt.
 - [x] LangGraph HITL interrupt/resume.
-- [x] Mem0 OSS adapter với Chroma local.
+- [x] Mem0 OSS adapter với Qdrant local hybrid search.
 - [x] Connector trả trạng thái có cấu trúc.
 
 ## Tool Call Layer

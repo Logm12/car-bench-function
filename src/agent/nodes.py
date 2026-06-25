@@ -199,7 +199,7 @@ def selector_node(state: AgentState) -> dict:
 
 
 def clarification_node(state: AgentState) -> dict:
-    """Runtime adaptation of multi-turn clarification in FunReason-MT (arXiv:2510.24645)."""
+    """Runtime adaptation of When2Call ASK_FOLLOW_UP and ReAct-style state tracking."""
     question = state.get("clarification_question") or "Anh/chị có thể nói rõ thêm yêu cầu không ạ?"
     pending_intent = {
         "selected_tools": state.get("selected_tools", []),
@@ -223,6 +223,7 @@ def unsupported_node(state: AgentState) -> dict:
 
 
 def agent_node(state: AgentState) -> dict:
+    """ReAct-style action step: condition on observations, then answer or emit tool calls."""
     messages = list(state.get("messages", []))[-config.MESSAGE_HISTORY_LIMIT :]
     prompt_messages = [SystemMessage(content=SYSTEM_PROMPT)]
     if state.get("memory_context"):
@@ -304,6 +305,7 @@ def confirmation_node(state: AgentState) -> dict:
 
 
 def tool_node(state: AgentState) -> dict:
+    """MRKL-style external module execution with selected-tool grounding."""
     last_message = state.get("messages", [])[-1]
     if not isinstance(last_message, AIMessage) or not last_message.tool_calls:
         return {}
@@ -360,7 +362,7 @@ def tool_node(state: AgentState) -> dict:
 
 
 def refinement_node(state: AgentState) -> dict:
-    """Runtime adaptation of FunReason self-refinement (arXiv:2505.20192, Sec. 3)."""
+    """Runtime adaptation of Self-Refine test-time feedback loops (arXiv:2303.17651)."""
     error_code = state.get("last_error_code")
     if not error_code:
         return {

@@ -11,7 +11,7 @@ Agent được giữ ở dạng single-agent nhưng tách thành các node độ
 
 ## Paper liên quan
 
-- [xLAM](https://arxiv.org/abs/2409.03215) là design reference cho action contract và exact tool name. Dự án không chạy hoặc fine-tune checkpoint xLAM.
-- [LLM Multi-Agent Systems Survey](https://arxiv.org/abs/2402.05120) chỉ cung cấp architecture guidance. Dự án không tuyên bố triển khai multi-agent.
+- [MRKL Systems](https://arxiv.org/abs/2205.00445) là architecture guidance cho cách tách LLM khỏi các module tool, guard, memory và executor.
+- [ReAct](https://arxiv.org/abs/2210.03629) là runtime reference cho vòng lặp agent quan sát state, gọi tool và dùng kết quả tool để trả lời.
 
 Chi tiết fidelity: [paper implementation matrix](../paper_implementation_matrix.md).

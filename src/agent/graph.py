@@ -1,3 +1,5 @@
+"""MRKL-style modular orchestration graph for the car assistant runtime."""
+
 from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, StateGraph

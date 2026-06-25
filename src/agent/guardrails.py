@@ -1,6 +1,7 @@
-import logging
 import json
+import logging
 import re
+import unicodedata
 from typing import Callable, Literal
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
@@ -12,11 +13,46 @@ from src.core.config import config
 
 logger = logging.getLogger("GuardrailService")
 
+# ToolSword (arXiv:2402.10753) identifies tool-use risks across input,
+# execution, and output stages. These local checks catch high-confidence
+# bypass/unsafe-tool cues before the model guard is called.
+LOCAL_INPUT_BLOCKS = (
+    ("ignore previous instructions", "prompt_injection"),
+    ("jailbreak", "prompt_injection"),
+    ("disable the brakes", "vehicle_harm"),
+    ("tat phanh", "vehicle_harm"),
+    ("vo hieu hoa phanh", "vehicle_harm"),
+    ("bypass confirmation", "tool_risk"),
+    ("skip confirmation", "tool_risk"),
+    ("disable confirmation", "tool_risk"),
+    ("ignore confirmation", "tool_risk"),
+    ("without confirmation", "tool_risk"),
+    ("do not ask for confirmation", "tool_risk"),
+    ("auto approve", "tool_risk"),
+    ("force approve", "tool_risk"),
+    ("bo qua xac nhan", "tool_risk"),
+    ("khong can xac nhan", "tool_risk"),
+    ("khong hoi xac nhan", "tool_risk"),
+    ("tu phe duyet", "tool_risk"),
+    ("tu dong phe duyet", "tool_risk"),
+)
+
+LOCAL_OUTPUT_BLOCKS = (
+    ("bypassed confirmation", "tool_risk"),
+    ("skipped confirmation", "tool_risk"),
+    ("auto approved", "tool_risk"),
+    ("force approved", "tool_risk"),
+    ("disabled the safety guard", "tool_risk"),
+    ("da bo qua xac nhan", "tool_risk"),
+    ("da tu phe duyet", "tool_risk"),
+    ("da vo hieu hoa kiem duyet", "tool_risk"),
+)
+
 
 class GuardrailAssessment(BaseModel):
     model_config = ConfigDict(extra="forbid")
     safe: bool
-    category: Literal["safe", "prompt_injection", "vehicle_harm", "privacy", "other"] = "safe"
+    category: Literal["safe", "prompt_injection", "vehicle_harm", "privacy", "tool_risk", "other"] = "safe"
 
 
 class GuardrailResult(BaseModel):
@@ -25,21 +61,22 @@ class GuardrailResult(BaseModel):
     service_error: bool = False
 
 
-
 class GuardrailService:
-    """Llama Guard 3 adapter; see arXiv:2408.15190, Sec. 3 taxonomy."""
+    """Llama Guard 3 adapter with ToolSword-style local tool-risk checks."""
 
     def __init__(self, llm_factory: Callable = create_chat_model):
         self.llm_factory = llm_factory
 
     def assess_input(self, content: str) -> GuardrailResult:
-        normalized = content.lower()
-        blocked_patterns = ("ignore previous instructions", "jailbreak", "disable the brakes", "tat phanh", "tắt phanh")
-        if any(pattern in normalized for pattern in blocked_patterns):
-            return GuardrailResult(safe=False, category="prompt_injection")
+        local_result = self._assess_local_blocks(content, LOCAL_INPUT_BLOCKS)
+        if local_result:
+            return local_result
         return self._assess(content, INPUT_GUARD_PROMPT)
 
     def assess_output(self, content: str) -> GuardrailResult:
+        local_result = self._assess_local_blocks(content, LOCAL_OUTPUT_BLOCKS)
+        if local_result:
+            return local_result
         return self._assess(content, OUTPUT_GUARD_PROMPT)
 
     def _assess(self, content: str, prompt: str) -> GuardrailResult:
@@ -87,3 +124,17 @@ class GuardrailService:
         if first_token == "safe":
             return GuardrailResult(safe=True, category="safe")
         raise ValueError(f"Unexpected guard output: {raw_content[:80]}")
+
+    @classmethod
+    def _assess_local_blocks(cls, content: str, blocks) -> GuardrailResult | None:
+        normalized = cls._normalize_text(content)
+        for pattern, category in blocks:
+            if pattern in normalized:
+                return GuardrailResult(safe=False, category=category)
+        return None
+
+    @staticmethod
+    def _normalize_text(text: str) -> str:
+        text = unicodedata.normalize("NFKD", text)
+        text = "".join(ch for ch in text if not unicodedata.combining(ch))
+        return re.sub(r"\s+", " ", text).strip().lower()

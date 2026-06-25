@@ -13,4 +13,4 @@ Các nhóm test chính:
 
 `tests/fixtures/real_model_cases.json` bao phủ chit-chat, car knowledge, single-tool, multi-tool, clarification và unsupported request. Metric gồm decision accuracy, over-call, under-call, clarification, unsupported và tool-selection precision/recall/exact-match.
 
-[CoALM](https://arxiv.org/abs/2502.08820) chỉ là design reference cho eval kết hợp conversational và agentic behavior.
+[ReAct](https://arxiv.org/abs/2210.03629) và [ToolSword](https://arxiv.org/abs/2402.10753) là reference cho eval kết hợp conversational, agentic behavior và rủi ro tool-use safety.

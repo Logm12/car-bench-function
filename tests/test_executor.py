@@ -19,9 +19,17 @@ class TestToolExecutor(unittest.TestCase):
     def test_successful_execution(self):
         from src.tools.registry import registry
         # We can use the registered vehicle_control or multimedia_control
-        result = self.executor.execute("multimedia_control", {"command": "play", "media_type": "music"})
+        result = self.executor.execute(
+            "multimedia_control",
+            {"command": "play", "media_type": "music", "target": "Lac Troi"},
+        )
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["data"]["command"], "play")
+
+    def test_multimedia_play_requires_target(self):
+        result = self.executor.execute("multimedia_control", {"command": "play", "media_type": "music"})
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["error_code"], "INVALID_ARGUMENTS")
 
     def test_retry_on_recoverable_error(self):
         from src.tools.registry import registry

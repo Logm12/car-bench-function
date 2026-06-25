@@ -40,6 +40,14 @@ class MultimediaControlArgs(ToolArguments):
     media_type: Literal["music", "radio", "podcast", "audiobook"] = "music"
     value: Optional[int] = None
 
+    @model_validator(mode="after")
+    def require_command_payload(self):
+        if self.command in {"play", "search", "tune"} and not self.target:
+            raise ValueError(f"target is required for {self.command}")
+        if self.command == "seek" and self.value is None:
+            raise ValueError("value is required for seek")
+        return self
+
 
 class RoutePlannerArgs(ToolArguments):
     dest_lat: float = Field(ge=-90, le=90)
@@ -108,6 +116,12 @@ class WeatherAssistantArgs(ToolArguments):
     date: str = "today"
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lon: Optional[float] = Field(default=None, ge=-180, le=180)
+
+    @model_validator(mode="after")
+    def require_complete_coordinates(self):
+        if (self.lat is None) != (self.lon is None):
+            raise ValueError("provide both lat and lon")
+        return self
 
 
 class WebSearchArgs(ToolArguments):

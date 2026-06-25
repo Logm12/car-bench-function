@@ -51,7 +51,7 @@ Runtime đăng ký đúng 13 tool:
 - SOS, valet activate/deactivate và charging reserve/cancel bắt buộc xác nhận bằng LangGraph interrupt.
 - Timeout được retry trong Executor; lỗi tham số được chuyển sang refinement hoặc hỏi lại.
 - Llama Guard chạy qua NVIDIA NIM cho input/output moderation. Nếu guard lỗi, tool thay đổi trạng thái không được chạy.
-- Mem0 OSS lưu vector trong Chroma local và tách dữ liệu theo `driver_id`.
+- Mem0 OSS lưu vector trong Qdrant local, hỗ trợ BM25 qua `fastembed` và tách dữ liệu theo `driver_id`.
 
 ## Cài đặt
 
@@ -74,7 +74,10 @@ GUARD_MODEL_NAME=meta/llama-guard-3-8b
 EMBEDDING_MODEL_NAME=nvidia/nv-embedqa-e5-v5
 MEM0_ENABLED=true
 MEM0_DIR=.memory/mem0_config
-MEM0_STORE_PATH=.memory/chroma
+MEM0_VECTOR_STORE=qdrant
+MEM0_STORE_PATH=.memory/qdrant
+MEM0_COLLECTION=car_agent_memory
+MEM0_EMBEDDING_DIMS=1024
 ```
 
 ## Chạy

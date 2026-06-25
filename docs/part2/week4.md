@@ -9,4 +9,4 @@ Refinement tối đa `MAX_REFINEMENT_ATTEMPTS` và giữ nguyên selected-tool a
 
 ## Paper liên quan
 
-[FunReason](https://arxiv.org/abs/2505.20192) được dùng làm tham khảo cho self-refinement. Code hiện tại là runtime adaptation của error-feedback loop; không tuyên bố tái tạo dữ liệu hoặc phương pháp huấn luyện của paper.
+[Self-Refine](https://arxiv.org/abs/2303.17651) được dùng làm tham khảo cho refinement bằng feedback ở test-time. Code hiện tại là runtime adaptation của error-feedback loop; không tuyên bố tái tạo dữ liệu hoặc phương pháp huấn luyện của paper.
