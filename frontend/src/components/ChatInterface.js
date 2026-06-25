@@ -6,6 +6,7 @@ import {
   Bug,
   Check,
   ChevronRight,
+  ChevronDown,
   CircleAlert,
   Loader2,
   MessageSquareText,
@@ -13,12 +14,15 @@ import {
   ShieldCheck,
   UserRound,
   X,
+  CheckCircle2,
+  Wrench,
+  ShieldAlert,
+  HelpCircle,
 } from "lucide-react";
 
 import { resumeToolCall, sendMessage } from "../lib/agentApi";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import {
   Dialog,
   DialogContent,
@@ -49,6 +53,19 @@ const statusMeta = {
   unsupported: { label: "Khong ho tro", variant: "outline" },
   failed: { label: "Loi", variant: "danger" },
 };
+
+const eventMeta = {
+  called: { label: "Called", variant: "success", icon: CheckCircle2, color: "text-emerald-500", bg: "bg-emerald-50", border: "bg-emerald-400" },
+  selected: { label: "Selected", variant: "info", icon: Wrench, color: "text-blue-500", bg: "bg-blue-50", border: "bg-blue-400" },
+  requires_confirmation: { label: "Confirm", variant: "warning", icon: ShieldAlert, color: "text-amber-500", bg: "bg-amber-50", border: "bg-amber-400" },
+  clarification: { label: "Needs info", variant: "warning", icon: HelpCircle, color: "text-orange-500", bg: "bg-orange-50", border: "bg-orange-400" },
+  failed: { label: "Failed", variant: "danger", icon: ShieldAlert, color: "text-red-500", bg: "bg-red-50", border: "bg-red-400" },
+};
+
+function formatArgs(args) {
+  if (!args || Object.keys(args).length === 0) return "No arguments";
+  return JSON.stringify(args, null, 2);
+}
 
 function nowLabel() {
   return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -97,20 +114,70 @@ function updateVehicleFromTools(toolCalls, onVehicleStateChange) {
 
 function MessageBubble({ message }) {
   const isUser = message.role === "user";
+  const [toolsExpanded, setToolsExpanded] = useState(false);
+
   return (
-    <div className={isUser ? "flex justify-end" : "flex justify-start"}>
+    <div className={isUser ? "flex justify-end" : "flex flex-col items-start gap-2.5"}>
+      {message.toolEvents && message.toolEvents.length > 0 && (
+        <div className="ml-1 w-full max-w-[82%]">
+          <button 
+            onClick={() => setToolsExpanded(!toolsExpanded)} 
+            className="group flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition-all hover:bg-slate-50"
+            type="button"
+          >
+            <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+              <Wrench className="h-3 w-3" />
+            </div>
+            Đã gọi {message.toolEvents.length} công cụ
+            {toolsExpanded ? <ChevronDown className="ml-1 h-3.5 w-3.5 text-slate-400" /> : <ChevronRight className="ml-1 h-3.5 w-3.5 text-slate-400" />}
+          </button>
+          
+          {toolsExpanded && (
+            <div className="mt-2.5 flex flex-col gap-2.5 pl-3">
+              {message.toolEvents.map((tool) => {
+                const meta = eventMeta[tool.status] || eventMeta.selected;
+                const Icon = meta.icon;
+                return (
+                  <div key={tool.id} className="relative rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                    <div className={`absolute bottom-0 left-0 top-0 w-1 rounded-l-xl ${meta.border}`} />
+                    <div className="flex items-start justify-between gap-3 pl-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${meta.bg} ${meta.color}`}>
+                            <Icon className="h-3 w-3" />
+                          </div>
+                          <div className="truncate font-mono text-[13px] font-semibold text-slate-900">{tool.name}</div>
+                        </div>
+                      </div>
+                      <Badge variant={meta.variant} className="shrink-0 px-2 py-0.5 text-[10px] uppercase tracking-wider">
+                        {meta.label}
+                      </Badge>
+                    </div>
+                    {tool.args && Object.keys(tool.args).length > 0 && (
+                      <pre className="ml-7 mt-2.5 max-h-32 overflow-auto rounded-lg border border-slate-100 bg-slate-50/80 p-2 font-mono text-[11px] text-slate-600">
+                        {formatArgs(tool.args)}
+                      </pre>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       <div
         className={
           isUser
-            ? "max-w-[82%] rounded-lg bg-slate-950 px-4 py-3 text-sm leading-6 text-white"
-            : "max-w-[82%] rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-800 shadow-sm"
+            ? "max-w-[82%] rounded-2xl rounded-tr-sm bg-slate-950 px-4 py-3 text-sm leading-6 text-white shadow-sm"
+            : "max-w-[82%] rounded-2xl rounded-tl-sm border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-800 shadow-sm"
         }
       >
-        <div className="mb-1 flex items-center gap-2 text-xs font-medium opacity-70">
+        <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold opacity-70">
           {isUser ? <UserRound className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
-          {isUser ? "Ban" : "Agent"}
+          {isUser ? "Bạn" : "Agent"}
           {message.status ? (
-            <Badge variant={statusMeta[message.status]?.variant || "secondary"}>
+            <Badge variant={statusMeta[message.status]?.variant || "secondary"} className="px-1.5 py-0 text-[10px] uppercase tracking-wider">
               {statusMeta[message.status]?.label || message.status}
             </Badge>
           ) : null}
@@ -134,7 +201,6 @@ export default function ChatInterface({
   onLatestResponseChange,
   onNewSession,
   onAgentUpdate,
-  onToolExecuted,
   onVehicleStateChange,
 }) {
   const [input, setInput] = useState("");
@@ -155,7 +221,10 @@ export default function ChatInterface({
     onLatestResponseChange(data);
     onThreadIdChange(data.thread_id);
     if (data.session_id) onSessionResolved(data.session_id);
-    onMessagesChange((prev) => [...prev, { role: "assistant", content: data.message, status: data.status }]);
+    
+    const events = makeToolEvents(data);
+    onMessagesChange((prev) => [...prev, { role: "assistant", content: data.message, status: data.status, toolEvents: events }]);
+    
     setConfirmationDismissed(false);
     onAgentUpdate({
       status: data.status,
@@ -164,8 +233,6 @@ export default function ChatInterface({
       selectedTools: data.selected_tools || [],
     });
 
-    const events = makeToolEvents(data);
-    if (events.length) onToolExecuted(events);
     updateVehicleFromTools(data.tool_calls || [], onVehicleStateChange);
     window.setTimeout(() => inputRef.current?.focus(), 0);
   };
@@ -227,52 +294,20 @@ export default function ChatInterface({
 
   return (
     <>
-      <Card className="flex h-full min-h-[620px] flex-col overflow-hidden xl:min-h-0">
-        <CardHeader className="space-y-4 p-4 pb-3">
-          <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-            <div className="min-w-0">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <MessageSquareText className="h-5 w-5 text-blue-600" />
-                Hoi thoai agent
-              </CardTitle>
-              <CardDescription className="mt-1 leading-5">Agent calls selected tools and keeps each session available.</CardDescription>
-            </div>
-            <div className="flex shrink-0 flex-nowrap items-center gap-2">
-              <Badge variant={currentStatusMeta.variant}>{currentStatusMeta.label}</Badge>
-              <Button variant="outline" size="sm" onClick={() => setDebugOpen(true)} type="button">
-                <Bug className="h-4 w-4" />
-                Debug
-              </Button>
-              <Button variant="secondary" size="sm" onClick={onNewSession} type="button">
-                Phien moi
-              </Button>
-            </div>
+      <div className="flex h-full flex-col overflow-hidden">
+        <div className="flex flex-col gap-4 p-4 pt-0 md:flex-row md:items-start md:justify-between hidden">
+          {/* Debug Header - hidden in main view to match clean aesthetic but accessible via state if needed */}
+          <div className="flex shrink-0 flex-nowrap items-center gap-2 mt-2">
+            <Badge variant={currentStatusMeta.variant}>{currentStatusMeta.label}</Badge>
+            <Button variant="outline" size="sm" onClick={() => setDebugOpen(true)} type="button">
+              <Bug className="h-4 w-4" />
+              Debug
+            </Button>
           </div>
+        </div>
 
-          <div className="grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm md:grid-cols-[minmax(0,1fr)_170px_minmax(0,1fr)]">
-            <div className="min-w-0">
-              <div className="text-xs font-medium uppercase text-slate-500">Session</div>
-              <div className="truncate font-mono text-xs text-slate-800">{sessionId || "Chua tao"}</div>
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-medium uppercase text-slate-500">Driver</div>
-              <input
-                value={driverId}
-                onChange={(event) => onDriverIdChange(event.target.value)}
-                className="mt-1 w-full rounded border border-slate-200 bg-white px-2 py-1 font-mono text-xs outline-none focus:border-blue-500"
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-medium uppercase text-slate-500">Decision / tools</div>
-              <div className="truncate text-xs text-slate-800">
-                {latestResponse?.decision || "Chua co"} {selectedTools.length ? `-> ${selectedTools.join(", ")}` : ""}
-              </div>
-            </div>
-          </div>
-        </CardHeader>
-
-        <CardContent className="flex min-h-0 flex-1 flex-col gap-4 p-4 pt-0">
-          <ScrollArea className="min-h-[360px] flex-1 rounded-lg border border-slate-200 bg-slate-50 p-4 xl:min-h-0">
+        <div className="flex min-h-0 flex-1 flex-col gap-4">
+          <ScrollArea className="min-h-[360px] flex-1 xl:min-h-0">
             <div className="space-y-4 pr-3">
               {messages.map((message, index) => (
                 <MessageBubble key={`${message.role}-${index}-${message.created_at || ""}`} message={message} />
@@ -320,8 +355,8 @@ export default function ChatInterface({
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       <Dialog open={Boolean(confirmation)} onOpenChange={(open) => !open && setConfirmationDismissed(true)}>
         <DialogContent>

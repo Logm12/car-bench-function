@@ -5,7 +5,6 @@ import { Bot, Car, RadioTower, PanelLeftClose, PanelLeftOpen } from "lucide-reac
 
 import ChatInterface from "../components/ChatInterface";
 import SessionRail from "../components/SessionRail";
-import ToolTimeline from "../components/ToolExecution";
 import VehicleStatus from "../components/VehicleStatus";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
@@ -47,7 +46,6 @@ export default function Home() {
   const [activeSessionId, setActiveSessionId] = useState(null);
   const [threadId, setThreadId] = useState(null);
   const [messages, setMessages] = useState([welcomeMessage]);
-  const [toolEvents, setToolEvents] = useState([]);
   const [latestResponse, setLatestResponse] = useState(null);
   const [agentSnapshot, setAgentSnapshot] = useState({
     status: "idle",
@@ -89,7 +87,7 @@ export default function Home() {
         setActiveSessionId(null);
         setThreadId(null);
         setMessages([welcomeMessage]);
-        setToolEvents([]);
+        setMessages([welcomeMessage]);
         setLatestResponse(null);
         setAgentSnapshot({ status: "idle", decision: null, threadId: null, selectedTools: [] });
         setRenameValue("");
@@ -113,10 +111,28 @@ export default function Home() {
       const detail = await getSession(sessionId);
       setActiveSessionId(detail.id);
       setThreadId(detail.thread_id);
-      setMessages(detail.messages?.length ? detail.messages : [welcomeMessage]);
-      setToolEvents(detail.tool_events || []);
+      
+      let msgs = detail.messages?.length ? [...detail.messages] : [welcomeMessage];
+      const snapshot = snapshotFromDetail(detail);
+      
+      // Attempt to attach tool_events to the last assistant message if available
+      if (detail.tool_events && detail.tool_events.length > 0) {
+        const lastAsstIdx = msgs.findLastIndex(m => m.role === 'assistant');
+        if (lastAsstIdx >= 0) {
+           // We just store raw tool events here, ChatInterface will map them or they are already mapped
+           msgs[lastAsstIdx].toolEvents = detail.tool_events.map((call, idx) => ({
+              id: `hist-${idx}`,
+              name: call.name || "(unknown)",
+              args: call.args || {},
+              status: "called",
+              time: ""
+           }));
+        }
+      }
+      
+      setMessages(msgs);
       setLatestResponse(detail.agent_snapshot?.latest_response || null);
-      setAgentSnapshot(snapshotFromDetail(detail));
+      setAgentSnapshot(snapshot);
       setRenameValue(detail.title || "");
     } finally {
       setSessionLoading(false);
@@ -131,7 +147,6 @@ export default function Home() {
       setActiveSessionId(detail.id);
       setThreadId(detail.thread_id);
       setMessages([welcomeMessage]);
-      setToolEvents([]);
       setLatestResponse(null);
       setAgentSnapshot({ status: "idle", decision: null, threadId: detail.thread_id, selectedTools: [] });
       setRenameValue(detail.title || "");
@@ -165,7 +180,6 @@ export default function Home() {
         setActiveSessionId(null);
         setThreadId(null);
         setMessages([welcomeMessage]);
-        setToolEvents([]);
         setLatestResponse(null);
         setAgentSnapshot({ status: "idle", decision: null, threadId: null, selectedTools: [] });
         setRenameValue("");
@@ -173,56 +187,16 @@ export default function Home() {
     }
   };
 
-  const handleToolEvents = (events) => {
-    setToolEvents((prev) => [...events, ...prev].slice(0, 50));
-  };
 
   const handleVehicleStateChange = (updates) => {
     setVehicleState((prev) => ({ ...prev, ...updates }));
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-950">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-20 w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="hidden lg:flex h-9 w-9 text-slate-500 hover:text-slate-950"
-              onClick={() => setIsSessionRailOpen(!isSessionRailOpen)}
-              title="Toggle Sessions"
-            >
-              {isSessionRailOpen ? <PanelLeftClose className="h-5 w-5" /> : <PanelLeftOpen className="h-5 w-5" />}
-            </Button>
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-white">
-              <Bot className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-lg font-semibold tracking-normal text-slate-950">Car Agent Console</h1>
-              <p className="text-sm text-slate-500">Session history, vehicle context and tool-call trace</p>
-            </div>
-          </div>
-          <div className="hidden items-center gap-2 sm:flex">
-            <Badge variant="outline" className="gap-1.5">
-              <Car className="h-3.5 w-3.5" />
-              {activeSession ? activeSession.title : "No session"}
-            </Badge>
-            <Badge variant="info" className="gap-1.5">
-              <RadioTower className="h-3.5 w-3.5" />
-              API localhost:8000
-            </Badge>
-          </div>
-        </div>
-      </header>
-
-      <div
-        className={`mx-auto grid min-h-[calc(100vh-80px)] w-full gap-4 px-4 py-4 sm:px-6 ${
-          isSessionRailOpen ? "lg:grid-cols-[280px_minmax(0,1fr)_320px]" : "lg:grid-cols-[minmax(0,1fr)_320px]"
-        } lg:px-8 xl:h-[calc(100vh-80px)] xl:overflow-hidden`}
-      >
+    <main className="h-screen bg-white text-slate-950 overflow-hidden">
+      <div className="flex h-full w-full">
         {isSessionRailOpen && (
-          <aside className="min-w-0 xl:min-h-0 hidden lg:block">
+          <aside className="w-[260px] h-full shrink-0 border-r border-slate-200 hidden lg:block bg-[#f9f9f9]">
             <SessionRail
               sessions={sessions}
               activeSessionId={activeSessionId}
@@ -237,7 +211,22 @@ export default function Home() {
           </aside>
         )}
 
-        <section className="min-w-0 xl:min-h-0 flex flex-col order-first lg:order-none h-[calc(100vh-100px)] lg:h-auto mb-6 lg:mb-0">
+        <section className="relative flex flex-1 flex-col min-w-0 h-full">
+          <div className="absolute top-0 left-0 p-3 z-10 flex items-center gap-2 bg-white/80 backdrop-blur-sm w-full">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-slate-500 hover:bg-slate-100 h-9 w-9"
+              onClick={() => setIsSessionRailOpen(!isSessionRailOpen)}
+              title="Toggle Sidebar"
+              type="button"
+            >
+              {isSessionRailOpen ? <PanelLeftClose className="h-5 w-5" /> : <PanelLeftOpen className="h-5 w-5" />}
+            </Button>
+            <span className="font-semibold text-slate-700 text-sm">Car Agent</span>
+          </div>
+          
+          <div className="flex-1 px-4 pb-4 pt-14 sm:px-6 lg:px-8 min-h-0 flex flex-col">
           <ChatInterface
             sessionId={activeSessionId}
             threadId={threadId}
@@ -251,32 +240,18 @@ export default function Home() {
             onLatestResponseChange={setLatestResponse}
             onNewSession={handleCreateSession}
             onAgentUpdate={setAgentSnapshot}
-            onToolExecuted={handleToolEvents}
             onVehicleStateChange={handleVehicleStateChange}
           />
+          </div>
         </section>
 
-        <aside className="flex min-w-0 flex-col gap-4 xl:min-h-0">
-          <div className="lg:hidden mb-2">
-            <SessionRail
-              sessions={sessions}
-              activeSessionId={activeSessionId}
-              isLoading={sessionLoading}
-              renameValue={renameValue}
-              onRenameValueChange={setRenameValue}
-              onCreate={handleCreateSession}
-              onSelect={hydrateSession}
-              onRename={handleRename}
-              onDelete={handleDelete}
-            />
-          </div>
+        <aside className="w-[320px] h-full shrink-0 overflow-y-auto p-4 sm:px-6 lg:px-8 border-l border-slate-200 hidden xl:block bg-slate-50">
           <VehicleStatus
             state={vehicleState}
             driverId={driverId}
             onDriverIdChange={setDriverId}
             agentSnapshot={agentSnapshot}
           />
-          <ToolTimeline tools={toolEvents} />
         </aside>
       </div>
     </main>
