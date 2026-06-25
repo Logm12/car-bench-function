@@ -75,7 +75,7 @@ def web_search(query: str, category: str = "general", recency_filter: str = "wee
     concurrency_key="information",
 )
 def vehicle_troubleshooter_kb(query: str, affected_area: str = None, error_code: str = None) -> dict:
-    kb_data = find_mock_item("information", "troubleshoot_kb.jsonl", issue=query)
+    kb_data = find_mock_item("vehicle", "troubleshoot_kb.jsonl", issue=query)
     
     if kb_data:
         solution = kb_data.get("solution", "Không tìm thấy hướng dẫn chi tiết.")

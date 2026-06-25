@@ -1,8 +1,312 @@
-{"id": "loc_hn_01", "name": "Hồ Gươm", "city": "Hà Nội", "latitude": 21.0285, "longitude": 105.8542}
-{"id": "loc_hn_02", "name": "Lăng Bác", "city": "Hà Nội", "latitude": 21.0368, "longitude": 105.8346}
-{"id": "loc_hn_03", "name": "Sân bay Nội Bài", "city": "Hà Nội", "latitude": 21.2212, "longitude": 105.8070}
-{"id": "loc_hcm_01", "name": "Chợ Bến Thành", "city": "Hồ Chí Minh", "latitude": 10.7725, "longitude": 106.6980}
-{"id": "loc_hcm_02", "name": "Sân bay Tân Sơn Nhất", "city": "Hồ Chí Minh", "latitude": 10.8184, "longitude": 106.6588}
-{"id": "loc_dn_01", "name": "Cầu Rồng", "city": "Đà Nẵng", "latitude": 16.0611, "longitude": 108.2278}
-{"id": "loc_nt_01", "name": "Vinpearl Nha Trang", "city": "Khánh Hòa", "latitude": 12.2198, "longitude": 109.2435}
-{"id": "loc_dl_01", "name": "Hồ Xuân Hương", "city": "Lâm Đồng", "latitude": 11.9427, "longitude": 108.4411}
+{"id": "loc_tuyenquang_01", "name": "Sân bay Tuyên Quang", "city": "Tuyên Quang", "latitude": 21.783333, "longitude": 105.216667}
+{"id": "loc_tuyenquang_02", "name": "Bến xe Tuyên Quang", "city": "Tuyên Quang", "latitude": 21.808333, "longitude": 105.225}
+{"id": "loc_tuyenquang_03", "name": "Bệnh viện Đa khoa tỉnh Tuyên Quang", "city": "Tuyên Quang", "latitude": 21.825, "longitude": 105.228333}
+{"id": "loc_tuyenquang_04", "name": "Khu di tích Tân Trào", "city": "Tuyên Quang", "latitude": 21.633333, "longitude": 105.2}
+{"id": "loc_tuyenquang_05", "name": "Chợ Tuyên Quang", "city": "Tuyên Quang", "latitude": 21.8175, "longitude": 105.223611}
+{"id": "loc_tuyenquang_06", "name": "Trung tâm thương mại Tuyên Quang", "city": "Tuyên Quang", "latitude": 21.8225, "longitude": 105.227222}
+{"id": "loc_tuyenquang_07", "name": "Nhà thờ Tan Trào", "city": "Tuyên Quang", "latitude": 21.633333, "longitude": 105.2}
+{"id": "loc_tuyenquang_08", "name": "Đền thờ Lý Nhật Quang", "city": "Tuyên Quang", "latitude": 21.663056, "longitude": 105.183333}
+{"id": "loc_tuyenquang_09", "name": "Thác nước Silver", "city": "Tuyên Quang", "latitude": 22.05, "longitude": 105.283333}
+{"id": "loc_tuyenquang_10", "name": "Khu du lịch sinh thái Na Hang", "city": "Tuyên Quang", "latitude": 22.366667, "longitude": 105.35}
+{"id": "loc_laocai_01", "name": "Bến xe Lào Cai", "city": "Lào Cai", "latitude": 22.488, "longitude": 103.9736}
+{"id": "loc_laocai_02", "name": "Sân bay Lào Cai", "city": "Lào Cai", "latitude": 22.4512, "longitude": 103.9824}
+{"id": "loc_laocai_03", "name": "Bệnh viện Đa khoa tỉnh Lào Cai", "city": "Lào Cai", "latitude": 22.4832, "longitude": 103.9761}
+{"id": "loc_laocai_04", "name": "Chợ Lào Cai", "city": "Lào Cai", "latitude": 22.4856, "longitude": 103.9783}
+{"id": "loc_laocai_05", "name": "Cửa khẩu Lào Cai", "city": "Lào Cai", "latitude": 22.4569, "longitude": 103.9875}
+{"id": "loc_thainguyen_01", "name": "Sân bay Nội Bài", "city": "Thái Nguyên", "latitude": 21.2232, "longitude": 105.8077}
+{"id": "loc_thainguyen_02", "name": "Bến xe Thái Nguyên", "city": "Thái Nguyên", "latitude": 21.5903, "longitude": 105.8383}
+{"id": "loc_thainguyen_03", "name": "Bệnh viện Đa khoa Trung ương Thái Nguyên", "city": "Thái Nguyên", "latitude": 21.5955, "longitude": 105.8463}
+{"id": "loc_thainguyen_04", "name": "Khu mua sắm Big C Thái Nguyên", "city": "Thái Nguyên", "latitude": 21.5842, "longitude": 105.8341}
+{"id": "loc_thainguyen_05", "name": "Đại học Thái Nguyên", "city": "Thái Nguyên", "latitude": 21.6083, "longitude": 105.8573}
+{"id": "loc_thainguyen_06", "name": "Chùa Hàm Long", "city": "Thái Nguyên", "latitude": 21.5985, "longitude": 105.8492}
+{"id": "loc_thainguyen_07", "name": "Hồ Núi Cốc", "city": "Thái Nguyên", "latitude": 21.7833, "longitude": 105.5833}
+{"id": "loc_thainguyen_08", "name": "Khu di tích ATK Định Hóa", "city": "Thái Nguyên", "latitude": 21.9167, "longitude": 105.6333}
+{"id": "loc_thainguyen_09", "name": "Tháp Phổ Yên", "city": "Thái Nguyên", "latitude": 21.3667, "longitude": 105.9333}
+{"id": "loc_thainguyen_10", "name": "Chợ Thái Nguyên", "city": "Thái Nguyên", "latitude": 21.5932, "longitude": 105.8388}
+{"id": "loc_phutho_01", "name": "Sân bay Phú Thọ", "city": "Phú Thọ", "latitude": 21.3933, "longitude": 105.1938}
+{"id": "loc_phutho_02", "name": "Bến xe Phú Thọ", "city": "Phú Thọ", "latitude": 21.4022, "longitude": 105.2374}
+{"id": "loc_phutho_03", "name": "Bệnh viện đa khoa tỉnh Phú Thọ", "city": "Phú Thọ", "latitude": 21.4097, "longitude": 105.2322}
+{"id": "loc_phutho_04", "name": "Khu di tích lịch sử quốc gia Đền Hùng", "city": "Phú Thọ", "latitude": 21.3935, "longitude": 105.1933}
+{"id": "loc_phutho_05", "name": "Chợ Phú Thọ", "city": "Phú Thọ", "latitude": 21.4088, "longitude": 105.2317}
+{"id": "loc_phutho_06", "name": "Trường Đại học Hùng Vương", "city": "Phú Thọ", "latitude": 21.3947, "longitude": 105.2149}
+{"id": "loc_phutho_07", "name": "Khu mua sắm Big C Phú Thọ", "city": "Phú Thọ", "latitude": 21.3924, "longitude": 105.1963}
+{"id": "loc_phutho_08", "name": "Bảo tàng tỉnh Phú Thọ", "city": "Phú Thọ", "latitude": 21.3951, "longitude": 105.1945}
+{"id": "loc_phutho_09", "name": "Thư viện tỉnh Phú Thọ", "city": "Phú Thọ", "latitude": 21.3962, "longitude": 105.1951}
+{"id": "loc_phutho_10", "name": "Cung văn hóa thiếu nhi tỉnh Phú Thọ", "city": "Phú Thọ", "latitude": 21.3972, "longitude": 105.1962}
+{"id": "loc_bacninh_01", "name": "Chùa Bút Tháp", "city": "Bắc Ninh", "latitude": 21.1821, "longitude": 105.9983}
+{"id": "loc_bacninh_02", "name": "Bến xe Bắc Ninh", "city": "Bắc Ninh", "latitude": 21.1861, "longitude": 105.9908}
+{"id": "loc_bacninh_03", "name": "Sân bay Bắc Ninh", "city": "Bắc Ninh", "latitude": 21.163, "longitude": 105.9658}
+{"id": "loc_bacninh_04", "name": "Bệnh viện Đa khoa Bắc Ninh", "city": "Bắc Ninh", "latitude": 21.1926, "longitude": 106.0017}
+{"id": "loc_bacninh_05", "name": "Khu mua sắm Vincom Bắc Ninh", "city": "Bắc Ninh", "latitude": 21.1915, "longitude": 105.9856}
+{"id": "loc_bacninh_06", "name": "Chùa Dâu", "city": "Bắc Ninh", "latitude": 21.0968, "longitude": 106.0546}
+{"id": "loc_bacninh_07", "name": "Thị xã Từ Sơn", "city": "Bắc Ninh", "latitude": 21.1231, "longitude": 105.9719}
+{"id": "loc_bacninh_08", "name": "Học viện Nông nghiệp Việt Nam", "city": "Bắc Ninh", "latitude": 21.0354, "longitude": 105.9239}
+{"id": "loc_bacninh_09", "name": "Bệnh viện Sản nhi Bắc Ninh", "city": "Bắc Ninh", "latitude": 21.1952, "longitude": 106.0078}
+{"id": "loc_hungyen_01", "name": "Sân bay quốc tế Cát Bi", "city": "Hưng Yên", "latitude": 20.8203, "longitude": 106.0756}
+{"id": "loc_hungyen_02", "name": "Bến xe Hưng Yên", "city": "Hưng Yên", "latitude": 20.6533, "longitude": 106.0344}
+{"id": "loc_hungyen_03", "name": "Bệnh viện đa khoa tỉnh Hưng Yên", "city": "Hưng Yên", "latitude": 20.6469, "longitude": 106.0488}
+{"id": "loc_hungyen_04", "name": "Chùa Phố Hiến", "city": "Hưng Yên", "latitude": 20.9383, "longitude": 106.0583}
+{"id": "loc_hungyen_05", "name": "Khu di tích Phố Hiến", "city": "Hưng Yên", "latitude": 20.9392, "longitude": 106.0602}
+{"id": "loc_hungyen_06", "name": "Trường Đại học Sư phạm Hưng Yên", "city": "Hưng Yên", "latitude": 20.6542, "longitude": 106.0392}
+{"id": "loc_hungyen_07", "name": "Khu mua sắm Big C Hưng Yên", "city": "Hưng Yên", "latitude": 20.6556, "longitude": 106.0355}
+{"id": "loc_hungyen_08", "name": "Bưu điện tỉnh Hưng Yên", "city": "Hưng Yên", "latitude": 20.6489, "longitude": 106.0409}
+{"id": "loc_hungyen_09", "name": "Trường Cao đẳng Cộng đồng Hưng Yên", "city": "Hưng Yên", "latitude": 20.6522, "longitude": 106.0325}
+{"id": "loc_hungyen_10", "name": "Khu du lịch sinh thái Xuân Quan", "city": "Hưng Yên", "latitude": 20.8469, "longitude": 106.0243}
+{"id": "loc_haiphong_01", "name": "Bến xe Cầu Rào", "city": "Hải Phòng", "latitude": 20.843333, "longitude": 106.685278}
+{"id": "loc_haiphong_02", "name": "Sân bay quốc tế Cát Bi", "city": "Hải Phòng", "latitude": 20.820556, "longitude": 106.724167}
+{"id": "loc_haiphong_03", "name": "Bệnh viện Đa khoa Trung ương Hải Phòng", "city": "Hải Phòng", "latitude": 20.846667, "longitude": 106.696944}
+{"id": "loc_haiphong_04", "name": "Khu mua sắm Vincom Plaza Hải Phòng", "city": "Hải Phòng", "latitude": 20.840556, "longitude": 106.688333}
+{"id": "loc_haiphong_05", "name": "Đền Tam Kỳ", "city": "Hải Phòng", "latitude": 20.849722, "longitude": 106.713056}
+{"id": "loc_ninhbinh_01", "name": "Tràng An", "city": "Ninh Bình", "latitude": 20.258333, "longitude": 105.913056}
+{"id": "loc_ninhbinh_02", "name": "Cố Trạch Yết", "city": "Ninh Bình", "latitude": 20.136111, "longitude": 105.936667}
+{"id": "loc_ninhbinh_03", "name": "Bến xe Ninh Bình", "city": "Ninh Bình", "latitude": 20.262222, "longitude": 105.983889}
+{"id": "loc_ninhbinh_04", "name": "Sân bay Ninh Bình", "city": "Ninh Bình", "latitude": 20.204444, "longitude": 105.951667}
+{"id": "loc_ninhbinh_05", "name": "Bệnh viện đa khoa tỉnh Ninh Bình", "city": "Ninh Bình", "latitude": 20.263333, "longitude": 105.976667}
+{"id": "loc_ninhbinh_06", "name": "Chùa Bích Động", "city": "Ninh Bình", "latitude": 20.066667, "longitude": 105.9}
+{"id": "loc_ninhbinh_07", "name": "Thung Nham", "city": "Ninh Bình", "latitude": 20.233333, "longitude": 105.85}
+{"id": "loc_ninhbinh_08", "name": "Khu du lịch sinh thái Vân Long", "city": "Ninh Bình", "latitude": 20.35, "longitude": 105.916667}
+{"id": "loc_ninhbinh_09", "name": "Khu mua sắm Big C Ninh Bình", "city": "Ninh Bình", "latitude": 20.278611, "longitude": 105.971944}
+{"id": "loc_ninhbinh_10", "name": "Chùa Non Nước", "city": "Ninh Bình", "latitude": 20.066667, "longitude": 105.9}
+{"id": "loc_quangtri_01", "name": "Sân bay Quảng Trị", "city": "Quảng Trị", "latitude": 16.767222, "longitude": 107.086389}
+{"id": "loc_quangtri_02", "name": "Bến xe Quảng Trị", "city": "Quảng Trị", "latitude": 16.783333, "longitude": 107.066667}
+{"id": "loc_quangtri_03", "name": "Bệnh viện Đa khoa Quảng Trị", "city": "Quảng Trị", "latitude": 16.783333, "longitude": 107.066667}
+{"id": "loc_quangtri_04", "name": "Khu di tích Thành Cổ Quảng Trị", "city": "Quảng Trị", "latitude": 16.766667, "longitude": 107.066667}
+{"id": "loc_quangtri_05", "name": "Chợ Đông Hà", "city": "Quảng Trị", "latitude": 16.816667, "longitude": 107.083333}
+{"id": "loc_quangtri_06", "name": "Khu du lịch Vịnh Mốc", "city": "Quảng Trị", "latitude": 17.033333, "longitude": 107.066667}
+{"id": "loc_quangtri_07", "name": "Khu di tích Đakrông", "city": "Quảng Trị", "latitude": 16.583333, "longitude": 106.966667}
+{"id": "loc_quangtri_08", "name": "Bãi biển Cửa Tùng", "city": "Quảng Trị", "latitude": 17.033333, "longitude": 107.066667}
+{"id": "loc_quangtri_09", "name": "Khu du lịch Hướng Hóa", "city": "Quảng Trị", "latitude": 16.733333, "longitude": 106.966667}
+{"id": "loc_quangtri_10", "name": "Chùa Quảng Hóa", "city": "Quảng Trị", "latitude": 16.783333, "longitude": 107.066667}
+{"id": "loc_danang_01", "name": "Sân bay quốc tế Đà Nẵng", "city": "Đà Nẵng", "latitude": 16.052905, "longitude": 108.198845}
+{"id": "loc_danang_02", "name": "Bãi biển Mỹ Khê", "city": "Đà Nẵng", "latitude": 16.075441, "longitude": 108.238188}
+{"id": "loc_danang_03", "name": "Bến xe trung tâm Đà Nẵng", "city": "Đà Nẵng", "latitude": 16.061079, "longitude": 108.191679}
+{"id": "loc_danang_04", "name": "Khu mua sắm Vincom Đà Nẵng", "city": "Đà Nẵng", "latitude": 16.070944, "longitude": 108.221394}
+{"id": "loc_danang_05", "name": "Bệnh viện Đà Nẵng", "city": "Đà Nẵng", "latitude": 16.058097, "longitude": 108.194446}
+{"id": "loc_danang_06", "name": "Chợ Cồn", "city": "Đà Nẵng", "latitude": 16.066541, "longitude": 108.203073}
+{"id": "loc_danang_07", "name": "Cầu Rồng", "city": "Đà Nẵng", "latitude": 16.064516, "longitude": 108.223104}
+{"id": "loc_danang_08", "name": "Bãi biển Thanh Khê", "city": "Đà Nẵng", "latitude": 16.082918, "longitude": 108.209644}
+{"id": "loc_danang_09", "name": "Khu du lịch Bà Nà Hills", "city": "Đà Nẵng", "latitude": 15.999095, "longitude": 107.958902}
+{"id": "loc_danang_10", "name": "Sân vận động Chi Lăng", "city": "Đà Nẵng", "latitude": 16.065982, "longitude": 108.211805}
+{"id": "loc_quangngai_01", "name": "Sân bay Chu Lai", "city": "Quảng Ngãi", "latitude": 15.401667, "longitude": 108.723333}
+{"id": "loc_quangngai_02", "name": "Bến xe Quảng Ngãi", "city": "Quảng Ngãi", "latitude": 15.120556, "longitude": 108.789167}
+{"id": "loc_quangngai_03", "name": "Bệnh viện đa khoa Quảng Ngãi", "city": "Quảng Ngãi", "latitude": 15.128056, "longitude": 108.787778}
+{"id": "loc_quangngai_04", "name": "Khu di tích Sơn Mỹ", "city": "Quảng Ngãi", "latitude": 15.066944, "longitude": 108.911111}
+{"id": "loc_quangngai_05", "name": "Chợ Quảng Ngãi", "city": "Quảng Ngãi", "latitude": 15.123333, "longitude": 108.792222}
+{"id": "loc_gialai_01", "name": "Sân bay Pleiku", "city": "Gia Lai", "latitude": 14.0042, "longitude": 108.0203}
+{"id": "loc_gialai_02", "name": "Bến xe Pleiku", "city": "Gia Lai", "latitude": 13.9833, "longitude": 108.0032}
+{"id": "loc_gialai_03", "name": "Bệnh viện Đa khoa tỉnh Gia Lai", "city": "Gia Lai", "latitude": 13.9934, "longitude": 108.0043}
+{"id": "loc_gialai_04", "name": "Khu du lịch Bien Ho Che", "city": "Gia Lai", "latitude": 14.0655, "longitude": 108.0859}
+{"id": "loc_gialai_05", "name": "Chợ Pleiku", "city": "Gia Lai", "latitude": 13.9862, "longitude": 108.0078}
+{"id": "loc_gialai_06", "name": "Tháp Eo Gio", "city": "Gia Lai", "latitude": 14.0462, "longitude": 108.1749}
+{"id": "loc_gialai_07", "name": "Khu du lịch Đak Doa", "city": "Gia Lai", "latitude": 14.0012, "longitude": 108.2089}
+{"id": "loc_gialai_08", "name": "Bệnh viện Sản nhi Gia Lai", "city": "Gia Lai", "latitude": 13.9923, "longitude": 108.0031}
+{"id": "loc_gialai_09", "name": "Khu mua sắm Big C Pleiku", "city": "Gia Lai", "latitude": 13.9812, "longitude": 108.0056}
+{"id": "loc_gialai_10", "name": "Trường Đại học Tây Nguyên", "city": "Gia Lai", "latitude": 13.9962, "longitude": 107.9935}
+{"id": "loc_khanhhoa_01", "name": "Sân bay Cam Ranh", "city": "Khánh Hoà", "latitude": 11.9967, "longitude": 109.2184}
+{"id": "loc_khanhhoa_02", "name": "Bãi biển Nha Trang", "city": "Khánh Hoà", "latitude": 12.2489, "longitude": 109.1954}
+{"id": "loc_khanhhoa_03", "name": "Bến xe Nha Trang", "city": "Khánh Hoà", "latitude": 12.2539, "longitude": 109.1833}
+{"id": "loc_khanhhoa_04", "name": "Bệnh viện Đa khoa tỉnh Khánh Hoà", "city": "Khánh Hoà", "latitude": 12.2478, "longitude": 109.1869}
+{"id": "loc_khanhhoa_05", "name": "Khu du lịch Vinpearl Nha Trang", "city": "Khánh Hoà", "latitude": 12.2214, "longitude": 109.2438}
+{"id": "loc_khanhhoa_06", "name": "Chợ Đầm", "city": "Khánh Hoà", "latitude": 12.2484, "longitude": 109.1838}
+{"id": "loc_lamdong_01", "name": "Thung lũng tình yêu", "city": "Lâm Đồng", "latitude": 11.9467, "longitude": 108.4333}
+{"id": "loc_lamdong_02", "name": "Bến xe Đà Lạt", "city": "Lâm Đồng", "latitude": 11.9463, "longitude": 108.4406}
+{"id": "loc_lamdong_03", "name": "Sân bay Liên Khương", "city": "Lâm Đồng", "latitude": 11.7508, "longitude": 108.3792}
+{"id": "loc_lamdong_04", "name": "Bệnh viện Đà Lạt", "city": "Lâm Đồng", "latitude": 11.9475, "longitude": 108.4356}
+{"id": "loc_lamdong_05", "name": "Chợ Đà Lạt", "city": "Lâm Đồng", "latitude": 11.9473, "longitude": 108.4361}
+{"id": "loc_lamdong_06", "name": "Khu du lịch hồ Xuân Hương", "city": "Lâm Đồng", "latitude": 11.9456, "longitude": 108.4319}
+{"id": "loc_lamdong_07", "name": "Viện Pasteur Đà Lạt", "city": "Lâm Đồng", "latitude": 11.9354, "longitude": 108.4291}
+{"id": "loc_lamdong_08", "name": "Đại học Đà Lạt", "city": "Lâm Đồng", "latitude": 11.9292, "longitude": 108.4243}
+{"id": "loc_lamdong_09", "name": "Khu du lịch đồi Cù", "city": "Lâm Đồng", "latitude": 11.9554, "longitude": 108.4411}
+{"id": "loc_lamdong_10", "name": "Thị trấn Madaguoi", "city": "Lâm Đồng", "latitude": 11.8555, "longitude": 107.6631}
+{"id": "loc_daklak_01", "name": "Sân bay Liên Khương", "city": "Đắk Lắk", "latitude": 12.231111, "longitude": 108.386389}
+{"id": "loc_daklak_02", "name": "Bến xe Buôn Ma Thuột", "city": "Đắk Lắk", "latitude": 12.664722, "longitude": 108.034722}
+{"id": "loc_daklak_03", "name": "Bệnh viện Đa khoa Trung ương Đắk Lắk", "city": "Đắk Lắk", "latitude": 12.676944, "longitude": 108.033056}
+{"id": "loc_daklak_04", "name": "Khu mua sắm Big C Buôn Ma Thuột", "city": "Đắk Lắk", "latitude": 12.683056, "longitude": 108.046667}
+{"id": "loc_daklak_05", "name": "Thung lũng Tình Yêu", "city": "Đắk Lắk", "latitude": 12.661667, "longitude": 108.033611}
+{"id": "loc_daklak_06", "name": "Thác Dray Nur", "city": "Đắk Lắk", "latitude": 12.614722, "longitude": 108.093889}
+{"id": "loc_daklak_07", "name": "Chùa Linh Sơn", "city": "Đắk Lắk", "latitude": 12.678056, "longitude": 108.038611}
+{"id": "loc_daklak_08", "name": "Khu du lịch Núi Đam", "city": "Đắk Lắk", "latitude": 12.669722, "longitude": 108.034722}
+{"id": "loc_daklak_09", "name": "Chợ Buôn Ma Thuột", "city": "Đắk Lắk", "latitude": 12.673611, "longitude": 108.035556}
+{"id": "loc_daklak_10", "name": "Thác Dray Sap", "city": "Đắk Lắk", "latitude": 12.619444, "longitude": 108.095278}
+{"id": "loc_hcm_01", "name": "Sân bay Quốc tế Tân Sơn Nhất", "city": "Hồ Chí Minh", "latitude": 10.8188, "longitude": 106.6634}
+{"id": "loc_hcm_02", "name": "Bến xe Miền Đông", "city": "Hồ Chí Minh", "latitude": 10.8483, "longitude": 106.7685}
+{"id": "loc_hcm_03", "name": "Bệnh viện Chợ Rẫy", "city": "Hồ Chí Minh", "latitude": 10.7641, "longitude": 106.6669}
+{"id": "loc_hcm_04", "name": "Trung tâm Thương mại Vincom Center", "city": "Hồ Chí Minh", "latitude": 10.7723, "longitude": 106.7049}
+{"id": "loc_hcm_05", "name": "Dinh Độc Lập", "city": "Hồ Chí Minh", "latitude": 10.7762, "longitude": 106.6956}
+{"id": "loc_hcm_06", "name": "Chợ Bến Thành", "city": "Hồ Chí Minh", "latitude": 10.7723, "longitude": 106.6983}
+{"id": "loc_hcm_07", "name": "Bến xe An Sương", "city": "Hồ Chí Minh", "latitude": 10.8464, "longitude": 106.6206}
+{"id": "loc_hcm_08", "name": "Trung tâm Thương mại Bitexco Financial Tower", "city": "Hồ Chí Minh", "latitude": 10.7696, "longitude": 106.7032}
+{"id": "loc_hcm_09", "name": "Thảo Cầm Viên Sài Gòn", "city": "Hồ Chí Minh", "latitude": 10.7833, "longitude": 106.6953}
+{"id": "loc_hcm_10", "name": "Nhà thờ Đức Bà Sài Gòn", "city": "Hồ Chí Minh", "latitude": 10.7781, "longitude": 106.7001}
+{"id": "loc_dongnai_01", "name": "Sân bay Biên Hoà", "city": "Đồng Nai", "latitude": 10.9717, "longitude": 106.8233}
+{"id": "loc_dongnai_02", "name": "Bến xe Biên Hoà", "city": "Đồng Nai", "latitude": 10.9543, "longitude": 106.8231}
+{"id": "loc_dongnai_03", "name": "Bệnh viện Đa khoa Đồng Nai", "city": "Đồng Nai", "latitude": 10.9636, "longitude": 106.8253}
+{"id": "loc_dongnai_04", "name": "Khu mua sắm Lotte Biên Hoà", "city": "Đồng Nai", "latitude": 10.9594, "longitude": 106.8284}
+{"id": "loc_dongnai_05", "name": "Chùa Long Sơn", "city": "Đồng Nai", "latitude": 10.9475, "longitude": 106.8221}
+{"id": "loc_dongnai_06", "name": "Thánh địa Martyrs", "city": "Đồng Nai", "latitude": 10.9833, "longitude": 106.8353}
+{"id": "loc_dongnai_07", "name": "Khu du lịch Bửu Long", "city": "Đồng Nai", "latitude": 10.9372, "longitude": 106.8093}
+{"id": "loc_dongnai_08", "name": "Chợ Biên Hoà", "city": "Đồng Nai", "latitude": 10.9533, "longitude": 106.8211}
+{"id": "loc_dongnai_09", "name": "Nhà thờ Biên Hoà", "city": "Đồng Nai", "latitude": 10.9506, "longitude": 106.8245}
+{"id": "loc_dongnai_10", "name": "Vườn quốc gia Cát Tiên", "city": "Đồng Nai", "latitude": 11.4333, "longitude": 107.1833}
+{"id": "loc_tayninh_01", "name": "Cao Đẳng Tây Ninh", "city": "Tây Ninh", "latitude": 11.3156, "longitude": 106.0963}
+{"id": "loc_tayninh_02", "name": "Bến Xe Tây Ninh", "city": "Tây Ninh", "latitude": 11.3307, "longitude": 106.1032}
+{"id": "loc_tayninh_03", "name": "Sân Bay Tây Ninh", "city": "Tây Ninh", "latitude": 11.3508, "longitude": 106.1342}
+{"id": "loc_tayninh_04", "name": "Bệnh Viện Đa Khoa Tây Ninh", "city": "Tây Ninh", "latitude": 11.3263, "longitude": 106.0956}
+{"id": "loc_tayninh_05", "name": "Khu Du Lịch Núi Bà Đen", "city": "Tây Ninh", "latitude": 11.3842, "longitude": 106.0234}
+{"id": "loc_tayninh_06", "name": "Chợ Tây Ninh", "city": "Tây Ninh", "latitude": 11.3295, "longitude": 106.0993}
+{"id": "loc_tayninh_07", "name": "Trung Tâm Thương Mại Tây Ninh", "city": "Tây Ninh", "latitude": 11.3315, "longitude": 106.1041}
+{"id": "loc_tayninh_08", "name": "Nhà thờ Chính Tòa Tây Ninh", "city": "Tây Ninh", "latitude": 11.3278, "longitude": 106.0947}
+{"id": "loc_tayninh_09", "name": "Thư Viện Tỉnh Tây Ninh", "city": "Tây Ninh", "latitude": 11.3309, "longitude": 106.1022}
+{"id": "loc_tayninh_10", "name": "Khu Di Tích Núi Bà Đen", "city": "Tây Ninh", "latitude": 11.3902, "longitude": 106.0291}
+{"id": "loc_cantho_01", "name": "Sân bay Quốc tế Cần Thơ", "city": "Cần Thơ", "latitude": 10.084722, "longitude": 105.756944}
+{"id": "loc_cantho_02", "name": "Chợ nổi Cái Răng", "city": "Cần Thơ", "latitude": 10.034722, "longitude": 105.783333}
+{"id": "loc_cantho_03", "name": "Bến xe khách Cần Thơ", "city": "Cần Thơ", "latitude": 10.045556, "longitude": 105.775278}
+{"id": "loc_cantho_04", "name": "Trung tâm thương mại Vincom Xuân Khánh", "city": "Cần Thơ", "latitude": 10.035278, "longitude": 105.779722}
+{"id": "loc_cantho_05", "name": "Bệnh viện Đa khoa Trung ương Cần Thơ", "city": "Cần Thơ", "latitude": 10.0375, "longitude": 105.781667}
+{"id": "loc_cantho_06", "name": "Cần Thơ Museum", "city": "Cần Thơ", "latitude": 10.029722, "longitude": 105.775}
+{"id": "loc_cantho_07", "name": "Khách sạn Ninh Kiều Riverside", "city": "Cần Thơ", "latitude": 10.027778, "longitude": 105.775556}
+{"id": "loc_cantho_08", "name": "Chùa Nam Nhã", "city": "Cần Thơ", "latitude": 10.046389, "longitude": 105.783333}
+{"id": "loc_cantho_09", "name": "Tòa nhà Lotto Cần Thơ", "city": "Cần Thơ", "latitude": 10.034167, "longitude": 105.779722}
+{"id": "loc_cantho_10", "name": "Cần Thơ Old Market", "city": "Cần Thơ", "latitude": 10.030278, "longitude": 105.775}
+{"id": "loc_vinhlong_01", "name": "Bến xe Vĩnh Long", "city": "Vĩnh Long", "latitude": 10.2432, "longitude": 105.9763}
+{"id": "loc_vinhlong_02", "name": "Sân bay Vĩnh Long", "city": "Vĩnh Long", "latitude": 10.2335, "longitude": 105.9832}
+{"id": "loc_vinhlong_03", "name": "Bệnh viện Đa khoa Vĩnh Long", "city": "Vĩnh Long", "latitude": 10.2471, "longitude": 105.9754}
+{"id": "loc_vinhlong_04", "name": "Chợ Vĩnh Long", "city": "Vĩnh Long", "latitude": 10.2453, "longitude": 105.9732}
+{"id": "loc_vinhlong_05", "name": "Khu du lịch Tân Ngãi", "city": "Vĩnh Long", "latitude": 10.2012, "longitude": 105.9513}
+{"id": "loc_vinhlong_06", "name": "Khách sạn Huy Hoàng Vĩnh Long", "city": "Vĩnh Long", "latitude": 10.2442, "longitude": 105.9731}
+{"id": "loc_vinhlong_07", "name": "Trung tâm thương mại Vĩnh Long", "city": "Vĩnh Long", "latitude": 10.2435, "longitude": 105.9712}
+{"id": "loc_vinhlong_08", "name": "Nhà thờ Vĩnh Long", "city": "Vĩnh Long", "latitude": 10.2464, "longitude": 105.9742}
+{"id": "loc_vinhlong_09", "name": "Khu di tích lịch sử Vĩnh Long", "city": "Vĩnh Long", "latitude": 10.2421, "longitude": 105.9691}
+{"id": "loc_vinhlong_10", "name": "Cầu Mỹ Thuận", "city": "Vĩnh Long", "latitude": 10.2352, "longitude": 105.9843}
+{"id": "loc_dong_thap_01", "name": "Bến xe Đồng Tháp", "city": "Đồng Tháp", "latitude": 10.7593, "longitude": 105.4446}
+{"id": "loc_dong_thap_02", "name": "Sân bay Đồng Tháp", "city": "Đồng Tháp", "latitude": 10.8382, "longitude": 105.5503}
+{"id": "loc_dong_thap_03", "name": "Bệnh viện Đa khoa Đồng Tháp", "city": "Đồng Tháp", "latitude": 10.7948, "longitude": 105.3853}
+{"id": "loc_dong_thap_04", "name": "Khu mua sắm Big C Đồng Tháp", "city": "Đồng Tháp", "latitude": 10.7788, "longitude": 105.4203}
+{"id": "loc_dong_thap_05", "name": "Chợ Cao Lãnh", "city": "Đồng Tháp", "latitude": 10.4639, "longitude": 105.6233}
+{"id": "loc_dong_thap_06", "name": "Đình Tân Quy Đông", "city": "Đồng Tháp", "latitude": 10.5447, "longitude": 105.4042}
+{"id": "loc_dong_thap_07", "name": "Cao đẳng Cộng đồng Đồng Tháp", "city": "Đồng Tháp", "latitude": 10.8358, "longitude": 105.5069}
+{"id": "loc_dong_thap_08", "name": "Thư viện tỉnh Đồng Tháp", "city": "Đồng Tháp", "latitude": 10.8082, "longitude": 105.4318}
+{"id": "loc_dong_thap_09", "name": "Trung tâm thương mại Đồng Tháp", "city": "Đồng Tháp", "latitude": 10.7945, "longitude": 105.3926}
+{"id": "loc_dong_thap_10", "name": "Bưu điện Đồng Tháp", "city": "Đồng Tháp", "latitude": 10.7943, "longitude": 105.3942}
+{"id": "loc_camau_01", "name": "Sân bay Cà Mau", "city": "Cà Mau", "latitude": 9.3556, "longitude": 105.1769}
+{"id": "loc_camau_02", "name": "Bến xe Cà Mau", "city": "Cà Mau", "latitude": 9.1883, "longitude": 105.1675}
+{"id": "loc_camau_03", "name": "Bệnh viện Đa khoa tỉnh Cà Mau", "city": "Cà Mau", "latitude": 9.1856, "longitude": 105.1683}
+{"id": "loc_camau_04", "name": "Chùa Nam Hải Đăng", "city": "Cà Mau", "latitude": 9.1937, "longitude": 105.1645}
+{"id": "loc_camau_05", "name": "Hòn Đá Bạc", "city": "Cà Mau", "latitude": 9.0442, "longitude": 104.8398}
+{"id": "loc_camau_06", "name": "Mũi Cà Mau", "city": "Cà Mau", "latitude": 8.3625, "longitude": 104.7572}
+{"id": "loc_camau_07", "name": "Khu du lịch Mũi Cà Mau", "city": "Cà Mau", "latitude": 8.3711, "longitude": 104.7561}
+{"id": "loc_camau_08", "name": "Trung tâm thương mại Cà Mau", "city": "Cà Mau", "latitude": 9.1833, "longitude": 105.1693}
+{"id": "loc_camau_09", "name": "Chợ Cà Mau", "city": "Cà Mau", "latitude": 9.1859, "longitude": 105.1681}
+{"id": "loc_camau_10", "name": "Nhà thờ Cà Mau", "city": "Cà Mau", "latitude": 9.1844, "longitude": 105.1685}
+{"id": "loc_angiang_01", "name": "Bến xe Châu Đốc", "city": "An Giang", "latitude": 10.6953, "longitude": 105.0752}
+{"id": "loc_angiang_02", "name": "Sân bay Rạch Giá", "city": "An Giang", "latitude": 10.0178, "longitude": 105.1403}
+{"id": "loc_angiang_03", "name": "Bệnh viện Đa khoa tỉnh An Giang", "city": "An Giang", "latitude": 10.3778, "longitude": 105.3578}
+{"id": "loc_angiang_04", "name": "Chợ Châu Đốc", "city": "An Giang", "latitude": 10.6953, "longitude": 105.0752}
+{"id": "loc_angiang_05", "name": "Núi Sam", "city": "An Giang", "latitude": 10.5778, "longitude": 105.0852}
+{"id": "loc_angiang_06", "name": "Cần Thơ - An Giang Hotel", "city": "An Giang", "latitude": 10.3778, "longitude": 105.3578}
+{"id": "loc_angiang_07", "name": "Bến xe Long Xuyên", "city": "An Giang", "latitude": 10.3595, "longitude": 105.4292}
+{"id": "loc_angiang_08", "name": "Trung tâm Thương mại Long Xuyên", "city": "An Giang", "latitude": 10.3778, "longitude": 105.3578}
+{"id": "loc_angiang_09", "name": "Khu du lịch Núi Cấm", "city": "An Giang", "latitude": 10.4778, "longitude": 105.0302}
+{"id": "loc_angiang_10", "name": "Chùa Ba Chùa", "city": "An Giang", "latitude": 10.3778, "longitude": 105.3578}
+{"id": "loc_hanoi_01", "name": "Lăng Chủ Tịch Hồ Chí Minh", "city": "Hà Nội", "latitude": 21.0362, "longitude": 105.8343}
+{"id": "loc_hanoi_02", "name": "Sân bay Quốc tế Nội Bài", "city": "Hà Nội", "latitude": 21.2218, "longitude": 105.8072}
+{"id": "loc_hanoi_03", "name": "Bệnh viện Bạch Mai", "city": "Hà Nội", "latitude": 21.0045, "longitude": 105.8485}
+{"id": "loc_hanoi_04", "name": "Trung tâm thương mại Vincom Center for Arts & Design", "city": "Hà Nội", "latitude": 21.0181, "longitude": 105.8504}
+{"id": "loc_hanoi_05", "name": "Nhà hát Lớn Hà Nội", "city": "Hà Nội", "latitude": 21.0273, "longitude": 105.8541}
+{"id": "loc_hanoi_06", "name": "Bến xe Giáp Bát", "city": "Hà Nội", "latitude": 20.9932, "longitude": 105.8463}
+{"id": "loc_hanoi_07", "name": "Tháp Rùa", "city": "Hà Nội", "latitude": 21.0275, "longitude": 105.8522}
+{"id": "loc_hanoi_08", "name": "Chùa Một Cột", "city": "Hà Nội", "latitude": 21.0275, "longitude": 105.8522}
+{"id": "loc_hanoi_09", "name": "Bảo tàng Dân tộc học Việt Nam", "city": "Hà Nội", "latitude": 21.0591, "longitude": 105.7975}
+{"id": "loc_hanoi_10", "name": "Khu du lịch Văn hóa Du lịch Tây Hồ", "city": "Hà Nội", "latitude": 21.0733, "longitude": 105.7997}
+{"id": "loc_hue_01", "name": "Cung An Định", "city": "Huế", "latitude": 16.466667, "longitude": 107.583333}
+{"id": "loc_hue_02", "name": "Sân bay quốc tế Phú Bài", "city": "Huế", "latitude": 16.398056, "longitude": 107.720556}
+{"id": "loc_hue_03", "name": "Bến xe phía Bắc Huế", "city": "Huế", "latitude": 16.466667, "longitude": 107.6}
+{"id": "loc_hue_04", "name": "Bệnh viện Trung ương Huế", "city": "Huế", "latitude": 16.45, "longitude": 107.583333}
+{"id": "loc_hue_05", "name": "Chợ Đông Ba", "city": "Huế", "latitude": 16.466667, "longitude": 107.583333}
+{"id": "loc_hue_06", "name": "Khu du lịch Lăng Cô", "city": "Huế", "latitude": 16.266667, "longitude": 107.733333}
+{"id": "loc_hue_07", "name": "Thần cung Ngọ Môn", "city": "Huế", "latitude": 16.483333, "longitude": 107.566667}
+{"id": "loc_hue_08", "name": "Khu mua sắm Big C Huế", "city": "Huế", "latitude": 16.45, "longitude": 107.6}
+{"id": "loc_hue_09", "name": "Bảo tàng Mỹ thuật Huế", "city": "Huế", "latitude": 16.466667, "longitude": 107.583333}
+{"id": "loc_hue_10", "name": "Chùa Thiên Mụ", "city": "Huế", "latitude": 16.45, "longitude": 107.55}
+{"id": "loc_laicau_01", "name": "Sân bay Lai Châu", "city": "Lai Châu", "latitude": 22.383333, "longitude": 103.733333}
+{"id": "loc_laicau_02", "name": "Bến xe Lai Châu", "city": "Lai Châu", "latitude": 22.395556, "longitude": 103.716944}
+{"id": "loc_laicau_03", "name": "Bệnh viện Đa khoa tỉnh Lai Châu", "city": "Lai Châu", "latitude": 22.403056, "longitude": 103.725278}
+{"id": "loc_laicau_04", "name": "Chợ Lai Châu", "city": "Lai Châu", "latitude": 22.401944, "longitude": 103.727222}
+{"id": "loc_laicau_05", "name": "Nhà thờ Lai Châu", "city": "Lai Châu", "latitude": 22.409167, "longitude": 103.7225}
+{"id": "loc_laicau_06", "name": "Đình thìn Mường Lay", "city": "Lai Châu", "latitude": 22.409722, "longitude": 103.724444}
+{"id": "loc_laicau_07", "name": "Cột cờ Lai Châu", "city": "Lai Châu", "latitude": 22.414167, "longitude": 103.726111}
+{"id": "loc_laicau_08", "name": "Thị trấn Tam Đường", "city": "Lai Châu", "latitude": 22.023333, "longitude": 103.633611}
+{"id": "loc_laicau_09", "name": "Cửa khẩu Ma Lù Thàng", "city": "Lai Châu", "latitude": 22.533333, "longitude": 103.516667}
+{"id": "loc_laicau_10", "name": "Thác Vàng P Tây", "city": "Lai Châu", "latitude": 22.35, "longitude": 103.6}
+{"id": "loc_dienbien_01", "name": "Sân bay Điện Biên", "city": "Điện Biên", "latitude": 21.3626, "longitude": 103.0058}
+{"id": "loc_dienbien_02", "name": "Bến xe Điện Biên", "city": "Điện Biên", "latitude": 21.3731, "longitude": 103.0263}
+{"id": "loc_dienbien_03", "name": "Bệnh viện Đa khoa tỉnh Điện Biên", "city": "Điện Biên", "latitude": 21.3842, "longitude": 103.0211}
+{"id": "loc_dienbien_04", "name": "Chợ Điện Biên", "city": "Điện Biên", "latitude": 21.3862, "longitude": 103.0267}
+{"id": "loc_dienbien_05", "name": "Di tích lịch sử Pa Thơm", "city": "Điện Biên", "latitude": 21.4503, "longitude": 103.0599}
+{"id": "loc_dienbien_06", "name": "Khu du lịch U Va", "city": "Điện Biên", "latitude": 21.3041, "longitude": 102.9871}
+{"id": "loc_dienbien_07", "name": "Bảo tàng Chiến thắng Điện Biên Phủ", "city": "Điện Biên", "latitude": 21.3904, "longitude": 103.0235}
+{"id": "loc_dienbien_08", "name": "Hồ Pa Khoang", "city": "Điện Biên", "latitude": 21.6556, "longitude": 103.1369}
+{"id": "loc_dienbien_09", "name": "Khu du lịch Nậm Pồ", "city": "Điện Biên", "latitude": 22.4609, "longitude": 103.1711}
+{"id": "loc_dienbien_10", "name": "Thị trấn Mường Ảng", "city": "Điện Biên", "latitude": 21.4531, "longitude": 103.0603}
+{"id": "loc_sonla_01", "name": "Sân bay Nà Sản", "city": "Sơn La", "latitude": 21.2153, "longitude": 104.0307}
+{"id": "loc_sonla_02", "name": "Bến xe Sơn La", "city": "Sơn La", "latitude": 21.3422, "longitude": 103.9224}
+{"id": "loc_sonla_03", "name": "Bệnh viện đa khoa tỉnh Sơn La", "city": "Sơn La", "latitude": 21.3297, "longitude": 103.9144}
+{"id": "loc_sonla_04", "name": "Khu du lịch bản Áng", "city": "Sơn La", "latitude": 20.8555, "longitude": 104.7045}
+{"id": "loc_sonla_05", "name": "Chợ trung tâm thành phố Sơn La", "city": "Sơn La", "latitude": 21.3361, "longitude": 103.9211}
+{"id": "loc_sonla_06", "name": "Khu mua sắm Big C Sơn La", "city": "Sơn La", "latitude": 21.3419, "longitude": 103.9273}
+{"id": "loc_sonla_07", "name": "Đền thờ Chủ tịch Hồ Chí Minh", "city": "Sơn La", "latitude": 21.3314, "longitude": 103.9231}
+{"id": "loc_sonla_08", "name": "Thác Mọng Cầm", "city": "Sơn La", "latitude": 20.9626, "longitude": 104.8199}
+{"id": "loc_sonla_09", "name": "Khu du lịch suối Bàng", "city": "Sơn La", "latitude": 21.1578, "longitude": 104.1291}
+{"id": "loc_sonla_10", "name": "Nhà thờ chính tòa Sơn La", "city": "Sơn La", "latitude": 21.3364, "longitude": 103.9235}
+{"id": "loc_langson_01", "name": "Sân bay Lạng Sơn", "city": "Lạng Sơn", "latitude": 21.845, "longitude": 106.75}
+{"id": "loc_langson_02", "name": "Bến xe Lạng Sơn", "city": "Lạng Sơn", "latitude": 21.855, "longitude": 106.77}
+{"id": "loc_langson_03", "name": "Bệnh viện Đa khoa Lạng Sơn", "city": "Lạng Sơn", "latitude": 21.848, "longitude": 106.755}
+{"id": "loc_langson_04", "name": "Chợ Đông Kinh", "city": "Lạng Sơn", "latitude": 21.853, "longitude": 106.764}
+{"id": "loc_langson_05", "name": "Khu di tích thành nhà Mạc", "city": "Lạng Sơn", "latitude": 21.859, "longitude": 106.78}
+{"id": "loc_quangninh_01", "name": "Bãi Cháy", "city": "Quảng Ninh", "latitude": 20.964444, "longitude": 107.066667}
+{"id": "loc_quangninh_02", "name": "Vịnh Hạ Long", "city": "Quảng Ninh", "latitude": 20.95, "longitude": 107.1}
+{"id": "loc_quangninh_03", "name": "Sân bay Vân Đồn", "city": "Quảng Ninh", "latitude": 21.018056, "longitude": 107.403333}
+{"id": "loc_quangninh_04", "name": "Bến xe Móng Cái", "city": "Quảng Ninh", "latitude": 21.533333, "longitude": 107.966667}
+{"id": "loc_quangninh_05", "name": "Khu mua sắm Big C Hạ Long", "city": "Quảng Ninh", "latitude": 20.963333, "longitude": 107.100556}
+{"id": "loc_quangninh_06", "name": "Bệnh viện Đa khoa tỉnh Quảng Ninh", "city": "Quảng Ninh", "latitude": 20.970278, "longitude": 107.066667}
+{"id": "loc_quangninh_07", "name": "Cảng Hạ Long", "city": "Quảng Ninh", "latitude": 20.966667, "longitude": 107.066667}
+{"id": "loc_quangninh_08", "name": "Chợ Hạ Long 1", "city": "Quảng Ninh", "latitude": 20.965278, "longitude": 107.063333}
+{"id": "loc_quangninh_09", "name": "Trung tâm thương mại Vincom Hạ Long", "city": "Quảng Ninh", "latitude": 20.964167, "longitude": 107.063056}
+{"id": "loc_quangninh_10", "name": "Bãi biển Tuần Châu", "city": "Quảng Ninh", "latitude": 20.966667, "longitude": 107.066667}
+{"id": "loc_thanhhoad_01", "name": "Sân bay Thọ Xuân", "city": "Thanh Hoá", "latitude": 19.900371, "longitude": 105.468487}
+{"id": "loc_thanhhoad_02", "name": "Bến xe Thanh Hóa", "city": "Thanh Hoá", "latitude": 20.037233, "longitude": 105.282414}
+{"id": "loc_thanhhoad_03", "name": "Bệnh viện Đa khoa tỉnh Thanh Hóa", "city": "Thanh Hoá", "latitude": 20.077388, "longitude": 105.276667}
+{"id": "loc_thanhhoad_04", "name": "Khu di tích Thành Cổ Sầm Sơn", "city": "Thanh Hoá", "latitude": 19.733333, "longitude": 105.9}
+{"id": "loc_thanhhoad_05", "name": "Chùa Sòng Lộc", "city": "Thanh Hoá", "latitude": 19.747092, "longitude": 105.876011}
+{"id": "loc_thanhhoad_06", "name": "Suối cá thần Cẩm Lương", "city": "Thanh Hoá", "latitude": 20.233333, "longitude": 105.45}
+{"id": "loc_thanhhoad_07", "name": "Câu lạc bộ golf FLC Sầm Sơn", "city": "Thanh Hoá", "latitude": 19.716667, "longitude": 105.883333}
+{"id": "loc_thanhhoad_08", "name": "Khu du lịch biển Sầm Sơn", "city": "Thanh Hoá", "latitude": 19.75, "longitude": 105.883333}
+{"id": "loc_thanhhoad_09", "name": "Chợคไม", "city": "Thanh Hoá", "latitude": 20.075, "longitude": 105.275}
+{"id": "loc_thanhhoad_10", "name": "Tòa nhà Việtتیب", "city": "Thanh Hoá", "latitude": 20.082778, "longitude": 105.278056}
+{"id": "loc_nghean_01", "name": "Sân bay Vinh", "city": "Nghệ An", "latitude": 18.736111, "longitude": 105.667778}
+{"id": "loc_nghean_02", "name": "Bến xe khách Vinh", "city": "Nghệ An", "latitude": 18.671389, "longitude": 105.691667}
+{"id": "loc_nghean_03", "name": "Bệnh viện Đa khoa tỉnh Nghệ An", "city": "Nghệ An", "latitude": 18.694444, "longitude": 105.674167}
+{"id": "loc_nghean_04", "name": "Khu mua sắm Vinh Center Plaza", "city": "Nghệ An", "latitude": 18.723056, "longitude": 105.667222}
+{"id": "loc_nghean_05", "name": "Tháp Quán Thánh", "city": "Nghệ An", "latitude": 18.716667, "longitude": 105.656944}
+{"id": "loc_nghean_06", "name": "Chùa Sòng", "city": "Nghệ An", "latitude": 18.729167, "longitude": 105.641667}
+{"id": "loc_nghean_07", "name": "Cầu Bến En", "city": "Nghệ An", "latitude": 18.701111, "longitude": 105.704722}
+{"id": "loc_nghean_08", "name": "Khu di tích Kim Liên", "city": "Nghệ An", "latitude": 18.746111, "longitude": 105.688056}
+{"id": "loc_nghean_09", "name": "Đền thờ Bác Hồ", "city": "Nghệ An", "latitude": 18.743056, "longitude": 105.685278}
+{"id": "loc_nghean_10", "name": "Công viên Trung tâm thành phố Vinh", "city": "Nghệ An", "latitude": 18.725278, "longitude": 105.677778}
+{"id": "loc_hatinh_01", "name": "Bến xe Hà Tĩnh", "city": "Hà Tĩnh", "latitude": 18.3422, "longitude": 105.9011}
+{"id": "loc_hatinh_02", "name": "Sân bay Vũ Minh", "city": "Hà Tĩnh", "latitude": 18.4519, "longitude": 105.7342}
+{"id": "loc_hatinh_03", "name": "Bệnh viện đa khoa tỉnh Hà Tĩnh", "city": "Hà Tĩnh", "latitude": 18.3414, "longitude": 105.8874}
+{"id": "loc_hatinh_04", "name": "Chợ Hà Tĩnh", "city": "Hà Tĩnh", "latitude": 18.3385, "longitude": 105.8939}
+{"id": "loc_hatinh_05", "name": "Khu du lịch biển Kỳ Anh", "city": "Hà Tĩnh", "latitude": 18.0753, "longitude": 106.3156}
+{"id": "loc_hatinh_06", "name": "Đền thờ Bác Hồ", "city": "Hà Tĩnh", "latitude": 18.3406, "longitude": 105.8831}
+{"id": "loc_hatinh_07", "name": "Hồ Kẻ Gỗ", "city": "Hà Tĩnh", "latitude": 18.4439, "longitude": 105.6232}
+{"id": "loc_caobang_01", "name": "Sân bay Cao Bằng", "city": "Cao Bằng", "latitude": 22.6667, "longitude": 106.2833}
+{"id": "loc_caobang_02", "name": "Bến xe Cao Bằng", "city": "Cao Bằng", "latitude": 22.6667, "longitude": 106.2667}
+{"id": "loc_caobang_03", "name": "Bệnh viện đa khoa tỉnh Cao Bằng", "city": "Cao Bằng", "latitude": 22.6833, "longitude": 106.2833}
+{"id": "loc_caobang_04", "name": "Chợ Cao Bằng", "city": "Cao Bằng", "latitude": 22.6667, "longitude": 106.2667}
+{"id": "loc_caobang_05", "name": "Động Đăng Ván", "city": "Cao Bằng", "latitude": 22.8167, "longitude": 106.3667}
+{"id": "loc_caobang_06", "name": "Thác Bản Giốc", "city": "Cao Bằng", "latitude": 22.8167, "longitude": 106.7333}
+{"id": "loc_caobang_07", "name": "Khu di tích Pác Bó", "city": "Cao Bằng", "latitude": 22.7833, "longitude": 106.25}
+{"id": "loc_caobang_08", "name": "Núi Cốc", "city": "Cao Bằng", "latitude": 22.85, "longitude": 106.3667}
+{"id": "loc_caobang_09", "name": "Thác Khe Thi", "city": "Cao Bằng", "latitude": 22.8167, "longitude": 106.4333}
+{"id": "loc_caobang_10", "name": "Cửa khẩu Trà Lĩnh", "city": "Cao Bằng", "latitude": 22.85, "longitude": 106.3667}

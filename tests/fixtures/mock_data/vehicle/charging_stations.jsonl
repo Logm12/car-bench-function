@@ -1,3 +1,4 @@
-{"id": "station_01", "name": "Trạm sạc VinFast Vincom Royal City", "address": "72A Nguyễn Trãi, Thanh Xuân, Hà Nội", "available_ports": 5, "total_ports": 10, "fast_charging": true}
-{"id": "station_02", "name": "Trạm sạc EV One Landmark 81", "address": "Vinhomes Central Park, Bình Thạnh, TP.HCM", "available_ports": 0, "total_ports": 8, "fast_charging": true}
-{"id": "station_03", "name": "Trạm sạc V-Charge Cầu Rồng", "address": "Đường Bạch Đằng, Hải Châu, Đà Nẵng", "available_ports": 2, "total_ports": 4, "fast_charging": false}
+{"station_id": "station-045", "name": "Trạm sạc VinFast Vincom Royal City", "address": "72A Nguyễn Trãi, Thanh Xuân, Hà Nội", "CCS2_available": 5, "total_slots": 10, "fast_charging": true}
+{"station_id": "station-109", "name": "Trạm sạc EV One Landmark 81", "address": "Vinhomes Central Park, Bình Thạnh, TP.HCM", "CCS2_available": 0, "total_slots": 8, "fast_charging": true}
+{"station_id": "station-211", "name": "Trạm sạc V-Charge Cầu Rồng", "address": "Đường Bạch Đằng, Hải Châu, Đà Nẵng", "CCS2_available": 2, "total_slots": 4, "fast_charging": false}
+{"station_id": "station-302", "name": "Trạm sạc VinFast Hồ Xuân Hương", "address": "Trung tâm Đà Lạt, Lâm Đồng", "CCS2_available": 3, "total_slots": 6, "fast_charging": true}

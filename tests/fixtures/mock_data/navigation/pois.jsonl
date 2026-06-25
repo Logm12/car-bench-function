@@ -1,8 +1,516 @@
-{"id": "poi_01", "category": "restaurant", "name": "Phở Gia Truyền Bát Đàn", "city": "Hà Nội", "rating": 4.5}
-{"id": "poi_02", "category": "cafe", "name": "Highlands Coffee Nhà Hát Lớn", "city": "Hà Nội", "rating": 4.2}
-{"id": "poi_03", "category": "supermarket", "name": "WinMart Times City", "city": "Hà Nội", "rating": 4.0}
-{"id": "poi_04", "category": "gas_station", "name": "Trạm Xăng Petrolimex 01", "city": "Hồ Chí Minh", "rating": 4.1}
-{"id": "poi_05", "category": "restaurant", "name": "Bún Chả Hương Liên", "city": "Hà Nội", "rating": 4.6}
-{"id": "poi_06", "category": "hospital", "name": "Bệnh viện Bạch Mai", "city": "Hà Nội", "rating": 4.3}
-{"id": "poi_07", "category": "cafe", "name": "The Coffee House Landmark 81", "city": "Hồ Chí Minh", "rating": 4.7}
-{"id": "poi_08", "category": "shopping_mall", "name": "Vincom Center Đồng Khởi", "city": "Hồ Chí Minh", "rating": 4.8}
+{"id": "poi_tuyenquang_restaurant_01", "category": "restaurant", "name": "Nhà Hàng Cơm Tấm Tuyên Quang", "city": "Tuyên Quang", "rating": 4.2}
+{"id": "poi_tuyenquang_cafe_01", "category": "cafe", "name": "Cafe Phố Cổ Tuyên Quang", "city": "Tuyên Quang", "rating": 4.5}
+{"id": "poi_tuyenquang_supermarket_01", "category": "supermarket", "name": "Siêu Thị Vinmart Tuyên Quang", "city": "Tuyên Quang", "rating": 4.1}
+{"id": "poi_tuyenquang_gas_station_01", "category": "gas_station", "name": "Trạm Xăng Dầu Tuyên Quang", "city": "Tuyên Quang", "rating": 4.0}
+{"id": "poi_tuyenquang_hospital_01", "category": "hospital", "name": "Bệnh Viện Đa Khoa Tuyên Quang", "city": "Tuyên Quang", "rating": 4.3}
+{"id": "poi_tuyenquang_shopping_mall_01", "category": "shopping_mall", "name": "Trung Tâm Thương Mại Tuyên Quang", "city": "Tuyên Quang", "rating": 4.2}
+{"id": "poi_tuyenquang_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm Sạc Điện Xe Đạp Tuyên Quang", "city": "Tuyên Quang", "rating": 4.1}
+{"id": "poi_tuyenquang_hotel_01", "category": "hotel", "name": "Khách Sạn Tuyên Quang", "city": "Tuyên Quang", "rating": 4.0}
+{"id": "poi_tuyenquang_pharmacy_01", "category": "pharmacy", "name": "Nhà Thuốc Tuyên Quang", "city": "Tuyên Quang", "rating": 4.2}
+{"id": "poi_tuyenquang_restaurant_02", "category": "restaurant", "name": "Nhà Hàng Lẩu Tuyên Quang", "city": "Tuyên Quang", "rating": 4.1}
+{"id": "poi_tuyenquang_cafe_02", "category": "cafe", "name": "Cafe Sách Tuyên Quang", "city": "Tuyên Quang", "rating": 4.3}
+{"id": "poi_tuyenquang_supermarket_02", "category": "supermarket", "name": "Siêu Thị FPT Tuyên Quang", "city": "Tuyên Quang", "rating": 4.0}
+{"id": "poi_tuyenquang_gas_station_02", "category": "gas_station", "name": "Trạm Xăng Dầu Hồng Hà Tuyên Quang", "city": "Tuyên Quang", "rating": 4.1}
+{"id": "poi_tuyenquang_hotel_02", "category": "hotel", "name": "Khách Sạn Hoàng Sơn Tuyên Quang", "city": "Tuyên Quang", "rating": 4.2}
+{"id": "poi_tuyenquang_pharmacy_02", "category": "pharmacy", "name": "Nhà Thuốc Việt Tuyên Quang", "city": "Tuyên Quang", "rating": 4.1}
+{"id": "poi_lc_restaurant_01", "category": "restaurant", "name": "Nhà hàng Phố Ngon Lào Cai", "city": "Lào Cai", "rating": 4.2}
+{"id": "poi_lc_cafe_01", "category": "cafe", "name": "Cafe Sáng Lào Cai", "city": "Lào Cai", "rating": 4.1}
+{"id": "poi_lc_supermarket_01", "category": "supermarket", "name": "Siêu thị Big C Lào Cai", "city": "Lào Cai", "rating": 4.0}
+{"id": "poi_lc_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Lào Cai", "city": "Lào Cai", "rating": 3.8}
+{"id": "poi_lc_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa tỉnh Lào Cai", "city": "Lào Cai", "rating": 4.4}
+{"id": "poi_lc_shopping_mall_01", "category": "shopping_mall", "name": "Trung tâm thương mại Lào Cai", "city": "Lào Cai", "rating": 4.1}
+{"id": "poi_lc_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc điện xe hơi Lào Cai", "city": "Lào Cai", "rating": 4.0}
+{"id": "poi_lc_hotel_01", "category": "hotel", "name": "Khách sạn Lào Cai", "city": "Lào Cai", "rating": 4.2}
+{"id": "poi_lc_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Lào Cai", "city": "Lào Cai", "rating": 4.1}
+{"id": "poi_lc_restaurant_02", "category": "restaurant", "name": "Nhà hàng especial Lào Cai", "city": "Lào Cai", "rating": 4.3}
+{"id": "poi_lc_cafe_02", "category": "cafe", "name": "Cafe phố núi Lào Cai", "city": "Lào Cai", "rating": 4.2}
+{"id": "poi_lc_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Petro Lào Cai", "city": "Lào Cai", "rating": 3.9}
+{"id": "poi_lc_hotel_02", "category": "hotel", "name": "Khách sạn Sapa Lào Cai", "city": "Lào Cai", "rating": 4.4}
+{"id": "poi_lc_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc Việt Nam Lào Cai", "city": "Lào Cai", "rating": 4.2}
+{"id": "poi_lc_shopping_mall_02", "category": "shopping_mall", "name": "Trung tâm thương mại Sapa Lào Cai", "city": "Lào Cai", "rating": 4.3}
+{"id": "poi_lc_restaurant_03", "category": "restaurant", "name": "Nhà hàng núi non Lào Cai", "city": "Lào Cai", "rating": 4.5}
+{"id": "poi_tng_restaurant_01", "category": "restaurant", "name": "Nhà Hàng Lạc Việt", "city": "Thái Nguyên", "rating": 4.5}
+{"id": "poi_tng_cafe_02", "category": "cafe", "name": "Cafe Phố Cổ", "city": "Thái Nguyên", "rating": 4.2}
+{"id": "poi_tng_supermarket_03", "category": "supermarket", "name": "Siêu Thị Vinmart Thái Nguyên", "city": "Thái Nguyên", "rating": 4.0}
+{"id": "poi_tng_gas_station_04", "category": "gas_station", "name": "Trạm Xăng Dầu Thái Nguyên", "city": "Thái Nguyên", "rating": 4.1}
+{"id": "poi_tng_hospital_05", "category": "hospital", "name": "Bệnh Viện Đa Khoa Thái Nguyên", "city": "Thái Nguyên", "rating": 4.6}
+{"id": "poi_tng_shopping_mall_06", "category": "shopping_mall", "name": "Trung Tâm Thương Mại Thái Nguyên", "city": "Thái Nguyên", "rating": 4.4}
+{"id": "poi_tng_ev_charging_station_07", "category": "ev_charging_station", "name": "Trạm Sạc Xe Điện Thái Nguyên", "city": "Thái Nguyên", "rating": 4.3}
+{"id": "poi_tng_hotel_08", "category": "hotel", "name": "Khách Sạn Thái Nguyên", "city": "Thái Nguyên", "rating": 4.5}
+{"id": "poi_tng_pharmacy_09", "category": "pharmacy", "name": "Nhà Thuốc Việt Anh", "city": "Thái Nguyên", "rating": 4.7}
+{"id": "poi_tng_restaurant_10", "category": "restaurant", "name": "Nhà Hàng Quán Ăn Ngon", "city": "Thái Nguyên", "rating": 4.3}
+{"id": "poi_tng_cafe_11", "category": "cafe", "name": "Cafe Sách Của Tôi", "city": "Thái Nguyên", "rating": 4.5}
+{"id": "poi_tng_supermarket_12", "category": "supermarket", "name": "Siêu Thị Big C Thái Nguyên", "city": "Thái Nguyên", "rating": 4.2}
+{"id": "poi_tng_gas_station_13", "category": "gas_station", "name": "Trạm Xăng Dầu Petrolimex Thái Nguyên", "city": "Thái Nguyên", "rating": 4.4}
+{"id": "poi_tng_hospital_14", "category": "hospital", "name": "Bệnh Viện Chuyên Khoa Thái Nguyên", "city": "Thái Nguyên", "rating": 4.8}
+{"id": "poi_tng_hotel_15", "category": "hotel", "name": "Khách Sạn Hoàng Gia Thái Nguyên", "city": "Thái Nguyên", "rating": 4.9}
+{"id": "poi_pt_restaurant_01", "category": "restaurant", "name": "Nhà Hàng Cây Đa", "city": "Phú Thọ", "rating": 4.2}
+{"id": "poi_pt_cafe_01", "category": "cafe", "name": "Cafe Sáng Tạo", "city": "Phú Thọ", "rating": 4.5}
+{"id": "poi_pt_supermarket_01", "category": "supermarket", "name": "Siêu Thị FPT", "city": "Phú Thọ", "rating": 4.1}
+{"id": "poi_pt_gas_station_01", "category": "gas_station", "name": "Trạm Xăng Dầu 19-5", "city": "Phú Thọ", "rating": 4.0}
+{"id": "poi_pt_hospital_01", "category": "hospital", "name": "Bệnh Viện Đa Khoa Phú Thọ", "city": "Phú Thọ", "rating": 4.3}
+{"id": "poi_pt_shopping_mall_01", "category": "shopping_mall", "name": "Trung Tâm Thương Mại Phú Thọ", "city": "Phú Thọ", "rating": 4.2}
+{"id": "poi_pt_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm Sạc Xe Điện Phú Thọ", "city": "Phú Thọ", "rating": 4.1}
+{"id": "poi_pt_hotel_01", "category": "hotel", "name": "Khách Sạn Hoàng Gia", "city": "Phú Thọ", "rating": 4.5}
+{"id": "poi_pt_pharmacy_01", "category": "pharmacy", "name": "Nhà Thuốc An Khang", "city": "Phú Thọ", "rating": 4.3}
+{"id": "poi_pt_restaurant_02", "category": "restaurant", "name": "Nhà Hàng Bếp Ăn Ngon", "city": "Phú Thọ", "rating": 4.4}
+{"id": "poi_pt_cafe_02", "category": "cafe", "name": "Cafe Sữa Đá", "city": "Phú Thọ", "rating": 4.2}
+{"id": "poi_pt_supermarket_02", "category": "supermarket", "name": "Siêu Thị WinMart", "city": "Phú Thọ", "rating": 4.1}
+{"id": "poi_pt_gas_station_02", "category": "gas_station", "name": "Trạm Xăng Dầu 27-7", "city": "Phú Thọ", "rating": 4.0}
+{"id": "poi_pt_hospital_02", "category": "hospital", "name": "Bệnh Viện Đa Khoa Tư Nhân Phú Thọ", "city": "Phú Thọ", "rating": 4.3}
+{"id": "poi_pt_hotel_02", "category": "hotel", "name": "Khách Sạn Lucky", "city": "Phú Thọ", "rating": 4.4}
+{"id": "poi_bn_restaurant_01", "category": "restaurant", "name": "Nhà hàng Phương Nam", "city": "Bắc Ninh", "rating": 4.2}
+{"id": "poi_bn_cafe_01", "category": "cafe", "name": "Cafe Sữa Đá Bắc Ninh", "city": "Bắc Ninh", "rating": 4.1}
+{"id": "poi_bn_supermarket_01", "category": "supermarket", "name": "Siêu thị FPT Bắc Ninh", "city": "Bắc Ninh", "rating": 4.0}
+{"id": "poi_bn_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Bắc Ninh", "city": "Bắc Ninh", "rating": 4.0}
+{"id": "poi_bn_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa Bắc Ninh", "city": "Bắc Ninh", "rating": 4.3}
+{"id": "poi_bn_shopping_mall_01", "category": "shopping_mall", "name": "Trung tâm thương mại Vincom Bắc Ninh", "city": "Bắc Ninh", "rating": 4.4}
+{"id": "poi_bn_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện Bắc Ninh", "city": "Bắc Ninh", "rating": 4.2}
+{"id": "poi_bn_hotel_01", "category": "hotel", "name": "Khách sạn Bắc Ninh", "city": "Bắc Ninh", "rating": 4.0}
+{"id": "poi_bn_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc An Bình Bắc Ninh", "city": "Bắc Ninh", "rating": 4.2}
+{"id": "poi_bn_restaurant_02", "category": "restaurant", "name": "Nhà hàng Hương Sen", "city": "Bắc Ninh", "rating": 4.3}
+{"id": "poi_bn_cafe_02", "category": "cafe", "name": "Cafe Cối Xay Gió Bắc Ninh", "city": "Bắc Ninh", "rating": 4.4}
+{"id": "poi_bn_supermarket_02", "category": "supermarket", "name": "Siêu thị Big C Bắc Ninh", "city": "Bắc Ninh", "rating": 4.1}
+{"id": "poi_bn_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Petrolimex Bắc Ninh", "city": "Bắc Ninh", "rating": 4.2}
+{"id": "poi_bn_hotel_02", "category": "hotel", "name": "Khách sạn Bắc Ninh Plaza", "city": "Bắc Ninh", "rating": 4.1}
+{"id": "poi_bn_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc Việt Bắc Ninh", "city": "Bắc Ninh", "rating": 4.3}
+{"id": "poi_hy_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa Hưng Yên", "city": "Hưng Yên", "rating": 4.2}
+{"id": "poi_hy_supermarket_01", "category": "supermarket", "name": "Big C Hưng Yên", "city": "Hưng Yên", "rating": 4.1}
+{"id": "poi_hy_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Hưng Yên", "city": "Hưng Yên", "rating": 4.0}
+{"id": "poi_hy_shopping_mall_01", "category": "shopping_mall", "name": "Vincom Plaza Hưng Yên", "city": "Hưng Yên", "rating": 4.3}
+{"id": "poi_hy_hotel_01", "category": "hotel", "name": "Khách sạn Hưng Yên", "city": "Hưng Yên", "rating": 4.2}
+{"id": "poi_hy_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Hưng Yên", "city": "Hưng Yên", "rating": 4.1}
+{"id": "poi_hy_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc điện xe ô tô Hưng Yên", "city": "Hưng Yên", "rating": 4.0}
+{"id": "poi_hy_cafe_01", "category": "cafe", "name": "Cafe Sáng Hưng Yên", "city": "Hưng Yên", "rating": 4.3}
+{"id": "poi_hy_restaurant_01", "category": "restaurant", "name": "Nhà hàng Hưng Yên", "city": "Hưng Yên", "rating": 4.2}
+{"id": "poi_hy_restaurant_02", "category": "restaurant", "name": "Phở Hưng Yên", "city": "Hưng Yên", "rating": 4.1}
+{"id": "poi_hy_cafe_02", "category": "cafe", "name": "Cafe Mai Hưng Yên", "city": "Hưng Yên", "rating": 4.2}
+{"id": "poi_hy_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Minh Khai", "city": "Hưng Yên", "rating": 4.0}
+{"id": "poi_hy_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc An Khang", "city": "Hưng Yên", "rating": 4.1}
+{"id": "poi_hy_hotel_02", "category": "hotel", "name": "Khách sạn Hoàng Gia", "city": "Hưng Yên", "rating": 4.2}
+{"id": "poi_hy_shopping_mall_02", "category": "shopping_mall", "name": "Vinmart Hưng Yên", "city": "Hưng Yên", "rating": 4.3}
+{"id": "poi_hy_ev_charging_station_02", "category": "ev_charging_station", "name": "Trạm sạc điện xe ô tô Việt Phát", "city": "Hưng Yên", "rating": 4.0}
+{"id": "poi_hp_hotel_01", "category": "hotel", "name": "Hotel Nikko Hai Phong", "city": "Hải Phòng", "rating": 4.8}
+{"id": "poi_hp_hospital_01", "category": "hospital", "name": "Bệnh viện Việt Tiệp", "city": "Hải Phòng", "rating": 4.5}
+{"id": "poi_hp_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Petrolimex Kỳ Sơn", "city": "Hải Phòng", "rating": 4.3}
+{"id": "poi_hp_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Đông Dương", "city": "Hải Phòng", "rating": 4.6}
+{"id": "poi_hp_restaurant_01", "category": "restaurant", "name": "Nhà hàng hải sản Biển Xanh", "city": "Hải Phòng", "rating": 4.7}
+{"id": "poi_hp_cafe_01", "category": "cafe", "name": "Cafe hát live Inguz Café", "city": "Hải Phòng", "rating": 4.9}
+{"id": "poi_hp_supermarket_01", "category": "supermarket", "name": "Siêu thị Big C Hải Phòng", "city": "Hải Phòng", "rating": 4.5}
+{"id": "poi_hp_shopping_mall_01", "category": "shopping_mall", "name": "Trung tâm thương mại Vincom Hải Phòng", "city": "Hải Phòng", "rating": 4.6}
+{"id": "poi_hp_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện EVN Hải Phòng", "city": "Hải Phòng", "rating": 4.2}
+{"id": "poi_hp_hotel_02", "category": "hotel", "name": "Khách sạn Pico Plaza", "city": "Hải Phòng", "rating": 4.3}
+{"id": "poi_hp_hospital_02", "category": "hospital", "name": "Bệnh viện Đa khoa Quốc tế Hải Phòng", "city": "Hải Phòng", "rating": 4.5}
+{"id": "poi_hp_restaurant_02", "category": "restaurant", "name": "Nhà hàng buffet Gogi House", "city": "Hải Phòng", "rating": 4.6}
+{"id": "poi_hp_cafe_02", "category": "cafe", "name": "Cafe sách Tâm An", "city": "Hải Phòng", "rating": 4.8}
+{"id": "poi_hp_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu PV Oil Đình Vũ", "city": "Hải Phòng", "rating": 4.4}
+{"id": "poi_hp_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc Thảo Mộc", "city": "Hải Phòng", "rating": 4.5}
+{"id": "poi_nb_restaurant_01", "category": "restaurant", "name": "Nhà hàng cơm Việt", "city": "Ninh Bình", "rating": 4.2}
+{"id": "poi_nb_cafe_01", "category": "cafe", "name": "Café Sáng Tạo", "city": "Ninh Bình", "rating": 4.5}
+{"id": "poi_nb_supermarket_01", "category": "supermarket", "name": "Siêu thị Big C Ninh Bình", "city": "Ninh Bình", "rating": 4.0}
+{"id": "poi_nb_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Ninh Bình", "city": "Ninh Bình", "rating": 4.1}
+{"id": "poi_nb_hospital_01", "category": "hospital", "name": "Bệnh viện đa khoa tỉnh Ninh Bình", "city": "Ninh Bình", "rating": 4.3}
+{"id": "poi_nb_shopping_mall_01", "category": "shopping_mall", "name": "Trung tâm thương mại Ninh Bình", "city": "Ninh Bình", "rating": 4.2}
+{"id": "poi_nb_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện Ninh Bình", "city": "Ninh Bình", "rating": 4.0}
+{"id": "poi_nb_hotel_01", "category": "hotel", "name": "Khách sạn Ninh Bình 2 sao", "city": "Ninh Bình", "rating": 4.1}
+{"id": "poi_nb_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Việt Nam", "city": "Ninh Bình", "rating": 4.5}
+{"id": "poi_nb_restaurant_02", "category": "restaurant", "name": "Nhà hàng lẩu nướng", "city": "Ninh Bình", "rating": 4.4}
+{"id": "poi_nb_cafe_02", "category": "cafe", "name": "Café sách Ninh Bình", "city": "Ninh Bình", "rating": 4.6}
+{"id": "poi_nb_supermarket_02", "category": "supermarket", "name": "Siêu thị Co.opmart Ninh Bình", "city": "Ninh Bình", "rating": 4.3}
+{"id": "poi_nb_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Petrolimex Ninh Bình", "city": "Ninh Bình", "rating": 4.2}
+{"id": "poi_nb_hotel_02", "category": "hotel", "name": "Khách sạn Ninh Bình 3 sao", "city": "Ninh Bình", "rating": 4.5}
+{"id": "poi_nb_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc gia đình", "city": "Ninh Bình", "rating": 4.7}
+{"id": "poi_qt_restaurant_01", "category": "restaurant", "name": "Nhà hàng Quảng Trị", "city": "Quảng Trị", "rating": 4.2}
+{"id": "poi_qt_cafe_01", "category": "cafe", "name": "Cafe Quảng Trị", "city": "Quảng Trị", "rating": 4.0}
+{"id": "poi_qt_supermarket_01", "category": "supermarket", "name": "Siêu thị Quảng Trị", "city": "Quảng Trị", "rating": 4.1}
+{"id": "poi_qt_gas_station_01", "category": "gas_station", "name": "Trạm xăng Quảng Trị", "city": "Quảng Trị", "rating": 4.0}
+{"id": "poi_qt_hospital_01", "category": "hospital", "name": "Bệnh viện đa khoa Quảng Trị", "city": "Quảng Trị", "rating": 4.3}
+{"id": "poi_qt_shopping_mall_01", "category": "shopping_mall", "name": "Trung tâm thương mại Quảng Trị", "city": "Quảng Trị", "rating": 4.2}
+{"id": "poi_qt_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện Quảng Trị", "city": "Quảng Trị", "rating": 4.1}
+{"id": "poi_qt_hotel_01", "category": "hotel", "name": "Khách sạn Quảng Trị", "city": "Quảng Trị", "rating": 4.1}
+{"id": "poi_qt_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Quảng Trị", "city": "Quảng Trị", "rating": 4.2}
+{"id": "poi_qt_restaurant_02", "category": "restaurant", "name": "Nhà hàng hải sản Quảng Trị", "city": "Quảng Trị", "rating": 4.3}
+{"id": "poi_qt_cafe_02", "category": "cafe", "name": "Cafe sách Quảng Trị", "city": "Quảng Trị", "rating": 4.1}
+{"id": "poi_qt_supermarket_02", "category": "supermarket", "name": "Siêu thị Vinmart Quảng Trị", "city": "Quảng Trị", "rating": 4.2}
+{"id": "poi_qt_gas_station_02", "category": "gas_station", "name": "Trạm xăng Petrolimex Quảng Trị", "city": "Quảng Trị", "rating": 4.1}
+{"id": "poi_qt_hotel_02", "category": "hotel", "name": "Khách sạn Quảng Trị Plaza", "city": "Quảng Trị", "rating": 4.3}
+{"id": "poi_qt_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc FPT Quảng Trị", "city": "Quảng Trị", "rating": 4.2}
+{"id": "poi_danang_restaurant_01", "category": "restaurant", "name": "Làng ẩm thực Đà Nẵng", "city": "Đà Nẵng", "rating": 4.5}
+{"id": "poi_danang_cafe_02", "category": "cafe", "name": "Cafe Sữa Đá", "city": "Đà Nẵng", "rating": 4.3}
+{"id": "poi_danang_supermarket_03", "category": "supermarket", "name": "Big C Đà Nẵng", "city": "Đà Nẵng", "rating": 4.2}
+{"id": "poi_danang_gas_station_04", "category": "gas_station", "name": "Trạm xăng dầu số 1", "city": "Đà Nẵng", "rating": 4.1}
+{"id": "poi_danang_hospital_05", "category": "hospital", "name": "Bệnh viện đa khoa Đà Nẵng", "city": "Đà Nẵng", "rating": 4.8}
+{"id": "poi_danang_shopping_mall_06", "category": "shopping_mall", "name": "Vincom Center Đà Nẵng", "city": "Đà Nẵng", "rating": 4.6}
+{"id": "poi_danang_ev_charging_station_07", "category": "ev_charging_station", "name": "Trạm sạc xe điện số 1", "city": "Đà Nẵng", "rating": 4.4}
+{"id": "poi_danang_hotel_08", "category": "hotel", "name": "Khách sạn Pullman Đà Nẵng Beach Resort", "city": "Đà Nẵng", "rating": 4.9}
+{"id": "poi_danang_pharmacy_09", "category": "pharmacy", "name": "Nhà thuốc FPT", "city": "Đà Nẵng", "rating": 4.7}
+{"id": "poi_danang_restaurant_10", "category": "restaurant", "name": "Nhà hàng Hải sản 3 Tầng", "city": "Đà Nẵng", "rating": 4.5}
+{"id": "poi_danang_cafe_11", "category": "cafe", "name": "Cafe sách Đà Nẵng", "city": "Đà Nẵng", "rating": 4.4}
+{"id": "poi_danang_supermarket_12", "category": "supermarket", "name": "Metro Đà Nẵng", "city": "Đà Nẵng", "rating": 4.3}
+{"id": "poi_danang_gas_station_13", "category": "gas_station", "name": "Trạm xăng dầu số 2", "city": "Đà Nẵng", "rating": 4.2}
+{"id": "poi_danang_hospital_14", "category": "hospital", "name": "Bệnh viện đa khoa quốc tế Vinmec Đà Nẵng", "city": "Đà Nẵng", "rating": 4.9}
+{"id": "poi_danang_shopping_mall_15", "category": "shopping_mall", "name": "Lotte Mart Đà Nẵng", "city": "Đà Nẵng", "rating": 4.6}
+{"id": "poi_qng_restaurant_01", "category": "restaurant", "name": "Nhà hàng Biển Đông", "city": "Quảng Ngãi", "rating": 4.2}
+{"id": "poi_qng_cafe_01", "category": "cafe", "name": "Cafe Sách Lạc Việt", "city": "Quảng Ngãi", "rating": 4.5}
+{"id": "poi_qng_supermarket_01", "category": "supermarket", "name": "Siêu thị Big C Quảng Ngãi", "city": "Quảng Ngãi", "rating": 4.1}
+{"id": "poi_qng_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Quảng Ngãi", "city": "Quảng Ngãi", "rating": 4.0}
+{"id": "poi_qng_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa Quảng Ngãi", "city": "Quảng Ngãi", "rating": 4.3}
+{"id": "poi_qng_shopping_mall_01", "category": "shopping_mall", "name": "Trung tâm thương mại Quảng Ngãi", "city": "Quảng Ngãi", "rating": 4.2}
+{"id": "poi_qng_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện Quảng Ngãi", "city": "Quảng Ngãi", "rating": 4.1}
+{"id": "poi_qng_hotel_01", "category": "hotel", "name": "Khách sạn Quảng Ngãi", "city": "Quảng Ngãi", "rating": 4.0}
+{"id": "poi_qng_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Long Châu", "city": "Quảng Ngãi", "rating": 4.2}
+{"id": "poi_qng_restaurant_02", "category": "restaurant", "name": "Nhà hàng Hải Sản 79", "city": "Quảng Ngãi", "rating": 4.1}
+{"id": "poi_qng_cafe_02", "category": "cafe", "name": "Cafe Đỉnh Núi", "city": "Quảng Ngãi", "rating": 4.3}
+{"id": "poi_qng_supermarket_02", "category": "supermarket", "name": "Siêu thị Vinmart Quảng Ngãi", "city": "Quảng Ngãi", "rating": 4.2}
+{"id": "poi_qng_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Cầu Rời", "city": "Quảng Ngãi", "rating": 4.0}
+{"id": "poi_qng_hotel_02", "category": "hotel", "name": "Khách sạn Hoàng Sơn", "city": "Quảng Ngãi", "rating": 4.1}
+{"id": "poi_qng_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc An Khang", "city": "Quảng Ngãi", "rating": 4.2}
+{"id": "poi_qng_shopping_mall_02", "category": "shopping_mall", "name": "Trung tâm thương mại Vincom Quảng Ngãi", "city": "Quảng Ngãi", "rating": 4.3}
+{"id": "poi_gia_lai_restaurant_01", "category": "restaurant", "name": "Nhà hàng 1986", "city": "Gia Lai", "rating": 4.5}
+{"id": "poi_gia_lai_cafe_01", "category": "cafe", "name": "Cafe Sàn Gỗ", "city": "Gia Lai", "rating": 4.3}
+{"id": "poi_gia_lai_supermarket_01", "category": "supermarket", "name": "Vinmart Gia Lai", "city": "Gia Lai", "rating": 4.2}
+{"id": "poi_gia_lai_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Gia Lai", "city": "Gia Lai", "rating": 4.0}
+{"id": "poi_gia_lai_hospital_01", "category": "hospital", "name": "Bệnh viện đa khoa Gia Lai", "city": "Gia Lai", "rating": 4.6}
+{"id": "poi_gia_lai_shopping_mall_01", "category": "shopping_mall", "name": "Vincom Gia Lai", "city": "Gia Lai", "rating": 4.4}
+{"id": "poi_gia_lai_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện Gia Lai", "city": "Gia Lai", "rating": 4.1}
+{"id": "poi_gia_lai_hotel_01", "category": "hotel", "name": "Khách sạn Gia Lai", "city": "Gia Lai", "rating": 4.3}
+{"id": "poi_gia_lai_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Gia Lai", "city": "Gia Lai", "rating": 4.5}
+{"id": "poi_gia_lai_restaurant_02", "category": "restaurant", "name": "Nhà hàng 1985", "city": "Gia Lai", "rating": 4.4}
+{"id": "poi_gia_lai_cafe_02", "category": "cafe", "name": "Cafe Sàn Nhựa", "city": "Gia Lai", "rating": 4.2}
+{"id": "poi_gia_lai_supermarket_02", "category": "supermarket", "name": "Big C Gia Lai", "city": "Gia Lai", "rating": 4.1}
+{"id": "poi_gia_lai_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Pleiku", "city": "Gia Lai", "rating": 4.0}
+{"id": "poi_gia_lai_hotel_02", "category": "hotel", "name": "Khách sạn Pleiku", "city": "Gia Lai", "rating": 4.2}
+{"id": "poi_gia_lai_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc Pleiku", "city": "Gia Lai", "rating": 4.4}
+{"id": "poi_gia_lai_shopping_mall_02", "category": "shopping_mall", "name": "Big C Extra Gia Lai", "city": "Gia Lai", "rating": 4.3}
+{"id": "poi_khanhhoa_restaurant_01", "category": "restaurant", "name": "Nhà hàng hải sản Hòn Tằm", "city": "Khánh Hoà", "rating": 4.5}
+{"id": "poi_khanhhoa_cafe_01", "category": "cafe", "name": "Cafe Sailing", "city": "Khánh Hoà", "rating": 4.2}
+{"id": "poi_khanhhoa_supermarket_01", "category": "supermarket", "name": "Big C Nha Trang", "city": "Khánh Hoà", "rating": 4.0}
+{"id": "poi_khanhhoa_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Nha Trang", "city": "Khánh Hoà", "rating": 3.8}
+{"id": "poi_khanhhoa_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa tỉnh Khánh Hòa", "city": "Khánh Hoà", "rating": 4.3}
+{"id": "poi_khanhhoa_shopping_mall_01", "category": "shopping_mall", "name": "Vincom Center Nha Trang", "city": "Khánh Hoà", "rating": 4.1}
+{"id": "poi_khanhhoa_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện VinFast", "city": "Khánh Hoà", "rating": 4.8}
+{"id": "poi_khanhhoa_hotel_01", "category": "hotel", "name": "Khách sạn Novotel Nha Trang", "city": "Khánh Hoà", "rating": 4.6}
+{"id": "poi_khanhhoa_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc An Khánh", "city": "Khánh Hoà", "rating": 4.4}
+{"id": "poi_khanhhoa_restaurant_02", "category": "restaurant", "name": "Nhà hàng cơm gà 68", "city": "Khánh Hoà", "rating": 4.3}
+{"id": "poi_khanhhoa_cafe_02", "category": "cafe", "name": "Cafe Laguna", "city": "Khánh Hoà", "rating": 4.1}
+{"id": "poi_khanhhoa_supermarket_02", "category": "supermarket", "name": "Vinmart Nha Trang", "city": "Khánh Hoà", "rating": 4.0}
+{"id": "poi_khanhhoa_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu diên Khánh", "city": "Khánh Hoà", "rating": 3.7}
+{"id": "poi_khanhhoa_hospital_02", "category": "hospital", "name": "Bệnh viện Đa khoa khu vực Cam Lâm", "city": "Khánh Hoà", "rating": 4.2}
+{"id": "poi_khanhhoa_hotel_02", "category": "hotel", "name": "Khách sạn Liberty Central Nha Trang", "city": "Khánh Hoà", "rating": 4.5}
+{"id": "poi_ldn_hotel_01", "category": "hotel", "name": "Terracotta Hotel & Resort Dalat", "city": "Lâm Đồng", "rating": 4.8}
+{"id": "poi_ldn_restaurant_01", "category": "restaurant", "name": "Nhà Hàng Hoa Sen", "city": "Lâm Đồng", "rating": 4.5}
+{"id": "poi_ldn_gas_station_01", "category": "gas_station", "name": "Cửa Hàng Xăng Dầu Lâm Đồng", "city": "Lâm Đồng", "rating": 4.0}
+{"id": "poi_ldn_hospital_01", "category": "hospital", "name": "Bệnh Viện Đa Khoa Lâm Đồng", "city": "Lâm Đồng", "rating": 4.2}
+{"id": "poi_ldn_shopping_mall_01", "category": "shopping_mall", "name": "Vincom Plaza Lâm Đồng", "city": "Lâm Đồng", "rating": 4.3}
+{"id": "poi_ldn_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm Sạc Điện Xe Tại Lâm Đồng", "city": "Lâm Đồng", "rating": 4.1}
+{"id": "poi_ldn_pharmacy_01", "category": "pharmacy", "name": "Nhà Thuốc Tây Lâm Đồng", "city": "Lâm Đồng", "rating": 4.4}
+{"id": "poi_ldn_cafe_01", "category": "cafe", "name": "Café Phố Cổ Lâm Đồng", "city": "Lâm Đồng", "rating": 4.6}
+{"id": "poi_ldn_supermarket_01", "category": "supermarket", "name": "Chợ Lâm Đồng", "city": "Lâm Đồng", "rating": 4.1}
+{"id": "poi_ldn_hotel_02", "category": "hotel", "name": "Hotel Colline", "city": "Lâm Đồng", "rating": 4.9}
+{"id": "poi_ldn_restaurant_02", "category": "restaurant", "name": "Nhà Hàng Lạc Cảnh", "city": "Lâm Đồng", "rating": 4.4}
+{"id": "poi_ldn_gas_station_02", "category": "gas_station", "name": "Cửa Hàng Xăng Dầu Xuyên Á", "city": "Lâm Đồng", "rating": 4.0}
+{"id": "poi_ldn_shopping_mall_02", "category": "shopping_mall", "name": "Lâm Đồng Mall", "city": "Lâm Đồng", "rating": 4.2}
+{"id": "poi_ldn_pharmacy_02", "category": "pharmacy", "name": "Nhà Thuốc An Khang", "city": "Lâm Đồng", "rating": 4.3}
+{"id": "poi_ldn_cafe_02", "category": "cafe", "name": "Café Sáng Tạo", "city": "Lâm Đồng", "rating": 4.5}
+{"id": "poi_dl_restaurant_01", "category": "restaurant", "name": "Nhà hàng 1986", "city": "Đắk Lắk", "rating": 4.2}
+{"id": "poi_dl_cafe_01", "category": "cafe", "name": "Cafe Sữa Đá", "city": "Đắk Lắk", "rating": 4.1}
+{"id": "poi_dl_supermarket_01", "category": "supermarket", "name": "Siêu thị Big C Buôn Ma Thuột", "city": "Đắk Lắk", "rating": 4.0}
+{"id": "poi_dl_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Hoàng Anh", "city": "Đắk Lắk", "rating": 4.3}
+{"id": "poi_dl_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa tỉnh Đắk Lắk", "city": "Đắk Lắk", "rating": 4.5}
+{"id": "poi_dl_shopping_mall_01", "category": "shopping_mall", "name": "TTC Plaza Buôn Ma Thuột", "city": "Đắk Lắk", "rating": 4.2}
+{"id": "poi_dl_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện EVN", "city": "Đắk Lắk", "rating": 4.0}
+{"id": "poi_dl_hotel_01", "category": "hotel", "name": "Khách sạn Hoàng Anh Gia Lai", "city": "Đắk Lắk", "rating": 4.5}
+{"id": "poi_dl_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc 365", "city": "Đắk Lắk", "rating": 4.4}
+{"id": "poi_dl_cafe_02", "category": "cafe", "name": "Cafe Cối Xay Gió", "city": "Đắk Lắk", "rating": 4.3}
+{"id": "poi_dl_restaurant_02", "category": "restaurant", "name": "Nhà hàng Lạc Việt", "city": "Đắk Lắk", "rating": 4.1}
+{"id": "poi_dl_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Petrolimex", "city": "Đắk Lắk", "rating": 4.2}
+{"id": "poi_dl_shopping_mall_02", "category": "shopping_mall", "name": "Vincom Plaza Buôn Ma Thuột", "city": "Đắk Lắk", "rating": 4.4}
+{"id": "poi_dl_hotel_02", "category": "hotel", "name": "Khách sạn Mường Thanh", "city": "Đắk Lắk", "rating": 4.6}
+{"id": "poi_dl_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc Long Châu", "city": "Đắk Lắk", "rating": 4.5}
+{"id": "poi_hcm_restaurant_01", "category": "restaurant", "name": "Nha Hang 37", "city": "Hồ Chí Minh", "rating": 4.5}
+{"id": "poi_hcm_cafe_01", "category": "cafe", "name": "The Coffee House Landmark 81", "city": "Hồ Chí Minh", "rating": 4.7}
+{"id": "poi_hcm_supermarket_01", "category": "supermarket", "name": "Co.opmart Cong Quynh", "city": "Hồ Chí Minh", "rating": 4.2}
+{"id": "poi_hcm_gas_station_01", "category": "gas_station", "name": "Petrolimex 3-2", "city": "Hồ Chí Minh", "rating": 4.1}
+{"id": "poi_hcm_hospital_01", "category": "hospital", "name": "Benh Vien Nhi Dong 1", "city": "Hồ Chí Minh", "rating": 4.6}
+{"id": "poi_hcm_shopping_mall_01", "category": "shopping_mall", "name": "Vincom Center", "city": "Hồ Chí Minh", "rating": 4.8}
+{"id": "poi_hcm_ev_charging_station_01", "category": "ev_charging_station", "name": "VinFast Charging Station Landmark 81", "city": "Hồ Chí Minh", "rating": 4.9}
+{"id": "poi_hcm_hotel_01", "category": "hotel", "name": "Hotel Nikko Saigon", "city": "Hồ Chí Minh", "rating": 4.9}
+{"id": "poi_hcm_pharmacy_01", "category": "pharmacy", "name": "Phong Kham Da Khoa Ky Dong", "city": "Hồ Chí Minh", "rating": 4.4}
+{"id": "poi_hcm_restaurant_02", "category": "restaurant", "name": "Com Tam Ba Ghien", "city": "Hồ Chí Minh", "rating": 4.3}
+{"id": "poi_hcm_cafe_02", "category": "cafe", "name": "Cafe Sua Da", "city": "Hồ Chí Minh", "rating": 4.5}
+{"id": "poi_hcm_supermarket_02", "category": "supermarket", "name": "Big C An Phu", "city": "Hồ Chí Minh", "rating": 4.1}
+{"id": "poi_hcm_gas_station_02", "category": "gas_station", "name": "Petrolimex Binh Thanh", "city": "Hồ Chí Minh", "rating": 4.0}
+{"id": "poi_hcm_hospital_02", "category": "hospital", "name": "Benh Vien FV", "city": "Hồ Chí Minh", "rating": 4.7}
+{"id": "poi_hcm_shopping_mall_02", "category": "shopping_mall", "name": "SC VivoCity", "city": "Hồ Chí Minh", "rating": 4.6}
+{"id": "poi_dn_restaurant_01", "category": "restaurant", "name": "Nhà hàng Bếp Việt", "city": "Đồng Nai", "rating": 4.2}
+{"id": "poi_dn_cafe_01", "category": "cafe", "name": "Cafe Sáng Tạo", "city": "Đồng Nai", "rating": 4.5}
+{"id": "poi_dn_supermarket_01", "category": "supermarket", "name": "Siêu thị Big C Biên Hòa", "city": "Đồng Nai", "rating": 4.1}
+{"id": "poi_dn_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Petrolimex Biên Hòa", "city": "Đồng Nai", "rating": 4.0}
+{"id": "poi_dn_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa Đồng Nai", "city": "Đồng Nai", "rating": 4.3}
+{"id": "poi_dn_shopping_mall_01", "category": "shopping_mall", "name": "Trung tâm thương mại Big C Biên Hòa", "city": "Đồng Nai", "rating": 4.2}
+{"id": "poi_dn_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc điện xe hơi VinFast", "city": "Đồng Nai", "rating": 4.5}
+{"id": "poi_dn_hotel_01", "category": "hotel", "name": "Khách sạn Đồng Nai", "city": "Đồng Nai", "rating": 4.1}
+{"id": "poi_dn_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Việt", "city": "Đồng Nai", "rating": 4.4}
+{"id": "poi_dn_restaurant_02", "category": "restaurant", "name": "Nhà hàng Hải Sản 123", "city": "Đồng Nai", "rating": 4.3}
+{"id": "poi_dn_cafe_02", "category": "cafe", "name": "Cafe Sao Biển", "city": "Đồng Nai", "rating": 4.6}
+{"id": "poi_dn_supermarket_02", "category": "supermarket", "name": "Siêu thị Vinmart Biên Hòa", "city": "Đồng Nai", "rating": 4.2}
+{"id": "poi_dn_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu PV Oil Biên Hòa", "city": "Đồng Nai", "rating": 4.1}
+{"id": "poi_dn_hospital_02", "category": "hospital", "name": "Bệnh viện Đa khoa Long Khánh", "city": "Đồng Nai", "rating": 4.4}
+{"id": "poi_dn_shopping_mall_02", "category": "shopping_mall", "name": "Trung tâm thương mại Vincom Biên Hòa", "city": "Đồng Nai", "rating": 4.3}
+{"id": "poi_tayninh_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Tây Ninh", "city": "Tây Ninh", "rating": 4.2}
+{"id": "poi_tayninh_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa tỉnh Tây Ninh", "city": "Tây Ninh", "rating": 4.5}
+{"id": "poi_tayninh_supermarket_01", "category": "supermarket", "name": "Siêu thị Big C Tây Ninh", "city": "Tây Ninh", "rating": 4.1}
+{"id": "poi_tayninh_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Tây Ninh", "city": "Tây Ninh", "rating": 4.3}
+{"id": "poi_tayninh_hotel_01", "category": "hotel", "name": "Khách sạn Tây Ninh", "city": "Tây Ninh", "rating": 4.0}
+{"id": "poi_tayninh_shopping_mall_01", "category": "shopping_mall", "name": "Tây Ninh Shopping Mall", "city": "Tây Ninh", "rating": 4.2}
+{"id": "poi_tayninh_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc điện xe hơi Tây Ninh", "city": "Tây Ninh", "rating": 4.5}
+{"id": "poi_tayninh_restaurant_01", "category": "restaurant", "name": "Nhà hàng Tây Ninh", "city": "Tây Ninh", "rating": 4.1}
+{"id": "poi_tayninh_cafe_01", "category": "cafe", "name": "Café Tây Ninh", "city": "Tây Ninh", "rating": 4.3}
+{"id": "poi_tayninh_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Tây Ninh 2", "city": "Tây Ninh", "rating": 4.4}
+{"id": "poi_tayninh_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc số 2 Tây Ninh", "city": "Tây Ninh", "rating": 4.2}
+{"id": "poi_tayninh_hotel_02", "category": "hotel", "name": "Khách sạn số 2 Tây Ninh", "city": "Tây Ninh", "rating": 4.1}
+{"id": "poi_tayninh_shopping_mall_02", "category": "shopping_mall", "name": "Tây Ninh Shopping Mall 2", "city": "Tây Ninh", "rating": 4.3}
+{"id": "poi_tayninh_ev_charging_station_02", "category": "ev_charging_station", "name": "Trạm sạc điện xe hơi số 2 Tây Ninh", "city": "Tây Ninh", "rating": 4.4}
+{"id": "poi_tayninh_restaurant_02", "category": "restaurant", "name": "Nhà hàng số 2 Tây Ninh", "city": "Tây Ninh", "rating": 4.2}
+{"id": "poi_ct_restaurant_01", "category": "restaurant", "name": "Nhà hàng Làng Nướng", "city": "Cần Thơ", "rating": 4.5}
+{"id": "poi_ct_cafe_01", "category": "cafe", "name": "Cafe Sữa Đá", "city": "Cần Thơ", "rating": 4.2}
+{"id": "poi_ct_supermarket_01", "category": "supermarket", "name": "Siêu thị Big C Cần Thơ", "city": "Cần Thơ", "rating": 4.1}
+{"id": "poi_ct_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Petrolimex", "city": "Cần Thơ", "rating": 4.0}
+{"id": "poi_ct_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa Trung ương Cần Thơ", "city": "Cần Thơ", "rating": 4.6}
+{"id": "poi_ct_shopping_mall_01", "category": "shopping_mall", "name": "TTTM Vincom Xuân Khánh", "city": "Cần Thơ", "rating": 4.4}
+{"id": "poi_ct_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện công cộng", "city": "Cần Thơ", "rating": 4.8}
+{"id": "poi_ct_hotel_01", "category": "hotel", "name": "Khách sạn Ninh Kiều Riverside", "city": "Cần Thơ", "rating": 4.9}
+{"id": "poi_ct_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Phương Nam", "city": "Cần Thơ", "rating": 4.3}
+{"id": "poi_ct_restaurant_02", "category": "restaurant", "name": "Nhà hàng Gành Hào", "city": "Cần Thơ", "rating": 4.1}
+{"id": "poi_ct_cafe_02", "category": "cafe", "name": "Cafe Cối Xay Gió", "city": "Cần Thơ", "rating": 4.4}
+{"id": "poi_ct_supermarket_02", "category": "supermarket", "name": "Siêu thịMetro Cần Thơ", "city": "Cần Thơ", "rating": 4.2}
+{"id": "poi_ct_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu PV Oil", "city": "Cần Thơ", "rating": 4.1}
+{"id": "poi_ct_hospital_02", "category": "hospital", "name": "Bệnh viện Đa khoa Cần Thơ", "city": "Cần Thơ", "rating": 4.5}
+{"id": "poi_ct_hotel_02", "category": "hotel", "name": "Khách sạn Tây Đô", "city": "Cần Thơ", "rating": 4.3}
+{"id": "poi_vl_restaurant_01", "category": "restaurant", "name": "Nhà hàng Vĩnh Long", "city": "Vĩnh Long", "rating": 4.5}
+{"id": "poi_vl_cafe_01", "category": "cafe", "name": "Cafe Sao Biển", "city": "Vĩnh Long", "rating": 4.3}
+{"id": "poi_vl_supermarket_01", "category": "supermarket", "name": "Chợ Vĩnh Long", "city": "Vĩnh Long", "rating": 4.2}
+{"id": "poi_vl_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Vĩnh Long", "city": "Vĩnh Long", "rating": 4.0}
+{"id": "poi_vl_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa Vĩnh Long", "city": "Vĩnh Long", "rating": 4.8}
+{"id": "poi_vl_shopping_mall_01", "category": "shopping_mall", "name": "Chợ Vĩnh Long Plaza", "city": "Vĩnh Long", "rating": 4.1}
+{"id": "poi_vl_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc điện Vĩnh Long", "city": "Vĩnh Long", "rating": 4.6}
+{"id": "poi_vl_hotel_01", "category": "hotel", "name": "Khách sạn Vĩnh Long", "city": "Vĩnh Long", "rating": 4.4}
+{"id": "poi_vl_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Vĩnh Long", "city": "Vĩnh Long", "rating": 4.9}
+{"id": "poi_vl_restaurant_02", "category": "restaurant", "name": "Nhà hàng Miền Tây", "city": "Vĩnh Long", "rating": 4.7}
+{"id": "poi_vl_cafe_02", "category": "cafe", "name": "Cafe Sông Hậu", "city": "Vĩnh Long", "rating": 4.6}
+{"id": "poi_vl_supermarket_02", "category": "supermarket", "name": "Siêu thị Vĩnh Long", "city": "Vĩnh Long", "rating": 4.3}
+{"id": "poi_vl_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Miền Tây", "city": "Vĩnh Long", "rating": 4.2}
+{"id": "poi_vl_hospital_02", "category": "hospital", "name": "Bệnh viện Đa khoa Miền Tây", "city": "Vĩnh Long", "rating": 4.5}
+{"id": "poi_vl_hotel_02", "category": "hotel", "name": "Khách sạn Sông Hậu", "city": "Vĩnh Long", "rating": 4.8}
+{"id": "poi_dt_restaurant_01", "category": "restaurant", "name": "Nhà hàng Giao lộ", "city": "Đồng Tháp", "rating": 4.2}
+{"id": "poi_dt_cafe_01", "category": "cafe", "name": "Café Sách Đồng Tháp", "city": "Đồng Tháp", "rating": 4.5}
+{"id": "poi_dt_supermarket_01", "category": "supermarket", "name": "Siêu thị WinMart Đồng Tháp", "city": "Đồng Tháp", "rating": 4.1}
+{"id": "poi_dt_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Đồng Tháp", "city": "Đồng Tháp", "rating": 4.0}
+{"id": "poi_dt_hospital_01", "category": "hospital", "Bệnh viện đa khoa Đồng Tháp", "city": "Đồng Tháp", "rating": 4.3}
+{"id": "poi_dt_shopping_mall_01", "category": "shopping_mall", "name": "TTTM Đồng Tháp", "city": "Đồng Tháp", "rating": 4.2}
+{"id": "poi_dt_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc điện xe hơi Đồng Tháp", "city": "Đồng Tháp", "rating": 4.8}
+{"id": "poi_dt_hotel_01", "category": "hotel", "name": "Khách sạn Đồng Tháp", "city": "Đồng Tháp", "rating": 4.1}
+{"id": "poi_dt_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Đồng Tháp", "city": "Đồng Tháp", "rating": 4.4}
+{"id": "poi_dt_restaurant_02", "category": "restaurant", "name": "Nhà hàng Ẩm thực Đồng Tháp", "city": "Đồng Tháp", "rating": 4.6}
+{"id": "poi_dt_cafe_02", "category": "cafe", "name": "Café nhạc sống Đồng Tháp", "city": "Đồng Tháp", "rating": 4.9}
+{"id": "poi_dt_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Tân Hội", "city": "Đồng Tháp", "rating": 4.3}
+{"id": "poi_dt_hotel_02", "category": "hotel", "name": "Khách sạn Hội An", "city": "Đồng Tháp", "rating": 4.5}
+{"id": "poi_dt_shopping_mall_02", "category": "shopping_mall", "name": "Chợ Đồng Tháp", "city": "Đồng Tháp", "rating": 4.1}
+{"id": "poi_dt_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc Việt", "city": "Đồng Tháp", "rating": 4.7}
+{"id": "poi_dt_ev_charging_station_02", "category": "ev_charging_station", "name": "Trạm sạc điện xe hơi Tân Đông", "city": "Đồng Tháp", "rating": 4.6}
+{"id": "poi_cmca_supermarket_01", "category": "supermarket", "name": "Big C Cà Mau", "city": "Cà Mau", "rating": 4.3}
+{"id": "poi_cmca_gas_station_01", "category": "gas_station", "name": "Petrolimex Cà Mau", "city": "Cà Mau", "rating": 4.1}
+{"id": "poi_cmca_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa tỉnh Cà Mau", "city": "Cà Mau", "rating": 4.4}
+{"id": "poi_cmca_hotel_01", "category": "hotel", "name": "Khách sạn Mường Thanh Cà Mau", "city": "Cà Mau", "rating": 4.5}
+{"id": "poi_cmca_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Trung Sơn", "city": "Cà Mau", "rating": 4.2}
+{"id": "poi_cmca_restaurant_01", "category": "restaurant", "name": "Nhà hàng Biển Xanh", "city": "Cà Mau", "rating": 4.6}
+{"id": "poi_cmca_cafe_01", "category": "cafe", "name": "Cafe Sách Cà Mau", "city": "Cà Mau", "rating": 4.3}
+{"id": "poi_cmca_shopping_mall_01", "category": "shopping_mall", "name": "Chợ Cà Mau", "city": "Cà Mau", "rating": 4.1}
+{"id": "poi_cmca_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện Cà Mau", "city": "Cà Mau", "rating": 4.5}
+{"id": "poi_cmca_restaurant_02", "category": "restaurant", "name": "Nhà hàng Cà Mau", "city": "Cà Mau", "rating": 4.4}
+{"id": "poi_cmca_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc An Khang", "city": "Cà Mau", "rating": 4.3}
+{"id": "poi_cmca_gas_station_02", "category": "gas_station", "name": "Petrolimex Đất Mũi", "city": "Cà Mau", "rating": 4.2}
+{"id": "poi_cmca_hotel_02", "category": "hotel", "name": "Khách sạn Ánh Ngọc Cà Mau", "city": "Cà Mau", "rating": 4.6}
+{"id": "poi_cmca_cafe_02", "category": "cafe", "name": "Cafe Cà Mau", "city": "Cà Mau", "rating": 4.2}
+{"id": "poi_cmca_supermarket_02", "category": "supermarket", "name": "Co.opmart Cà Mau", "city": "Cà Mau", "rating": 4.4}
+{"id": "poi_ag_restaurant_01", "category": "restaurant", "name": "Nhà hàng 7 Tầng", "city": "An Giang", "rating": 4.3}
+{"id": "poi_ag_cafe_02", "category": "cafe", "name": "Cafe Sữa Đá", "city": "An Giang", "rating": 4.1}
+{"id": "poi_ag_supermarket_03", "category": "supermarket", "name": "Vinmart+", "city": "An Giang", "rating": 4.2}
+{"id": "poi_ag_gas_station_04", "category": "gas_station", "name": "Trạm xăng dầu Long Xuyên", "city": "An Giang", "rating": 4.0}
+{"id": "poi_ag_hospital_05", "category": "hospital", "name": "Bệnh viện Đa khoa An Giang", "city": "An Giang", "rating": 4.5}
+{"id": "poi_ag_shopping_mall_06", "category": "shopping_mall", "name": "Trung tâm thương mại Long Xuyên", "city": "An Giang", "rating": 4.1}
+{"id": "poi_ag_ev_charging_station_07", "category": "ev_charging_station", "name": "Trạm sạc xe điện An Giang", "city": "An Giang", "rating": 4.3}
+{"id": "poi_ag_hotel_08", "category": "hotel", "name": "Khách sạn Victoria Núi Sam", "city": "An Giang", "rating": 4.7}
+{"id": "poi_ag_pharmacy_09", "category": "pharmacy", "name": "Nhà thuốc An Giang", "city": "An Giang", "rating": 4.4}
+{"id": "poi_ag_restaurant_10", "category": "restaurant", "name": "Nhà hàng Cánh Đồng Bạt", "city": "An Giang", "rating": 4.2}
+{"id": "poi_ag_cafe_11", "category": "cafe", "name": "Cafe Cối Xay Gió", "city": "An Giang", "rating": 4.0}
+{"id": "poi_ag_supermarket_12", "category": "supermarket", "name": "Big C An Giang", "city": "An Giang", "rating": 4.1}
+{"id": "poi_ag_gas_station_13", "category": "gas_station", "name": "Trạm xăng dầu Châu Đốc", "city": "An Giang", "rating": 4.1}
+{"id": "poi_ag_hospital_14", "category": "hospital", "name": "Bệnh viện Đa khoa Châu Đốc", "city": "An Giang", "rating": 4.4}
+{"id": "poi_ag_hotel_15", "category": "hotel", "name": "Khách sạn Châu Đốc", "city": "An Giang", "rating": 4.5}
+{"id": "poi_hn_restaurant_01", "category": "restaurant", "name": "Phở 10 Lý Quốc Sư", "city": "Hà Nội", "rating": 4.2}
+{"id": "poi_hn_cafe_02", "category": "cafe", "name": "Café Phố Cổ", "city": "Hà Nội", "rating": 4.5}
+{"id": "poi_hn_supermarket_03", "category": "supermarket", "name": "Big C Thăng Long", "city": "Hà Nội", "rating": 4.0}
+{"id": "poi_hn_gas_station_04", "category": "gas_station", "name": "Petrolimex Cầu Giấy", "city": "Hà Nội", "rating": 4.1}
+{"id": "poi_hn_hospital_05", "category": "hospital", "name": "Bệnh viện Bạch Mai", "city": "Hà Nội", "rating": 4.3}
+{"id": "poi_hn_shopping_mall_06", "category": "shopping_mall", "name": "Trung tâm thương mại Times City", "city": "Hà Nội", "rating": 4.4}
+{"id": "poi_hn_ev_charging_station_07", "category": "ev_charging_station", "name": "Trạm sạc xe điện VinFast", "city": "Hà Nội", "rating": 4.6}
+{"id": "poi_hn_hotel_08", "category": "hotel", "name": "Khách sạn Sofitel Legend Metropole Hà Nội", "city": "Hà Nội", "rating": 4.9}
+{"id": "poi_hn_pharmacy_09", "category": "pharmacy", "name": "Nhà thuốc Long Châu", "city": "Hà Nội", "rating": 4.5}
+{"id": "poi_hn_restaurant_10", "category": "restaurant", "name": "Bún chả Hương Liên", "city": "Hà Nội", "rating": 4.1}
+{"id": "poi_hn_cafe_11", "category": "cafe", "name": "Café Đường Tàu", "city": "Hà Nội", "rating": 4.3}
+{"id": "poi_hn_supermarket_12", "category": "supermarket", "name": "Vinmart Cầu Giấy", "city": "Hà Nội", "rating": 4.2}
+{"id": "poi_hn_gas_station_13", "category": "gas_station", "name": "Petrolimex Đống Đa", "city": "Hà Nội", "rating": 4.0}
+{"id": "poi_hn_hospital_14", "category": "hospital", "name": "Bệnh viện Nhi Trung ương", "city": "Hà Nội", "rating": 4.2}
+{"id": "poi_hn_shopping_mall_15", "category": "shopping_mall", "name": "Trung tâm thương mại Royal City", "city": "Hà Nội", "rating": 4.3}
+{"id": "poi_hue_restaurant_01", "category": "restaurant", "name": "Hương Giang Restaurant", "city": "Huế", "rating": 4.5}
+{"id": "poi_hue_cafe_01", "category": "cafe", "name": "Cafe on Thu Wheels", "city": "Huế", "rating": 4.8}
+{"id": "poi_hue_supermarket_01", "category": "supermarket", "name": "Big C Huế", "city": "Huế", "rating": 4.2}
+{"id": "poi_hue_gas_station_01", "category": "gas_station", "name": "Petrolimex Huế", "city": "Huế", "rating": 4.1}
+{"id": "poi_hue_hospital_01", "category": "hospital", "name": "Bệnh viện Trung ương Huế", "city": "Huế", "rating": 4.6}
+{"id": "poi_hue_shopping_mall_01", "category": "shopping_mall", "name": "Vincom Plaza Huế", "city": "Huế", "rating": 4.4}
+{"id": "poi_hue_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện Huế", "city": "Huế", "rating": 4.3}
+{"id": "poi_hue_hotel_01", "category": "hotel", "name": "Hotel Imperial Huế", "city": "Huế", "rating": 4.9}
+{"id": "poi_hue_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc An Nam", "city": "Huế", "rating": 4.5}
+{"id": "poi_hue_restaurant_02", "category": "restaurant", "name": "Nhà hàng Hương Văn", "city": "Huế", "rating": 4.3}
+{"id": "poi_hue_cafe_02", "category": "cafe", "name": "Cafe Sông Hương", "city": "Huế", "rating": 4.6}
+{"id": "poi_hue_supermarket_02", "category": "supermarket", "name": "Siêu thị Co.opmart Huế", "city": "Huế", "rating": 4.1}
+{"id": "poi_hue_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Huế", "city": "Huế", "rating": 4.0}
+{"id": "poi_hue_hotel_02", "category": "hotel", "name": "Khách sạn Hương Giang", "city": "Huế", "rating": 4.4}
+{"id": "poi_hue_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc Phương Nam", "city": "Huế", "rating": 4.2}
+{"id": "poi_lai_chau_restaurant_01", "category": "restaurant", "name": "Nhà Hàng 1989", "city": "Lai Châu", "rating": 4.5}
+{"id": "poi_lai_chau_cafe_01", "category": "cafe", "name": "Cafe Sáng Tạo", "city": "Lai Châu", "rating": 4.2}
+{"id": "poi_lai_chau_supermarket_01", "category": "supermarket", "name": "Siêu Thị Vinmart", "city": "Lai Châu", "rating": 4.1}
+{"id": "poi_lai_chau_gas_station_01", "category": "gas_station", "name": "Trạm Xăng Dầu Lai Châu", "city": "Lai Châu", "rating": 4.0}
+{"id": "poi_lai_chau_hospital_01", "category": "hospital", "name": "Bệnh Viện Đa Khoa Lai Châu", "city": "Lai Châu", "rating": 4.5}
+{"id": "poi_lai_chau_shopping_mall_01", "category": "shopping_mall", "name": "Trung Tâm Thương Mại Lai Châu", "city": "Lai Châu", "rating": 4.3}
+{"id": "poi_lai_chau_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm Sạc Điện Xe Ô Tô Lai Châu", "city": "Lai Châu", "rating": 4.8}
+{"id": "poi_lai_chau_hotel_01", "category": "hotel", "name": "Khách Sạn Lai Châu", "city": "Lai Châu", "rating": 4.4}
+{"id": "poi_lai_chau_pharmacy_01", "category": "pharmacy", "name": "Nhà Thuốc Lai Châu", "city": "Lai Châu", "rating": 4.6}
+{"id": "poi_lai_chau_restaurant_02", "category": "restaurant", "name": "Nhà Hàng Đặc Sản Lai Châu", "city": "Lai Châu", "rating": 4.8}
+{"id": "poi_lai_chau_cafe_02", "category": "cafe", "name": "Cafe Cổ Điển", "city": "Lai Châu", "rating": 4.3}
+{"id": "poi_lai_chau_supermarket_02", "category": "supermarket", "name": "Siêu Thị Big C Lai Châu", "city": "Lai Châu", "rating": 4.2}
+{"id": "poi_lai_chau_gas_station_02", "category": "gas_station", "name": "Trạm Xăng Dầu Petrolimex Lai Châu", "city": "Lai Châu", "rating": 4.1}
+{"id": "poi_lai_chau_hotel_02", "category": "hotel", "name": "Khách Sạn Đông Dương Lai Châu", "city": "Lai Châu", "rating": 4.6}
+{"id": "poi_lai_chau_pharmacy_02", "category": "pharmacy", "name": "Nhà Thuốc An Khang Lai Châu", "city": "Lai Châu", "rating": 4.7}
+{"id": "poi_lai_chau_shopping_mall_02", "category": "shopping_mall", "name": "Trung Tâm Thương Mại Vincom Lai Châu", "city": "Lai Châu", "rating": 4.5}
+{"id": "poi_dienbien_restaurant_01", "category": "restaurant", "name": "Nhà hàng ẩm thực Tây Bắc", "city": "Điện Biên", "rating": 4.5}
+{"id": "poi_dienbien_cafe_01", "category": "cafe", "name": "Cafe Cối Xay Gió", "city": "Điện Biên", "rating": 4.8}
+{"id": "poi_dienbien_supermarket_01", "category": "supermarket", "name": "Siêu thị Điện Biên", "city": "Điện Biên", "rating": 4.3}
+{"id": "poi_dienbien_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Điện Biên", "city": "Điện Biên", "rating": 4.2}
+{"id": "poi_dienbien_hospital_01", "category": "hospital", "name": "Bệnh viện đa khoa tỉnh Điện Biên", "city": "Điện Biên", "rating": 4.6}
+{"id": "poi_dienbien_shopping_mall_01", "category": "shopping_mall", "name": "Trung tâm thương mại Điện Biên", "city": "Điện Biên", "rating": 4.4}
+{"id": "poi_dienbien_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc điện xe ô tô Điện Biên", "city": "Điện Biên", "rating": 4.1}
+{"id": "poi_dienbien_hotel_01", "category": "hotel", "name": "Khách sạn Điện Biên", "city": "Điện Biên", "rating": 4.7}
+{"id": "poi_dienbien_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Điện Biên", "city": "Điện Biên", "rating": 4.5}
+{"id": "poi_dienbien_restaurant_02", "category": "restaurant", "name": "Nhà hàng đặc sản gà đồi", "city": "Điện Biên", "rating": 4.3}
+{"id": "poi_dienbien_cafe_02", "category": "cafe", "name": "Cafe view đẹp", "city": "Điện Biên", "rating": 4.6}
+{"id": "poi_dienbien_supermarket_02", "category": "supermarket", "name": "Siêu thị ABC", "city": "Điện Biên", "rating": 4.4}
+{"id": "poi_dienbien_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu ABC", "city": "Điện Biên", "rating": 4.1}
+{"id": "poi_dienbien_hotel_02", "category": "hotel", "name": "Khách sạn ABC", "city": "Điện Biên", "rating": 4.8}
+{"id": "poi_dienbien_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc ABC", "city": "Điện Biên", "rating": 4.6}
+{"id": "poi_sonla_restaurant_01", "category": "restaurant", "name": "Nhà Hàng Sơn La", "city": "Sơn La", "rating": 4.5}
+{"id": "poi_sonla_cafe_01", "category": "cafe", "name": "Cafe Sông Mã", "city": "Sơn La", "rating": 4.2}
+{"id": "poi_sonla_supermarket_01", "category": "supermarket", "name": "Siêu Thị Sơn La", "city": "Sơn La", "rating": 4.1}
+{"id": "poi_sonla_gas_station_01", "category": "gas_station", "name": "Trạm Xăng Sơn La", "city": "Sơn La", "rating": 4.0}
+{"id": "poi_sonla_hospital_01", "category": "hospital", "name": "Bệnh Viện Đa Khoa Sơn La", "city": "Sơn La", "rating": 4.3}
+{"id": "poi_sonla_shopping_mall_01", "category": "shopping_mall", "name": "Trung Tâm Thương Mại Sơn La", "city": "Sơn La", "rating": 4.2}
+{"id": "poi_sonla_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm Sạc Điện Xe Sơn La", "city": "Sơn La", "rating": 4.1}
+{"id": "poi_sonla_hotel_01", "category": "hotel", "name": "Khách Sạn Sơn La", "city": "Sơn La", "rating": 4.5}
+{"id": "poi_sonla_pharmacy_01", "category": "pharmacy", "name": "Nhà Thuốc Sơn La", "city": "Sơn La", "rating": 4.4}
+{"id": "poi_sonla_restaurant_02", "category": "restaurant", "name": "Nhà Hàng Tây Bắc", "city": "Sơn La", "rating": 4.3}
+{"id": "poi_sonla_cafe_02", "category": "cafe", "name": "Cafe Đường Gỗ", "city": "Sơn La", "rating": 4.1}
+{"id": "poi_sonla_supermarket_02", "category": "supermarket", "name": "Siêu Thị Big C Sơn La", "city": "Sơn La", "rating": 4.2}
+{"id": "poi_sonla_gas_station_02", "category": "gas_station", "name": "Trạm Xăng Petro Sơn La", "city": "Sơn La", "rating": 4.0}
+{"id": "poi_sonla_hotel_02", "category": "hotel", "name": "Khách Sạn Mường Thanh Sơn La", "city": "Sơn La", "rating": 4.5}
+{"id": "poi_sonla_pharmacy_02", "category": "pharmacy", "name": "Nhà ThuốcPooling", "city": "Sơn La", "rating": 4.3}
+{"id": "poi_lso_restaurant_01", "category": "restaurant", "name": "Nhà hàng ốc Minh Khôi", "city": "Lạng Sơn", "rating": 4.2}
+{"id": "poi_lso_cafe_01", "category": "cafe", "name": "Cafe phố núi", "city": "Lạng Sơn", "rating": 4.5}
+{"id": "poi_lso_supermarket_01", "category": "supermarket", "name": "Siêu thị Winmart Lạng Sơn", "city": "Lạng Sơn", "rating": 4.1}
+{"id": "poi_lso_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Lạng Sơn", "city": "Lạng Sơn", "rating": 4.0}
+{"id": "poi_lso_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa tỉnh Lạng Sơn", "city": "Lạng Sơn", "rating": 4.3}
+{"id": "poi_lso_shopping_mall_01", "category": "shopping_mall", "name": "Trung tâm thương mại Big C Lạng Sơn", "city": "Lạng Sơn", "rating": 4.2}
+{"id": "poi_lso_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc điện xe ô tô Lạng Sơn", "city": "Lạng Sơn", "rating": 4.5}
+{"id": "poi_lso_hotel_01", "category": "hotel", "name": "Khách sạn Đông Kinh", "city": "Lạng Sơn", "rating": 4.1}
+{"id": "poi_lso_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc An Khang", "city": "Lạng Sơn", "rating": 4.4}
+{"id": "poi_lso_restaurant_02", "category": "restaurant", "name": "Nhà hàng lẩu bò 79", "city": "Lạng Sơn", "rating": 4.0}
+{"id": "poi_lso_cafe_02", "category": "cafe", "name": "Cafe sách Lạng Sơn", "city": "Lạng Sơn", "rating": 4.3}
+{"id": "poi_lso_supermarket_02", "category": "supermarket", "name": "Siêu thị FPT Shop Lạng Sơn", "city": "Lạng Sơn", "rating": 4.2}
+{"id": "poi_lso_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Petro Lạng Sơn", "city": "Lạng Sơn", "rating": 4.1}
+{"id": "poi_lso_hotel_02", "category": "hotel", "name": "Khách sạn Công Đoàn Lạng Sơn", "city": "Lạng Sơn", "rating": 4.0}
+{"id": "poi_lso_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc Việt Pháp", "city": "Lạng Sơn", "rating": 4.2}
+{"id": "poi_qn_restaurant_01", "category": "restaurant", "name": "Nhà Hàng Hải Sản Hạ Long", "city": "Quảng Ninh", "rating": 4.2}
+{"id": "poi_qn_cafe_02", "category": "cafe", "name": "Café Bờ Biển", "city": "Quảng Ninh", "rating": 4.0}
+{"id": "poi_qn_supermarket_03", "category": "supermarket", "name": "Siêu Thị Vinmart Hạ Long", "city": "Quảng Ninh", "rating": 4.1}
+{"id": "poi_qn_gas_station_04", "category": "gas_station", "name": "Trạm Xăng Dầu Quảng Ninh", "city": "Quảng Ninh", "rating": 4.3}
+{"id": "poi_qn_hospital_05", "category": "hospital", "name": "Bệnh Viện Đa Khoa Quảng Ninh", "city": "Quảng Ninh", "rating": 4.5}
+{"id": "poi_qn_shopping_mall_06", "category": "shopping_mall", "name": "Trung Tâm Thương Mại Big C Hạ Long", "city": "Quảng Ninh", "rating": 4.2}
+{"id": "poi_qn_ev_charging_station_07", "category": "ev_charging_station", "name": "Trạm Sạc Điện Xe Oto Quảng Ninh", "city": "Quảng Ninh", "rating": 4.6}
+{"id": "poi_qn_hotel_08", "category": "hotel", "name": "Khách sạn Wyndham Legend Halong", "city": "Quảng Ninh", "rating": 4.8}
+{"id": "poi_qn_pharmacy_09", "category": "pharmacy", "name": "Nhà Thuốc An Phú", "city": "Quảng Ninh", "rating": 4.4}
+{"id": "poi_qn_restaurant_10", "category": "restaurant", "name": "Nhà Hàng Việt names", "city": "Quảng Ninh", "rating": 4.1}
+{"id": "poi_qn_cafe_11", "category": "cafe", "name": "Café Phố Cổ", "city": "Quảng Ninh", "rating": 4.0}
+{"id": "poi_qn_supermarket_12", "category": "supermarket", "name": "Siêu Thị FPT Quảng Ninh", "city": "Quảng Ninh", "rating": 4.2}
+{"id": "poi_qn_gas_station_13", "category": "gas_station", "name": "Trạm Xăng Dầu Petrolimex Quảng Ninh", "city": "Quảng Ninh", "rating": 4.3}
+{"id": "poi_qn_shopping_mall_14", "category": "shopping_mall", "name": "Trung Tâm Thương Mại Vincom Hạ Long", "city": "Quảng Ninh", "rating": 4.5}
+{"id": "poi_qn_hotel_15", "category": "hotel", "name": "Khách sạn Novotel Ha Long Bay", "city": "Quảng Ninh", "rating": 4.9}
+{"id": "poi_thanhhoa_restaurant_01", "category": "restaurant", "name": "Nhà hàng Hải Sản 79", "city": "Thanh Hoá", "rating": 4.5}
+{"id": "poi_thanhhoa_cafe_01", "category": "cafe", "name": "Cafe Luna", "city": "Thanh Hoá", "rating": 4.2}
+{"id": "poi_thanhhoa_supermarket_01", "category": "supermarket", "name": "Siêu thị Winmart", "city": "Thanh Hoá", "rating": 4.1}
+{"id": "poi_thanhhoa_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu 75", "city": "Thanh Hoá", "rating": 4.0}
+{"id": "poi_thanhhoa_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa tỉnh Thanh Hoá", "city": "Thanh Hoá", "rating": 4.8}
+{"id": "poi_thanhhoa_shopping_mall_01", "category": "shopping_mall", "name": "Trung tâm thương mại Lam Sơn", "city": "Thanh Hoá", "rating": 4.4}
+{"id": "poi_thanhhoa_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện EVC Thanh Hoá", "city": "Thanh Hoá", "rating": 4.3}
+{"id": "poi_thanhhoa_hotel_01", "category": "hotel", "name": "Khách sạn Hoàng Gia", "city": "Thanh Hoá", "rating": 4.6}
+{"id": "poi_thanhhoa_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc 365", "city": "Thanh Hoá", "rating": 4.5}
+{"id": "poi_thanhhoa_cafe_02", "category": "cafe", "name": "Cafe Sân Vườn", "city": "Thanh Hoá", "rating": 4.1}
+{"id": "poi_thanhhoa_restaurant_02", "category": "restaurant", "name": "Nhà hàng Thực Dưỡng", "city": "Thanh Hoá", "rating": 4.3}
+{"id": "poi_thanhhoa_supermarket_02", "category": "supermarket", "name": "Siêu thị MB", "city": "Thanh Hoá", "rating": 4.0}
+{"id": "poi_thanhhoa_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu 64", "city": "Thanh Hoá", "rating": 4.0}
+{"id": "poi_thanhhoa_shopping_mall_02", "category": "shopping_mall", "name": "Trung tâm thương mại Vincom", "city": "Thanh Hoá", "rating": 4.4}
+{"id": "poi_thanhhoa_hotel_02", "category": "hotel", "name": "Khách sạn Đông Dương", "city": "Thanh Hoá", "rating": 4.5}
+{"id": "poi_nghean_restaurant_01", "category": "restaurant", "name": "Nhà hàng Xưa và Nay", "city": "Nghệ An", "rating": 4.2}
+{"id": "poi_nghean_cafe_01", "category": "cafe", "name": "Cafe Phố Cổ", "city": "Nghệ An", "rating": 4.0}
+{"id": "poi_nghean_supermarket_01", "category": "supermarket", "name": "Siêu thị Vinmart Vinh", "city": "Nghệ An", "rating": 4.1}
+{"id": "poi_nghean_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Xăng dầu Nghệ An", "city": "Nghệ An", "rating": 4.0}
+{"id": "poi_nghean_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa tỉnh Nghệ An", "city": "Nghệ An", "rating": 4.3}
+{"id": "poi_nghean_shopping_mall_01", "category": "shopping_mall", "name": "Trung tâm thương mại Vincom Vinh", "city": "Nghệ An", "rating": 4.2}
+{"id": "poi_nghean_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện Công ty TNHH MTV Điện lực Nghệ An", "city": "Nghệ An", "rating": 4.1}
+{"id": "poi_nghean_hotel_01", "category": "hotel", "name": "Khách sạn Muông Thanh Luxury Vinh", "city": "Nghệ An", "rating": 4.5}
+{"id": "poi_nghean_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Long Châu", "city": "Nghệ An", "rating": 4.3}
+{"id": "poi_nghean_restaurant_02", "category": "restaurant", "name": "Nhà hàng Bếp Xưa", "city": "Nghệ An", "rating": 4.1}
+{"id": "poi_nghean_cafe_02", "category": "cafe", "name": "Cafe Sách Cổ Điển", "city": "Nghệ An", "rating": 4.2}
+{"id": "poi_nghean_supermarket_02", "category": "supermarket", "name": "Siêu thị Big C Vinh", "city": "Nghệ An", "rating": 4.0}
+{"id": "poi_nghean_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Petrolimex Nghệ An", "city": "Nghệ An", "rating": 4.1}
+{"id": "poi_nghean_hotel_02", "category": "hotel", "name": "Khách sạn Kim Liên Vinh", "city": "Nghệ An", "rating": 4.3}
+{"id": "poi_nghean_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc Việt Pháp", "city": "Nghệ An", "rating": 4.2}
+{"id": "poi_hatinh_restaurant_01", "category": "restaurant", "name": "Nhà hàng Hải Sản 29", "city": "Hà Tĩnh", "rating": 4.2}
+{"id": "poi_hatinh_cafe_01", "category": "cafe", "name": "Cafe Sách Cổ Điển", "city": "Hà Tĩnh", "rating": 4.5}
+{"id": "poi_hatinh_supermarket_01", "category": "supermarket", "name": "Siêu thị WinMart Hà Tĩnh", "city": "Hà Tĩnh", "rating": 4.1}
+{"id": "poi_hatinh_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Hà Tĩnh", "city": "Hà Tĩnh", "rating": 4.0}
+{"id": "poi_hatinh_hospital_01", "category": "hospital", "name": "Bệnh viện Đa khoa Hà Tĩnh", "city": "Hà Tĩnh", "rating": 4.3}
+{"id": "poi_hatinh_shopping_mall_01", "category": "shopping_mall", "name": "Trung tâm thương mại Đông Á", "city": "Hà Tĩnh", "rating": 4.4}
+{"id": "poi_hatinh_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc điện xe hơi Hà Tĩnh", "city": "Hà Tĩnh", "rating": 4.6}
+{"id": "poi_hatinh_hotel_01", "category": "hotel", "name": "Khách sạn Hoàng Long Hà Tĩnh", "city": "Hà Tĩnh", "rating": 4.8}
+{"id": "poi_hatinh_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc An Phúc", "city": "Hà Tĩnh", "rating": 4.9}
+{"id": "poi_hatinh_restaurant_02", "category": "restaurant", "name": "Nhà hàng Lẩu Nướng 369", "city": "Hà Tĩnh", "rating": 4.1}
+{"id": "poi_hatinh_cafe_02", "category": "cafe", "name": "Cafe Độc Đáo", "city": "Hà Tĩnh", "rating": 4.3}
+{"id": "poi_hatinh_supermarket_02", "category": "supermarket", "name": "Siêu thị VinMart Hà Tĩnh", "city": "Hà Tĩnh", "rating": 4.2}
+{"id": "poi_hatinh_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu Petrolimex Hà Tĩnh", "city": "Hà Tĩnh", "rating": 4.1}
+{"id": "poi_hatinh_hospital_02", "category": "hospital", "name": "Bệnh viện Sản nhi Hà Tĩnh", "city": "Hà Tĩnh", "rating": 4.4}
+{"id": "poi_hatinh_hotel_02", "category": "hotel", "name": "Khách sạn Đức Long Hà Tĩnh", "city": "Hà Tĩnh", "rating": 4.7}
+{"id": "poi_cbang_restaurant_01", "category": "restaurant", "name": "Nhà hàng đặc sản Đông Bắc", "city": "Cao Bằng", "rating": 4.2}
+{"id": "poi_cbang_cafe_01", "category": "cafe", "name": "Cafe Sáng Tạo", "city": "Cao Bằng", "rating": 4.5}
+{"id": "poi_cbang_supermarket_01", "category": "supermarket", "name": "Chợ Cao Bằng", "city": "Cao Bằng", "rating": 4.0}
+{"id": "poi_cbang_gas_station_01", "category": "gas_station", "name": "Trạm xăng dầu Cao Bằng", "city": "Cao Bằng", "rating": 4.1}
+{"id": "poi_cbang_hospital_01", "category": "hospital", "name": "Bệnh viện đa khoa Cao Bằng", "city": "Cao Bằng", "rating": 4.3}
+{"id": "poi_cbang_shopping_mall_01", "category": "shopping_mall", "name": "Chợ đêm Cao Bằng", "city": "Cao Bằng", "rating": 4.4}
+{"id": "poi_cbang_ev_charging_station_01", "category": "ev_charging_station", "name": "Trạm sạc xe điện Cao Bằng", "city": "Cao Bằng", "rating": 4.6}
+{"id": "poi_cbang_hotel_01", "category": "hotel", "name": "Khách sạn Cao Bằng", "city": "Cao Bằng", "rating": 4.7}
+{"id": "poi_cbang_pharmacy_01", "category": "pharmacy", "name": "Nhà thuốc Cao Bằng", "city": "Cao Bằng", "rating": 4.8}
+{"id": "poi_cbang_restaurant_02", "category": "restaurant", "name": "Quán ăn gia đình", "city": "Cao Bằng", "rating": 4.1}
+{"id": "poi_cbang_cafe_02", "category": "cafe", "name": "Cafe phố núi", "city": "Cao Bằng", "rating": 4.4}
+{"id": "poi_cbang_supermarket_02", "category": "supermarket", "name": "Siêu thị Cao Bằng", "city": "Cao Bằng", "rating": 4.2}
+{"id": "poi_cbang_gas_station_02", "category": "gas_station", "name": "Trạm xăng dầu số 2", "city": "Cao Bằng", "rating": 4.3}
+{"id": "poi_cbang_hotel_02", "category": "hotel", "name": "Khách sạn sông Thương", "city": "Cao Bằng", "rating": 4.5}
+{"id": "poi_cbang_pharmacy_02", "category": "pharmacy", "name": "Nhà thuốc Đông y", "city": "Cao Bằng", "rating": 4.6}

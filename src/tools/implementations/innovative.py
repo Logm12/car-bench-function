@@ -36,14 +36,12 @@ EMERGENCY_SOS_SCHEMA = build_tool_schema(
 )
 def charging_reservation_system(action: str, station_id: str = None, connector_type: str = "CCS2", reservation_time: str = "now", duration_min: int = 60) -> dict:
     if action == "search":
+        stations = load_mock_data("vehicle", "charging_stations.jsonl")
         return {
             "status": "success",
-            "stations": [
-                {"station_id": "station-045", "name": "VinFast Landmark 81", "CCS2_available": 3, "total_slots": 10},
-                {"station_id": "station-109", "name": "VinFast Hanoi Center", "CCS2_available": 0, "total_slots": 6}
-            ]
+            "stations": stations if stations else []
         }
-    
+        
     # Action requires station_id
     if not station_id:
         return {"status": "error", "message": "Missing station_id for charging action."}

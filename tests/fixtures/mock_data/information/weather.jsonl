@@ -1,4 +1,34 @@
-{"city": "Hà Nội", "temperature": 32, "condition": "Nắng nhẹ", "humidity": 65, "forecast": "Trời trong, không mưa"}
-{"city": "Hồ Chí Minh", "temperature": 34, "condition": "Mưa rào", "humidity": 80, "forecast": "Mưa rào rải rác về chiều"}
-{"city": "Đà Nẵng", "temperature": 30, "condition": "Nhiều mây", "humidity": 70, "forecast": "Có thể có giông"}
-{"city": "Đà Lạt", "temperature": 22, "condition": "Se lạnh", "humidity": 85, "forecast": "Sương mù sương mai"}
+{"city": "Tuyên Quang", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Lào Cai", "temperature": 22, "condition": "Mây rải rác", "humidity": 60, "forecast": "Dự báo thời tiết trong vài ngày tới sẽ có mưa rào vào buổi chiều"}
+{"city": "Thái Nguyên", "temperature": 25, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Phú Thọ", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Bắc Ninh", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Hưng Yên", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa, nhiệt độ tăng cao vào chiều tối"}
+{"city": "Hải Phòng", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Ninh Bình", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Quảng Trị", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Đà Nẵng", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Quảng Ngãi", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Gia Lai", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Khánh Hoà", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Lâm Đồng", "temperature": 22, "condition": "Mây rải rác", "humidity": 60, "forecast": "Trời mát mẻ, không mưa" }
+{"city": "Đắk Lắk", "temperature": 26, "condition": "Mưa rào", "humidity": 80, "forecast": "Trời nhiều mây, có mưa rào vào chiều tối"}
+{"city": "Hồ Chí Minh", "temperature": 32, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Đồng Nai", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Tây Ninh", "temperature": 30, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Cần Thơ", "temperature": 32, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Vĩnh Long", "temperature": 32, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Đồng Tháp", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Cà Mau", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "An Giang", "temperature": 32, "condition": "Nắng nóng", "humidity": 60, "forecast": "Trời nắng, có thể có mưa rào vào chiều tối"}
+{"city": "Hà Nội", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Huế", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Lai Chầu", "temperature": 22, "condition": "Mưa rào", "humidity": 80, "forecast": "Trời nhiều mây, mưa rào về chiều tối"}
+{"city": "Điện Biên", "temperature": 25, "condition": "Mưa rào", "humidity": 80, "forecast": "Trời nhiều mây, có khả năng mưa chiều tối"}
+{"city": "Sơn La", "temperature": 22, "condition": "Mưa rào", "humidity": 80, "forecast": "Trời nhiều mây, khả năng mưa cao"}
+{"city": "Lạng Sơn", "temperature": 22, "condition": "Mây rải rác", "humidity": 60, "forecast": "Trời trong, không mưa, nhiệt độ dần tăng vào đêm"}
+{"city": "Quảng Ninh", "temperature": 25, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Thanh Hoá", "temperature": 26, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Nghệ An", "temperature": 27, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Hà Tĩnh", "temperature": 28, "condition": "Nắng nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
+{"city": "Cao Bằng", "temperature": 22, "condition": "Mây nhẹ", "humidity": 60, "forecast": "Trời trong, không mưa"}
