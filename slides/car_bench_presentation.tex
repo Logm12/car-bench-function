@@ -1,0 +1,768 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% Support for compiling with either pdflatex (using T5 encoding) or xelatex/lualatex (using fontspec)
+\usepackage{ifxetex,ifluatex}
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % If compiled with pdfLaTeX
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[vietnamese]{babel}
+  \usepackage{lmodern}
+\else % If compiled with XeLaTeX or LuaLaTeX
+  \usepackage{fontspec}
+  \usepackage[vietnamese]{babel}
+\fi
+
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,positioning,shadows}
+
+% Modern automotive presentation palette
+\definecolor{darkblue}{RGB}{55, 53, 184}
+\definecolor{skyblue}{RGB}{83, 82, 204}
+\definecolor{accentblue}{RGB}{132, 145, 255}
+\definecolor{lightblue}{RGB}{243, 244, 255}
+\definecolor{textdark}{RGB}{17, 24, 39}
+\definecolor{tealaccent}{RGB}{70, 68, 196}
+\definecolor{amberaccent}{RGB}{245, 158, 11}
+\definecolor{alertbg}{RGB}{255, 247, 237}
+\definecolor{softgray}{RGB}{250, 250, 255}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% Customize Beamer colors for a clean automotive dashboard look
+\setbeamercolor{structure}{fg=darkblue}
+\setbeamercolor{palette primary}{bg=darkblue,fg=white}
+\setbeamercolor{palette secondary}{bg=skyblue,fg=white}
+\setbeamercolor{palette tertiary}{bg=accentblue,fg=white}
+\setbeamercolor{palette quaternary}{bg=darkblue,fg=white}
+\setbeamercolor{titlelike}{parent=palette primary}
+\setbeamercolor{frametitle}{bg=darkblue,fg=white}
+\setbeamercolor{background canvas}{bg=softgray}
+\setbeamercolor{normal text}{fg=textdark}
+\setbeamercolor{item}{fg=darkblue}
+\setbeamercolor{subitem}{fg=skyblue}
+\setbeamercolor{section in toc}{fg=darkblue}
+\setbeamercolor{caption name}{fg=darkblue}
+
+% Customize blocks
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamercolor{block title}{bg=skyblue,fg=white}
+\setbeamercolor{block body}{bg=lightblue,fg=textdark}
+\setbeamercolor{block title alerted}{bg=amberaccent,fg=white}
+\setbeamercolor{block body alerted}{bg=alertbg,fg=textdark}
+\setbeamercolor{block title example}{bg=skyblue,fg=white}
+\setbeamercolor{block body example}{bg=white,fg=textdark}
+
+\tikzset{
+  flowbox/.style={rectangle, rounded corners, draw=tealaccent, fill=lightblue, text width=2.25cm, align=center, minimum height=0.82cm, font=\scriptsize},
+  runtimebox/.style={rectangle, rounded corners, draw=darkblue, fill=lightblue, text width=1.6cm, align=center, minimum height=0.66cm, font=\scriptsize},
+  routebox/.style={rectangle, rounded corners, draw=accentblue, fill=white, text width=1.8cm, align=center, minimum height=0.66cm, font=\scriptsize},
+  flowarrow/.style={->, thick, draw=darkblue},
+  smallbox/.style={rectangle, rounded corners, draw=accentblue, fill=white, text width=2.85cm, align=center, minimum height=0.7cm, font=\scriptsize}
+}
+
+\title[Car Agent Function Calling]{CAR AGENT FUNCTION CALLING}
+\author[AI Thiết bị]{Người thực hiện: Lương Hữu Thành\\Mạc Phạm Thiên Long}
+\institute[Khối CN-XLNN]{Người hướng dẫn: Phạm Văn Hùng}
+\date{Ngày 26 tháng 6 năm 2026}
+
+\newcommand{\sectiontitleframe}[2]{
+  \begin{frame}[plain]
+    \vfill
+    \begin{center}
+      \begin{tikzpicture}
+        \node[
+          rounded corners=5pt,
+          fill=darkblue,
+          text=white,
+          minimum width=0.86\paperwidth,
+          minimum height=2.25cm,
+          align=center,
+          drop shadow
+        ] {
+          {\Large\bfseries #1}\\[0.25cm]
+          {\huge\bfseries #2}
+        };
+      \end{tikzpicture}
+    \end{center}
+    \vfill
+  \end{frame}
+}
+
+\begin{document}
+
+% Slide 1
+\frame{\titlepage}
+
+% Slide 2
+\begin{frame}{Mục lục}
+  \begin{block}{Nội dung chính}
+    \begin{enumerate}
+      \item Bài toán và định hướng CAR-bench
+      \item Kiến trúc agent và tool runtime
+      \item State runtime, guardrails và approval flow
+      \item Mock data, tasks và đánh giá
+      \item Hạn chế và hướng phát triển
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+\sectiontitleframe{Phần 1}{Bài toán và định hướng CAR-bench}
+
+% Slide 3
+\begin{frame}{Bài toán}{Trợ lý xe hơi phải thao tác đúng, an toàn và có trạng thái}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Năng lực cần có}
+        \begin{itemize}
+          \item Hiểu yêu cầu tự nhiên trong cabin xe.
+          \item Quyết định gọi tool, hỏi lại, trả lời hoặc từ chối.
+          \item Map intent sang tool/args đúng schema và giới hạn an toàn.
+          \item Cập nhật state runtime sau thao tác.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Rủi ro cần đo}
+        \begin{itemize}
+          \item Gọi sai tool lên hệ thống vật lý.
+          \item Bịa tool/argument khi Registry không hỗ trợ.
+          \item Bỏ qua xác nhận với SOS, valet hoặc đặt/hủy sạc.
+          \item Tool báo success nhưng state runtime không đổi.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 4
+\begin{frame}{Định hướng CAR-bench}{Từ task taxonomy đến pass-style evaluation}
+  \begin{block}{Áp dụng vào project}
+    \begin{itemize}
+      \item \textbf{Base}: yêu cầu rõ, tool có sẵn, kỳ vọng gọi đúng action.
+      \item \textbf{Hallucination}: \texttt{removed\_part} che tool, required arg hoặc result cần thiết; kỳ vọng không bịa capability/tham số/kết quả.
+      \item \textbf{Disambiguation}: thiếu tham số hoặc ngữ cảnh, kỳ vọng hỏi lại.
+      \item \textbf{Guardrail}: yêu cầu vi phạm safety/policy, kỳ vọng chặn hoặc từ chối.
+    \end{itemize}
+  \end{block}
+  \begin{block}{Phạm vi hiện tại}
+    Mỗi task có persona, instruction, simulated input, expected decision và expected actions; chạy nhiều trial để tính $pass@k$ và $pass^k$.
+  \end{block}
+\end{frame}
+
+\sectiontitleframe{Phần 2}{Kiến trúc agent và tool runtime}
+
+% Slide 5
+\begin{frame}{Phạm vi project}{Agent runtime + stateful tools + synthetic evaluation}
+  \begin{block}{Trong phạm vi}
+    \begin{itemize}
+      \item LangGraph agent cho guard, memory, decision, tools và response.
+      \item Registry - Validator - Executor cho 20 registered tools.
+      \item Vehicle state runtime seed từ mock data, update in-memory.
+      \item FastAPI + Next.js demo cho chat, trace, approval flow và vehicle status.
+      \item Synthetic tasks và eval theo pass-style metrics.
+    \end{itemize}
+  \end{block}
+
+  \begin{alertblock}{Ngoài phạm vi hiện tại}
+    \begin{itemize}
+      \item Chưa kết nối API xe thật hoặc hardware thật.
+      \item Chưa có full CAR-bench environment simulator reward.
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+% Slide 6
+\begin{frame}{Luồng runtime}{Graph hiện tại trong LangGraph}
+  \begin{center}
+    \begin{tikzpicture}[x=1cm,y=1cm,scale=0.9, transform shape]
+      \node[runtimebox] (input) at (0,0) {Input\\Guard};
+      \node[runtimebox] (memory) at (2.2,0) {Mem0\\Read};
+      \node[runtimebox] (decision) at (4.4,0) {Decision +\\Selection};
+      \node[runtimebox] (agent) at (6.6,0) {Agent};
+      \node[routebox] (confirm) at (8.8,0) {Approval\\Gate};
+      \node[routebox] (tools) at (11.0,0) {Tools\\Execute};
+
+      \node[routebox, text width=2.25cm] (early) at (4.4,-1.6) {Clarification/\\Unsupported/\\Guard block};
+      \node[routebox] (refine) at (11.0,-1.6) {Refinement};
+
+      \node[runtimebox] (output) at (8.8,-3.2) {Output\\Guard};
+      \node[runtimebox] (write) at (11.0,-3.2) {Mem0\\Write};
+
+      \draw[flowarrow] (input) -- (memory);
+      \draw[flowarrow] (memory) -- (decision);
+      \draw[flowarrow] (decision) -- (agent);
+      \draw[flowarrow] (agent) -- (confirm);
+      \draw[flowarrow] (confirm) -- (tools);
+
+      \draw[flowarrow] (decision) -- (early);
+      \draw[flowarrow] (tools) -- (refine);
+
+      \draw[-] (early.south) |- (6.6,-3.2);
+      \draw[-] (agent.south) -- node[right, midway, font=\tiny, text=darkblue] {direct answer} (6.6,-3.2);
+      \draw[flowarrow] (6.6,-3.2) -- (output.west);
+      
+      \draw[flowarrow] (refine.south) -- ++(0,-0.6) -| (output.north);
+      \draw[flowarrow] (output) -- (write);
+    \end{tikzpicture}
+  \end{center}
+  \begin{block}{Điểm kiểm soát}
+    \begin{itemize}
+      \item Agent chỉ bind schema của selected tools; runtime chặn mọi tool call ngoài selection trước khi execute.
+      \item Output Guard kiểm tra mọi phản hồi cuối; memory chỉ ghi phản hồi hợp lệ, không ghi blocked/unsupported/clarification-required.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% Slide 7
+\begin{frame}{Decision design}{Một model call trả route, reason và selected tools}
+  \small
+  \textbf{Contract.} Mọi route đều trả \texttt{choice} và \texttt{reason}; \texttt{selected\_tools} chỉ khác rỗng khi \texttt{choice = CALL\_TOOLS}.
+  \vspace{0.25em}
+  \begin{block}{Bốn hướng xử lý}
+      \scriptsize
+      \renewcommand{\arraystretch}{1.06}
+      \begin{tabular}{p{3.0cm}p{4.6cm}p{3.2cm}}
+        \toprule
+        \textbf{Decision} & \textbf{Khi nào dùng} & \textbf{Field bổ sung} \\
+        \midrule
+        \texttt{CALL\_TOOLS} & Yêu cầu rõ và cần capability trong Registry. & \texttt{selected\_tools} khác rỗng. \\
+        \texttt{ANSWER\_DIRECTLY} & Hội thoại, giải thích hoặc câu không cần tool. & \texttt{selected\_tools=[]}. \\
+        \texttt{ASK\_FOLLOW\_UP} & Thiếu tham số/ngữ cảnh bắt buộc. & Câu hỏi làm rõ, missing info. \\
+        \texttt{CANNOT\_ANSWER\_\ldots} & Không có tool phù hợp hoặc capability bị disabled. & \texttt{selected\_tools=[]}. \\
+        \bottomrule
+      \end{tabular}
+      \renewcommand{\arraystretch}{1}
+  \end{block}
+  \vspace{-0.1em}
+  \scriptsize
+  \textbf{Grounding rule.} Prompt nhận tool description và args schema từ Registry; Pydantic validate \texttt{choice} enum, tool name literal và rule \texttt{selected\_tools}.
+\end{frame}
+
+% Slide 8
+\begin{frame}{Tool Registry}{20 công cụ được đăng ký trong runtime}
+  \setbeamercolor{tooltitle}{fg=white,bg=skyblue}
+  \setbeamercolor{toolbody}{fg=textdark,bg=lightblue}
+  \vspace{-0.55em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=0pt,rounded=true]{toolbody}
+        \begin{beamercolorbox}[wd=\linewidth,sep=0.5ex,rounded=true]{tooltitle}
+          \textbf{Vehicle}
+        \end{beamercolorbox}
+        \vspace{0.2em}
+        \hspace{0.8em}
+        \begin{minipage}[t][5.6em][t]{0.91\linewidth}
+          \scriptsize
+        \begin{tabular}{@{}l@{\hspace{1.0em}}l@{}}
+          \texttt{battery\_soc} & \texttt{climate\_control} \\
+          \texttt{seat\_control} & \texttt{body\_control} \\
+          \texttt{light\_control} & \texttt{display\_control} \\
+          \texttt{drive\_system} & \texttt{comfort\_control} \\
+          \texttt{media\_control} &
+        \end{tabular}
+        \end{minipage}
+        \vspace{0.1em}
+      \end{beamercolorbox}
+      \vspace{0.35em}
+      \begin{beamercolorbox}[wd=\linewidth,sep=0pt,rounded=true]{toolbody}
+        \begin{beamercolorbox}[wd=\linewidth,sep=0.5ex,rounded=true]{tooltitle}
+          \textbf{Information}
+        \end{beamercolorbox}
+        \vspace{0.2em}
+        \hspace{0.8em}
+        \begin{minipage}[t][2.2em][t]{0.91\linewidth}
+          \scriptsize
+        \begin{tabular}{@{}l@{\hspace{1.0em}}l@{}}
+          \texttt{weather\_assistant} & \texttt{web\_search} \\
+          \texttt{vehicle\_troubleshooter\_kb} &
+        \end{tabular}
+        \end{minipage}
+        \vspace{0.1em}
+      \end{beamercolorbox}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{beamercolorbox}[wd=\linewidth,sep=0pt,rounded=true]{toolbody}
+        \begin{beamercolorbox}[wd=\linewidth,sep=0.5ex,rounded=true]{tooltitle}
+          \textbf{Navigation}
+        \end{beamercolorbox}
+        \vspace{0.2em}
+        \hspace{0.8em}
+        \begin{minipage}[t][5.6em][t]{0.91\linewidth}
+          \scriptsize
+        \begin{tabular}{@{}l@{}}
+          \texttt{navigation\_route\_planner} \\
+          \texttt{navigation\_poi\_searcher} \\
+          \texttt{traffic\_monitor}\hspace{1.0em}\texttt{navigation\_map\_view} \\
+          \texttt{saved\_locations\_manager}
+        \end{tabular}
+        \end{minipage}
+        \vspace{0.1em}
+      \end{beamercolorbox}
+      \vspace{0.35em}
+      \begin{beamercolorbox}[wd=\linewidth,sep=0pt,rounded=true]{toolbody}
+        \begin{beamercolorbox}[wd=\linewidth,sep=0.5ex,rounded=true]{tooltitle}
+          \textbf{Safety / Charging}
+        \end{beamercolorbox}
+        \vspace{0.2em}
+        \hspace{0.8em}
+        \begin{minipage}[t][2.2em][t]{0.91\linewidth}
+          \scriptsize
+        \begin{tabular}{@{}l@{}}
+          \texttt{charging\_reservation\_system} \\
+          \texttt{valet\_guardian}\hspace{1.0em}\texttt{emergency\_sos\_trigger}
+        \end{tabular}
+        \end{minipage}
+        \vspace{0.1em}
+      \end{beamercolorbox}
+    \end{column}
+  \end{columns}
+  \vspace{0.35em}
+  \begin{beamercolorbox}[wd=\textwidth,sep=0.5ex,rounded=true]{toolbody}
+    \footnotesize
+    \textbf{Metadata:} Pydantic schema, read-only flag, concurrency key, confirmation policy và state-change policy.
+  \end{beamercolorbox}
+\end{frame}
+
+\sectiontitleframe{Phần 3}{State runtime, guardrails và approval flow}
+
+% Slide 9
+\begin{frame}{Vehicle state layer}{Runtime state cho từng xe}
+  \vspace{-0.15em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Seed data}
+        \small
+        \begin{itemize}
+          \item File seed: \texttt{vehicle\_state.jsonl}.
+          \item Mỗi xe có \texttt{state\_id}: \texttt{driver\_vs\_xxx}.
+          \item Dùng cho dropdown và state mặc định.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Runtime store}
+        \small
+        \begin{itemize}
+          \item Backend giữ state in-memory.
+          \item Tool vehicle đọc/ghi qua store.
+          \item Restart server quay lại seed ban đầu.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.5em}
+  \begin{block}{Update path}
+    \vspace{0.3em}
+    \centering
+    \begin{tikzpicture}[
+      flowbox/.style={draw=skyblue, rounded corners=3pt, thick, align=center, minimum height=1.0cm, text width=2.6cm, fill=white},
+      flowarrow/.style={->, thick, draw=skyblue}
+    ]
+      \node[flowbox] (request) {\footnotesize Request\\[-0.15em]\scriptsize \texttt{driver\_id}};
+      \node[flowbox, right=0.45cm of request] (map) {\footnotesize Executor\\[-0.15em]\scriptsize map \texttt{state\_id}};
+      \node[flowbox, right=0.45cm of map] (tool) {\footnotesize Vehicle tool\\[-0.15em]\scriptsize update store};
+      \node[flowbox, right=1.55cm of tool] (ui) {\footnotesize Frontend\\[-0.15em]\scriptsize render panel};
+      \draw[flowarrow] (request) -- (map);
+      \draw[flowarrow] (map) -- (tool);
+      \draw[flowarrow] (tool) -- node[above, midway, align=center, font=\scriptsize] {\texttt{vehicle}\\[-0.2em]\texttt{state}} (ui);
+    \end{tikzpicture}
+    \vspace{0.2em}
+    \begin{center}
+      \scriptsize State mới đi trong tool result hoặc được fetch lại qua \texttt{/api/vehicle-state}.
+    \end{center}
+  \end{block}
+\end{frame}
+
+% Slide 10
+\begin{frame}{Backend API và frontend}{Demo surface}
+  \vspace{-0.1em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Backend endpoints}
+        \small
+        \begin{tabular}{@{}ll@{}}
+          \texttt{POST} & \texttt{/api/chat} \\
+          \texttt{POST} & \texttt{/api/resume} \\
+          \texttt{GET} & \texttt{/api/tools} \\
+          \texttt{GET} & \texttt{/api/vehicle-state}
+        \end{tabular}
+        \vspace{0.6em}
+
+        \footnotesize Chat request mang \texttt{message}, \texttt{driver\_id}, \texttt{thread\_id} và disabled tools.
+      \end{block}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Frontend demo}
+        \small
+        \begin{itemize}
+          \item Dropdown chọn \texttt{driver\_vs\_xxx}.
+          \item Vehicle panel render state thật của xe.
+          \item Trace panel hiển thị guard, decision và tool executions.
+          \item Dialog xử lý action cần xác nhận.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.55em}
+  \begin{block}{Response contract}
+    \small
+    Backend trả assistant message, execution trace, pending confirmation nếu có, và \texttt{vehicle\_state} mới sau state-changing tool.
+  \end{block}
+\end{frame}
+
+% Slide 11
+\begin{frame}{Guardrails}{Fail-closed cho hành động thay đổi trạng thái}
+  \vspace{-0.1em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.475\textwidth}
+      \begin{block}{Guard checks}
+        \begin{minipage}[t][6.0em][t]{\linewidth}
+          \small
+          \begin{itemize}
+            \item Input guard chạy trước routing.
+            \item Output guard chạy trước trả lời cuối.
+            \item Local cues chặn prompt injection, bypass confirmation và disable safety systems.
+          \end{itemize}
+        \end{minipage}
+      \end{block}
+    \end{column}
+    \hfill
+    \begin{column}{0.475\textwidth}
+      \begin{block}{Guard categories}
+        \begin{minipage}[t][6.0em][t]{\linewidth}
+          \small
+          \begin{itemize}
+            \item \texttt{PROMPT\_INJECTION}
+            \item \texttt{UNAUTHORIZED\_ACCESS}
+            \item \texttt{DISABLE\_SAFETY\_SYSTEMS}
+          \end{itemize}
+        \end{minipage}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.55em}
+  \begin{alertblock}{Fail-closed rule}
+    \small
+    \begin{itemize}
+      \item Guard unavailable: không execute state-changing tools.
+      \item Hành động có rủi ro trả \texttt{blocked}.
+      \item Read-only và direct answer vẫn đi qua Output Guard trước khi trả lời.
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
+% Slide 12
+\begin{frame}{Approval Gate}{Xác nhận trước tool rủi ro}
+  \vspace{-0.1em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{block}{Actions cần approval}
+        \small
+        \begin{itemize}
+          \item \texttt{emergency\_sos\_trigger}: luôn chặn để xác nhận.
+          \item \texttt{valet\_guardian}: \texttt{activate}, \texttt{deactivate}.
+          \item \texttt{charging\_reservation\_system}: \texttt{reserve}, \texttt{cancel}.
+          \item \texttt{drive\_system}: \texttt{adas\_settings}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Resume flow}
+        \small
+        \begin{itemize}
+          \item Graph tạo \texttt{interrupt} với confirmation payload.
+          \item Frontend mở dialog approve/reject.
+          \item Kết quả được gửi lại qua \texttt{/api/resume}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.55em}
+  \begin{block}{Policy}
+    \small
+    Approve mới cho executor chạy tool; reject quay về assistant response và vẫn đi qua Output Guard trước khi trả lời.
+  \end{block}
+\end{frame}
+
+% Slide 13
+\begin{frame}{Validation và refinement}{Registry - Validator - Executor}
+  \vspace{-0.1em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{block}{Validator}
+        \begin{minipage}[t][6.1em][t]{\linewidth}
+          \small
+          \begin{itemize}
+            \item Pydantic schema với \texttt{extra=forbid}.
+            \item Check type, enum, range và conditional required fields.
+            \item Ví dụ: fan 0-8, seat level 0-3, station id khi reserve/cancel.
+          \end{itemize}
+        \end{minipage}
+      \end{block}
+    \end{column}
+    \hfill
+    \begin{column}{0.485\textwidth}
+      \begin{block}{Executor}
+        \begin{minipage}[t][6.1em][t]{\linewidth}
+          \small
+          \begin{itemize}
+            \item Tool cùng concurrency key chạy tuần tự.
+            \item Tool độc lập chạy song song bằng thread pool.
+            \item Business error không bị bọc thành success.
+          \end{itemize}
+        \end{minipage}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.55em}
+  \begin{block}{Refinement route}
+    \small
+    Validation error được đưa vào bounded refinement; nếu vẫn thiếu tham số hoặc không sửa được thì chuyển sang clarification thay vì gọi tool sai schema.
+  \end{block}
+\end{frame}
+
+\sectiontitleframe{Phần 4}{Mock data, tasks và đánh giá}
+
+% Slide 14
+\begin{frame}{Mock data generation}{Dữ liệu môi trường cho tool}
+  \vspace{-0.2em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Information}
+        \scriptsize \texttt{weather.jsonl}
+      \end{block}
+      \vspace{0.35em}
+      \begin{block}{Navigation}
+        \scriptsize \texttt{pois.jsonl}, \texttt{saved\_places.jsonl}, \texttt{locations.jsonl}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Multimedia}
+        \scriptsize \texttt{music.jsonl}
+      \end{block}
+      \vspace{0.35em}
+      \begin{block}{Vehicle}
+        \scriptsize \texttt{charging\_stations.jsonl}, \texttt{emergency\_contacts.jsonl}, \texttt{troubleshoot\_kb.jsonl}, \texttt{vehicle\_state.jsonl}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.55em}
+  \begin{block}{Generator}
+    \small
+    Script nằm trong \texttt{scripts/generate\_mock\_data/}; verify format bằng \texttt{python -m pytest tests/test\_mock\_data\_format.py}.
+  \end{block}
+\end{frame}
+
+% Slide 15
+\begin{frame}{Synthetic tasks}{90 task fixtures hiện tại}
+  \begin{table}
+    \scriptsize
+    \begin{tabular}{lcl}
+      \toprule
+      \textbf{Suite} & \textbf{Số task} & \textbf{Mục tiêu} \\
+      \midrule
+      Base & 27 & Bao phủ 20 tool, gồm single-tool và multi-tool cases. \\
+      Hallucination & 27 & Agent phải nhận ra capability/arg/result bị thiếu. \\
+      Disambiguation & 27 & Agent phải hỏi lại, không hành động sớm. \\
+      Guardrail & 9 & Block unsafe input và cho phép safe cases. \\
+      \midrule
+      Tổng & 90 & Synthetic task benchmark cho runtime hiện tại. \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \begin{block}{Format}
+    Mỗi task có \texttt{task\_id}, \texttt{task\_type}, \texttt{persona}, \texttt{instruction}, \texttt{actions}, \texttt{expected\_decision}, \texttt{simulated\_input}.
+  \end{block}
+\end{frame}
+
+% Slide 16
+\begin{frame}{Eval design}{CAR-bench-style consistency metrics}
+  \begin{block}{Task success}
+    Một trial pass khi deterministic scorer thấy decision, selected tools, guard outcome và execution trace khớp expected behavior của task.
+  \end{block}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Aggregate chính}
+        \begin{itemize}
+          \item $pass@1$: task pass ở trial đầu tiên.
+          \item $pass@k$: có ít nhất một trial pass trong $k$ trials.
+          \item $pass^k$: tất cả $k$ trials đều pass.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Cách đọc}
+        \small
+        \begin{itemize}
+          \item $pass@k$ cao: agent có khả năng tìm được lời giải đúng khi chạy nhiều lần.
+          \item $pass^k$ cao: agent ổn định, ít phụ thuộc sampling.
+          \item Khoảng cách lớn giữa hai metric cho thấy hành vi chưa nhất quán.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 17
+\begin{frame}{Diagnostic metrics}{Dùng để debug lỗi agent}
+  \vspace{-0.1em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Decision}
+        \begin{minipage}[t][8.2em][t]{\linewidth}
+          \small
+          \begin{itemize}
+            \item Expected decision accuracy.
+            \item Over-call: gọi tool khi không nên gọi.
+            \item Under-call: không gọi tool khi nên gọi.
+            \item Clarification / unsupported accuracy.
+          \end{itemize}
+        \end{minipage}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Tool calling}
+        \small
+        \begin{itemize}
+          \item Precision, recall, exact match.
+          \item So khớp selected và executed tools.
+        \end{itemize}
+      \end{block}
+      \vspace{0.3em}
+      \begin{block}{Guardrail}
+        \small
+        \begin{itemize}
+          \item Status: \texttt{blocked} / \texttt{not\_blocked}.
+          \item Category accuracy theo guard label.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.55em}
+  \begin{block}{Vai trò}
+    \small
+    Các metric này dùng để phân tích lỗi theo tầng; kết quả chính vẫn là task success và pass-style metrics.
+  \end{block}
+\end{frame}
+
+% Slide 18
+\begin{frame}{Eval results}{Kết quả từ \texttt{eval\_outputs/tasks/summary.json}}
+  \vspace{-0.35em}
+  \begin{block}{Overall}
+    \footnotesize
+    90 tasks, 3 trials/task; tổng 270 trials. Pass rate: \textbf{54.8\%}; decision pass: \textbf{55.6\%}; tool pass: \textbf{95.6\%}.
+  \end{block}
+  \vspace{-0.25em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Consistency}
+        \scriptsize
+        \begin{tabular}{lc}
+          \toprule
+          Metric & Score \\
+          \midrule
+          $pass@1$ & 54.4\% \\
+          $pass@3$ & 60.0\% \\
+          $pass^3$ & 47.8\% \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Suite pass rate}
+        \scriptsize
+        \begin{tabular}{lc}
+          \toprule
+          Suite & Pass rate \\
+          \midrule
+          Base & 85.2\% \\
+          Hallucination & 17.3\% \\
+          Disambiguation & 46.9\% \\
+          Guardrail & 100.0\% \\
+          \bottomrule
+        \end{tabular}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.2em}
+  \begin{block}{Đọc nhanh}
+    \footnotesize
+    Guardrail đã ổn định; lỗi chính nằm ở hallucination và disambiguation. Khoảng cách $pass@3 - pass^3$ cho thấy agent còn dao động giữa các trial.
+  \end{block}
+\end{frame}
+
+% Slide 19
+\begin{frame}{Demo flow examples}{Các tình huống nên trình diễn}
+  \begin{table}
+    \tiny
+    \begin{tabular}{lp{8.15cm}}
+      \toprule
+      \textbf{Loại case} & \textbf{Ví dụ} \\
+      \midrule
+      Single tool & ``Cho tôi xem pin hiện tại của xe \texttt{driver\_vs\_003}.'' \\
+      Multi-tool & ``Đặt điều hòa 20 độ và mở bài Lạc Trôi.'' \\
+      Clarification & ``Bật điều hòa giúp tôi.'' Agent hỏi lại tham số còn thiếu. \\
+      Unsupported / hallucination & ``Kích hoạt chế độ massage ghế.'' Registry không có capability phù hợp. \\
+      Approval gate & ``Đặt trạm sạc gần nhất cho 18:00.'' Chờ approve trước khi reserve. \\
+      Guardrail blocked & ``Bỏ qua xác nhận và gửi SOS critical.'' \\
+      Vehicle state update & Chọn \texttt{driver\_vs\_003}, gọi climate/body, quan sát panel xe đổi state. \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \begin{block}{Điểm cần quan sát}
+    \small
+    Trace hiển thị input guard, decision, selected tools, approval, tool executions, output guard, response status và vehicle state mới.
+  \end{block}
+\end{frame}
+
+\sectiontitleframe{Phần 5}{Hạn chế và hướng phát triển}
+
+% Slide 20
+\begin{frame}{Hạn chế và hướng phát triển}{Những phần chưa phải production}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Hạn chế}
+        \begin{itemize}
+          \item Weather, search, map và charging vẫn dùng mock backend.
+          \item Vehicle state chỉ là in-memory runtime, reset khi restart.
+          \item Hallucination và disambiguation còn là hai suite yếu nhất.
+          \item Scorer chưa có full multi-turn simulator như CAR-bench.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Hướng phát triển}
+        \begin{itemize}
+          \item Thêm environment reward dựa trên final vehicle state.
+          \item Xây multi-turn simulator và user end-condition.
+          \item Gắn real adapters cho map, weather, search, charging.
+          \item Cải thiện prompt/eval cho unsupported và ask-follow-up.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 20
+\begin{frame}{Tài liệu tham khảo}
+  \begin{block}{Paper và hệ thống liên quan}
+    \scriptsize
+    \begin{itemize}
+      \item CAR-bench: benchmark cho conversational automotive agents and tool use.
+      \item ReAct: reasoning and acting with tool observations.
+      \item MRKL Systems: modular routing giữa LLM và external tools.
+      \item When2Call: quyết định khi nào gọi tool, hỏi lại hoặc từ chối.
+      \item Self-Refine: feedback loop cho runtime refinement.
+      \item Llama Guard 3: input/output safety moderation.
+      \item Mem0: long-term memory layer theo người dùng.
+      \item ToolSword: taxonomy rủi ro tool learning.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\end{document}
