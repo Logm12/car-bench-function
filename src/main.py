@@ -2,6 +2,7 @@ import argparse
 import os
 import sys
 import time
+import logging
 
 # Thêm thư mục gốc của dự án vào sys.path để Python nhận diện được package 'src'
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -12,6 +13,15 @@ if sys.platform.startswith("win"):
         sys.stderr.reconfigure(encoding='utf-8')
     except AttributeError:
         pass
+
+# Cấu hình logging chuẩn
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s | %(levelname)-7s | %(name)-10s | %(message)s',
+    datefmt='%Y-%m-%d %H:%M:%S'
+)
+logger = logging.getLogger("App")
+trace_logger = logging.getLogger("Trace")
 
 from src.agent_connector import AgentConnector
 
@@ -31,7 +41,7 @@ class AppInteractive:
 
     def handle_user_request(self, user_query: str) -> str:
         """Giao tiếp với hệ thống LangGraph Agent sử dụng NVIDIA NIM qua OpenAI Client."""
-        print(f"\n[USER COMMAND]: \"{user_query}\"")
+        logger.info(f"User Request: \"{user_query}\"")
         
         try:
             response = self.connector.invoke(user_query, thread_id=self.thread_id)
@@ -47,6 +57,7 @@ class AppInteractive:
             return response.message
             
         except Exception as e:
+            logger.error(f"Agent Error: {str(e)}", exc_info=True)
             return f"Dạ, hệ thống Trợ lý ảo AI đang gặp sự cố: {str(e)}"
 
     @classmethod
@@ -63,13 +74,13 @@ class AppInteractive:
         missing_information = state.get("missing_information") or []
         clarification_question = state.get("clarification_question") or ""
 
-        print(f"[Decision]: status={response.status} choice={decision} selection={selection_status}")
+        trace_logger.info(f"[Decision] status={response.status} choice={decision} selection={selection_status}")
         if selected_tools:
-            print(f"[Decision]: selected_tools={', '.join(selected_tools)}")
+            trace_logger.info(f"[Decision] selected_tools={', '.join(selected_tools)}")
         if missing_information:
-            print(f"[Decision]: missing_information={missing_information}")
+            trace_logger.info(f"[Decision] missing_information={missing_information}")
         if clarification_question:
-            print(f"[Decision]: clarification_question={clarification_question}")
+            trace_logger.info(f"[Decision] clarification_question={clarification_question}")
 
     @staticmethod
     def _print_history_trace(response) -> None:
@@ -77,35 +88,35 @@ class AppInteractive:
         messages = state.get("messages") or []
         memory_context = state.get("memory_context") or ""
 
-        print(f"[History]: thread_id={response.thread_id} messages={len(messages)}")
+        trace_logger.info(f"[History] thread_id={response.thread_id} messages={len(messages)}")
         if memory_context:
-            print(f"[Memory]:\n{memory_context}")
+            trace_logger.info(f"[Memory]\n{memory_context}")
 
         for index, message in enumerate(messages, start=1):
             role = getattr(message, "type", message.__class__.__name__)
             content = message.content if isinstance(message.content, str) else str(message.content)
-            print(f"[History {index:02d}] {role}: {content}")
+            trace_logger.info(f"[History {index:02d}] {role}: {content}")
 
             tool_calls = getattr(message, "tool_calls", None) or []
             for tool_call in tool_calls:
                 name = tool_call.get("name", "(unknown)")
                 args = tool_call.get("args", {})
-                print(f"[History {index:02d}] tool_call={name} args={args}")
+                trace_logger.info(f"[History {index:02d}] tool_call={name} args={args}")
 
 def run_auto_demo(app: AppInteractive):
-    print("=" * 60)
-    print("      MÔ PHỎNG HỆ THỐNG CAR FUNCTION CALLING DEMO")
-    print("=" * 60)
+    logger.info("=" * 60)
+    logger.info("      MÔ PHỎNG HỆ THỐNG CAR FUNCTION CALLING DEMO")
+    logger.info("=" * 60)
 
     for query, desc in AUTO_DEMO_CASES:
-        print(f"\n--- [CASE: {desc}] ---")
+        logger.info(f"--- [CASE: {desc}] ---")
         response = app.handle_user_request(query)
-        print(f"[Agent Response]: {response}")
+        logger.info(f"[Agent Response]: {response}")
         time.sleep(1)
 
-    print("=" * 60)
-    print("              HẾT KỊCH BẢN MÔ PHỎNG TỰ ĐỘNG")
-    print("=" * 60)
+    logger.info("=" * 60)
+    logger.info("              HẾT KỊCH BẢN MÔ PHỎNG TỰ ĐỘNG")
+    logger.info("=" * 60)
 
 
 def parse_args(argv=None):
@@ -167,9 +178,9 @@ def main():
 
     app = AppInteractive(prompt_confirmation=True)
 
-    print("\n[HỆ THỐNG ĐÃ KHỞI ĐỘNG VỚI KIẾN TRÚC LANGGRAPH CHUẨN]")
-    print("Nhập 'exit' hoặc 'quit' để thoát.\n")
-    print("Gợi ý lệnh: 'Dẫn đường đến Vinhomes', 'Kích hoạt chế độ gửi xe mã pin 9999'...")
+    logger.info("[HỆ THỐNG ĐÃ KHỞI ĐỘNG VỚI KIẾN TRÚC LANGGRAPH CHUẨN]")
+    logger.info("Nhập 'exit' hoặc 'quit' để thoát.")
+    logger.info("Gợi ý lệnh: 'Dẫn đường đến Vinhomes', 'Kích hoạt chế độ gửi xe mã pin 9999'...")
     
     while True:
         try:
@@ -177,13 +188,13 @@ def main():
             if not user_input:
                 continue
             if user_input.lower() in ["exit", "quit", "thoát"]:
-                print("Tạm biệt anh/chị!")
+                logger.info("Tạm biệt anh/chị!")
                 break
                 
             response = app.handle_user_request(user_input)
-            print(f"\n[Trợ Lý Phản Hồi]: {response}")
+            logger.info(f"[Trợ Lý Phản Hồi]: {response}")
         except KeyboardInterrupt:
-            print("\nĐã thoát chương trình.")
+            logger.info("Đã thoát chương trình.")
             break
 
 if __name__ == "__main__":
