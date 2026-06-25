@@ -1,61 +1,97 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Bot, Car, RadioTower, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Bot, Car, ChevronDown, ChevronRight } from "lucide-react";
 
 import ChatInterface from "../components/ChatInterface";
-import SessionRail from "../components/SessionRail";
+import { fetchTools } from "../lib/agentApi";
 import VehicleStatus from "../components/VehicleStatus";
-import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
-import {
-  createSession,
-  deleteSession,
-  getSession,
-  listSessions,
-  renameSession,
-} from "../lib/agentApi";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 
 const welcomeMessage = {
   role: "assistant",
-  content: "Da san sang. Ban muon ra lenh gi cho xe?",
+  content: "Đã sẵn sàng. Bạn muốn ra lệnh gì cho xe?",
   status: "idle",
 };
 
-function snapshotFromDetail(detail) {
-  const snapshot = detail?.agent_snapshot;
-  if (!snapshot) {
-    return {
-      status: detail?.status || "idle",
-      decision: null,
-      threadId: detail?.thread_id || null,
-      selectedTools: [],
-    };
-  }
-  return {
-    status: snapshot.status || detail.status || "idle",
-    decision: snapshot.decision || null,
-    threadId: detail.thread_id,
-    selectedTools: snapshot.selected_tools || [],
-  };
-}
+const idleSnapshot = {
+  status: "idle",
+  decision: null,
+  threadId: null,
+  selectedTools: [],
+};
+
+const TOOL_RESULT_KEYS = {
+  vehicle_control: ["status", "system", "device", "position", "set_value", "current_value", "location", "message"],
+  multimedia_control: ["status", "media_type", "action", "message"],
+  navigation_route_planner: ["status", "route_id", "destination", "distance_km", "duration_minutes", "jam_factor"],
+  navigation_poi_searcher: ["status", "search_center", "category", "radius_meters", "search_results"],
+  traffic_monitor: ["status", "location", "average_speed_kph", "congestion_level", "incidents"],
+  navigation_map_view: ["status", "location", "applied_settings"],
+  saved_locations_manager: ["status", "action", "saved_places", "saved", "deleted_label"],
+  weather_assistant: ["status", "location", "date", "condition", "temperature_c", "humidity_pct", "uv_index", "aqi"],
+  web_search: ["status", "query", "results"],
+  vehicle_troubleshooter_kb: ["status", "query", "troubleshoot_guide", "detected_error_code"],
+  charging_reservation_system: ["status", "action", "station_id", "stations", "reservation_id", "message"],
+  valet_guardian: ["status", "valet_mode", "speed_limit_enforced", "geofence_boundary_meters"],
+  emergency_sos_trigger: ["status", "severity", "ambulance_dispatched", "medical_data_sent", "gps_coordinates", "time"]
+};
 
 export default function Home() {
-  const [sessions, setSessions] = useState([]);
-  const [isSessionRailOpen, setIsSessionRailOpen] = useState(true);
-  const [activeSessionId, setActiveSessionId] = useState(null);
   const [threadId, setThreadId] = useState(null);
   const [messages, setMessages] = useState([welcomeMessage]);
   const [latestResponse, setLatestResponse] = useState(null);
-  const [agentSnapshot, setAgentSnapshot] = useState({
-    status: "idle",
-    decision: null,
-    threadId: null,
-    selectedTools: [],
-  });
+  const [agentSnapshot, setAgentSnapshot] = useState(idleSnapshot);
   const [driverId, setDriverId] = useState("default-driver");
-  const [renameValue, setRenameValue] = useState("");
-  const [sessionLoading, setSessionLoading] = useState(false);
+  const [uiSettings, setUiSettings] = useState({
+    toolVisibility: {}, // e.g. { 'vehicle_control': { tool: true, args: true, results: true } }
+    disabledTools: [],
+  });
+  
+  const [expandedState, setExpandedState] = useState({});
+
+  const toggleExpand = (toolName, section) => {
+    setExpandedState(prev => ({
+      ...prev,
+      [toolName]: {
+        ...prev[toolName],
+        [section]: !prev[toolName]?.[section]
+      }
+    }));
+  };
+
+  const handleVisibilityChange = (toolName, field, subfield, value) => {
+    setUiSettings(prev => {
+      const currentToolVis = prev.toolVisibility[toolName] || { tool: true, args: true, results: true, argFields: {}, resultFields: {} };
+      if (subfield) {
+        return {
+          ...prev,
+          toolVisibility: {
+            ...prev.toolVisibility,
+            [toolName]: {
+              ...currentToolVis,
+              [field]: {
+                ...(currentToolVis[field] || {}),
+                [subfield]: value
+              }
+            }
+          }
+        };
+      }
+      return {
+        ...prev,
+        toolVisibility: {
+          ...prev.toolVisibility,
+          [toolName]: {
+            ...currentToolVis,
+            [field]: value
+          }
+        }
+      };
+    });
+  };
+  const [allTools, setAllTools] = useState([]);
   const [vehicleState, setVehicleState] = useState({
     battery: 84,
     range: 256,
@@ -64,129 +100,26 @@ export default function Home() {
     doorsLocked: true,
   });
 
-  const activeSession = useMemo(
-    () => sessions.find((session) => session.id === activeSessionId) || null,
-    [sessions, activeSessionId],
-  );
-
-  const refreshSessions = async (nextDriverId = driverId) => {
-    const data = await listSessions(nextDriverId || "default-driver");
-    setSessions(data);
-    return data;
-  };
-
   useEffect(() => {
-    let cancelled = false;
-
-    async function loadDriverSessions() {
-      setSessionLoading(true);
-      try {
-        const data = await listSessions(driverId || "default-driver");
-        if (cancelled) return;
-        setSessions(data);
-        setActiveSessionId(null);
-        setThreadId(null);
-        setMessages([welcomeMessage]);
-        setMessages([welcomeMessage]);
-        setLatestResponse(null);
-        setAgentSnapshot({ status: "idle", decision: null, threadId: null, selectedTools: [] });
-        setRenameValue("");
-      } catch {
-        if (!cancelled) setSessions([]);
-      } finally {
-        if (!cancelled) setSessionLoading(false);
+    fetchTools().then((res) => {
+      if (res) {
+        const toolsWithSchemas = res.schemas ? res.schemas : (res.tools || []).map(t => ({ function: { name: t, parameters: { properties: {} } } }));
+        setAllTools(toolsWithSchemas);
       }
-    }
+    }).catch(err => console.error("Failed to fetch tools:", err));
+  }, []);
 
-    loadDriverSessions();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [driverId]);
-
-  const hydrateSession = async (sessionId) => {
-    setSessionLoading(true);
-    try {
-      const detail = await getSession(sessionId);
-      setActiveSessionId(detail.id);
-      setThreadId(detail.thread_id);
-      
-      let msgs = detail.messages?.length ? [...detail.messages] : [welcomeMessage];
-      const snapshot = snapshotFromDetail(detail);
-      
-      // Attempt to attach tool_events to the last assistant message if available
-      if (detail.tool_events && detail.tool_events.length > 0) {
-        const lastAsstIdx = msgs.findLastIndex(m => m.role === 'assistant');
-        if (lastAsstIdx >= 0) {
-           // We just store raw tool events here, ChatInterface will map them or they are already mapped
-           msgs[lastAsstIdx].toolEvents = detail.tool_events.map((call, idx) => ({
-              id: `hist-${idx}`,
-              name: call.name || "(unknown)",
-              args: call.args || {},
-              status: "called",
-              time: ""
-           }));
-        }
-      }
-      
-      setMessages(msgs);
-      setLatestResponse(detail.agent_snapshot?.latest_response || null);
-      setAgentSnapshot(snapshot);
-      setRenameValue(detail.title || "");
-    } finally {
-      setSessionLoading(false);
-    }
+  const resetChat = () => {
+    setThreadId(null);
+    setMessages([welcomeMessage]);
+    setLatestResponse(null);
+    setAgentSnapshot(idleSnapshot);
   };
 
-  const handleCreateSession = async () => {
-    setSessionLoading(true);
-    try {
-      const detail = await createSession({ driverId: driverId || "default-driver", title: "Phien moi" });
-      await refreshSessions();
-      setActiveSessionId(detail.id);
-      setThreadId(detail.thread_id);
-      setMessages([welcomeMessage]);
-      setLatestResponse(null);
-      setAgentSnapshot({ status: "idle", decision: null, threadId: detail.thread_id, selectedTools: [] });
-      setRenameValue(detail.title || "");
-    } finally {
-      setSessionLoading(false);
-    }
+  const handleDriverIdChange = (nextDriverId) => {
+    setDriverId(nextDriverId);
+    resetChat();
   };
-
-  const handleSessionResolved = async (sessionId) => {
-    setActiveSessionId(sessionId);
-    const data = await refreshSessions();
-    const session = data.find((item) => item.id === sessionId);
-    if (session) setRenameValue(session.title || "");
-  };
-
-  const handleRename = async () => {
-    if (!activeSessionId || !renameValue.trim()) return;
-    const detail = await renameSession(activeSessionId, renameValue.trim());
-    await refreshSessions();
-    setRenameValue(detail.title || "");
-  };
-
-  const handleDelete = async (sessionId) => {
-    await deleteSession(sessionId);
-    const data = await refreshSessions();
-    if (sessionId === activeSessionId) {
-      const next = data[0];
-      if (next) {
-        await hydrateSession(next.id);
-      } else {
-        setActiveSessionId(null);
-        setThreadId(null);
-        setMessages([welcomeMessage]);
-        setLatestResponse(null);
-        setAgentSnapshot({ status: "idle", decision: null, threadId: null, selectedTools: [] });
-        setRenameValue("");
-      }
-    }
-  };
-
 
   const handleVehicleStateChange = (updates) => {
     setVehicleState((prev) => ({ ...prev, ...updates }));
@@ -195,63 +128,170 @@ export default function Home() {
   return (
     <main className="h-screen bg-white text-slate-950 overflow-hidden">
       <div className="flex h-full w-full">
-        {isSessionRailOpen && (
-          <aside className="w-[260px] h-full shrink-0 border-r border-slate-200 hidden lg:block bg-[#f9f9f9]">
-            <SessionRail
-              sessions={sessions}
-              activeSessionId={activeSessionId}
-              isLoading={sessionLoading}
-              renameValue={renameValue}
-              onRenameValueChange={setRenameValue}
-              onCreate={handleCreateSession}
-              onSelect={hydrateSession}
-              onRename={handleRename}
-              onDelete={handleDelete}
-            />
-          </aside>
-        )}
-
         <section className="relative flex flex-1 flex-col min-w-0 h-full">
-          <div className="absolute top-0 left-0 p-3 z-10 flex items-center gap-2 bg-white/80 backdrop-blur-sm w-full">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-slate-500 hover:bg-slate-100 h-9 w-9"
-              onClick={() => setIsSessionRailOpen(!isSessionRailOpen)}
-              title="Toggle Sidebar"
-              type="button"
-            >
-              {isSessionRailOpen ? <PanelLeftClose className="h-5 w-5" /> : <PanelLeftOpen className="h-5 w-5" />}
+          <div className="absolute top-0 left-0 p-3 px-5 z-10 flex items-center justify-between bg-white/95 backdrop-blur-sm w-full border-b border-slate-200 shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                <Car className="h-5 w-5" />
+              </div>
+              <span className="font-bold text-slate-800 text-lg tracking-tight">Car Agent</span>
+            </div>
+            <Button variant="outline" size="sm" onClick={resetChat} className="h-8 gap-1.5 text-xs font-semibold">
+              <Bot className="h-3.5 w-3.5" />
+              Reset Chat
             </Button>
-            <span className="font-semibold text-slate-700 text-sm">Car Agent</span>
           </div>
-          
-          <div className="flex-1 px-4 pb-4 pt-14 sm:px-6 lg:px-8 min-h-0 flex flex-col">
-          <ChatInterface
-            sessionId={activeSessionId}
-            threadId={threadId}
-            messages={messages}
-            latestResponse={latestResponse}
-            driverId={driverId}
-            onDriverIdChange={setDriverId}
-            onSessionResolved={handleSessionResolved}
-            onThreadIdChange={setThreadId}
-            onMessagesChange={setMessages}
-            onLatestResponseChange={setLatestResponse}
-            onNewSession={handleCreateSession}
-            onAgentUpdate={setAgentSnapshot}
-            onVehicleStateChange={handleVehicleStateChange}
-          />
+
+          <div className="flex-1 px-4 pb-4 pt-20 sm:px-6 lg:px-8 min-h-0 flex flex-col">
+            <ChatInterface
+              threadId={threadId}
+              messages={messages}
+              latestResponse={latestResponse}
+              driverId={driverId}
+              onDriverIdChange={handleDriverIdChange}
+              onThreadIdChange={setThreadId}
+              onMessagesChange={setMessages}
+              onLatestResponseChange={setLatestResponse}
+              onAgentUpdate={setAgentSnapshot}
+              onVehicleStateChange={handleVehicleStateChange}
+              uiSettings={uiSettings}
+            />
           </div>
         </section>
 
-        <aside className="w-[320px] h-full shrink-0 overflow-y-auto p-4 sm:px-6 lg:px-8 border-l border-slate-200 hidden xl:block bg-slate-50">
-          <VehicleStatus
-            state={vehicleState}
-            driverId={driverId}
-            onDriverIdChange={setDriverId}
-            agentSnapshot={agentSnapshot}
-          />
+        <aside className="w-[360px] h-full shrink-0 overflow-y-auto p-5 border-l border-slate-200 hidden xl:block bg-slate-50">
+          <Tabs defaultValue="vehicle" className="w-full">
+            <TabsList className="w-full grid grid-cols-2 mb-4">
+              <TabsTrigger value="vehicle">Thông số xe</TabsTrigger>
+              <TabsTrigger value="tools">Danh sách tools</TabsTrigger>
+            </TabsList>
+            <TabsContent value="vehicle">
+              <VehicleStatus
+                state={vehicleState}
+                driverId={driverId}
+                onDriverIdChange={handleDriverIdChange}
+                agentSnapshot={agentSnapshot}
+              />
+            </TabsContent>
+            <TabsContent value="tools">
+              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <h3 className="mb-4 text-sm font-semibold text-slate-800">Cấu hình hiển thị theo công cụ</h3>
+                <div className="space-y-4">
+                  {allTools.map((toolObj) => {
+                    const tool = toolObj.function.name;
+                    const argsKeys = Object.keys(toolObj.function.parameters?.properties || {});
+                    const resultKeys = TOOL_RESULT_KEYS[tool] || ["status", "message", "error"];
+                    const vis = uiSettings.toolVisibility[tool] || { tool: true, args: true, results: true, argFields: {}, resultFields: {} };
+                    const isExpandedArgs = expandedState[tool]?.args;
+                    const isExpandedResults = expandedState[tool]?.results;
+                    
+                    return (
+                      <div key={tool} className="flex flex-col gap-2 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-semibold text-slate-700">{tool}</span>
+                          <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={vis.tool}
+                              onChange={(e) => handleVisibilityChange(tool, 'tool', null, e.target.checked)}
+                              className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                            />
+                            Tool
+                          </label>
+                        </div>
+                        
+                        <div className="flex flex-col gap-2 pl-2 border-l-2 border-slate-100 ml-1">
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center justify-between">
+                              <button 
+                                onClick={() => toggleExpand(tool, 'args')}
+                                className="flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-700"
+                              >
+                                {isExpandedArgs ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                                Args
+                              </button>
+                              <label className={`flex items-center gap-1.5 text-xs cursor-pointer ${!vis.tool ? 'opacity-50 text-slate-400' : 'text-slate-600'}`}>
+                                <input
+                                  type="checkbox"
+                                  checked={vis.args}
+                                  onChange={(e) => handleVisibilityChange(tool, 'args', null, e.target.checked)}
+                                  className="h-3 w-3 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                                  disabled={!vis.tool}
+                                />
+                                Tất cả
+                              </label>
+                            </div>
+                            {isExpandedArgs && (
+                              <div className="flex flex-col gap-1 pl-5">
+                                {argsKeys.map(argKey => {
+                                  const argSchema = toolObj.function.parameters?.properties?.[argKey] || {};
+                                  return (
+                                    <label key={`arg-${argKey}`} className={`flex items-start justify-between text-[11px] cursor-pointer ${(!vis.tool || !vis.args) ? 'opacity-50 text-slate-400' : 'text-slate-500'} hover:bg-slate-50 p-1 rounded`}>
+                                      <div className="flex flex-col pr-2">
+                                        <span className="font-medium">{argKey}</span>
+                                        {argSchema.description && <span className="text-[9px] text-slate-400 leading-tight">{argSchema.description}</span>}
+                                      </div>
+                                      <input
+                                        type="checkbox"
+                                        checked={vis.argFields?.[argKey] ?? true}
+                                        onChange={(e) => handleVisibilityChange(tool, 'argFields', argKey, e.target.checked)}
+                                        className="h-3 w-3 mt-0.5 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                                        disabled={!vis.tool || !vis.args}
+                                      />
+                                    </label>
+                                  );
+                                })}
+                                {argsKeys.length === 0 && <span className="text-[10px] italic text-slate-400">Không có tham số</span>}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex flex-col gap-1">
+                            <div className="flex items-center justify-between">
+                              <button 
+                                onClick={() => toggleExpand(tool, 'results')}
+                                className="flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-700"
+                              >
+                                {isExpandedResults ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                                Results
+                              </button>
+                              <label className={`flex items-center gap-1.5 text-xs cursor-pointer ${!vis.tool ? 'opacity-50 text-slate-400' : 'text-slate-600'}`}>
+                                <input
+                                  type="checkbox"
+                                  checked={vis.results}
+                                  onChange={(e) => handleVisibilityChange(tool, 'results', null, e.target.checked)}
+                                  className="h-3 w-3 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                                  disabled={!vis.tool}
+                                />
+                                Tất cả
+                              </label>
+                            </div>
+                            {isExpandedResults && (
+                              <div className="flex flex-col gap-1 pl-5">
+                                {resultKeys.map(resKey => (
+                                  <label key={`res-${resKey}`} className={`flex items-center justify-between text-[11px] cursor-pointer ${(!vis.tool || !vis.results) ? 'opacity-50 text-slate-400' : 'text-slate-500'}`}>
+                                    <span>{resKey}</span>
+                                    <input
+                                      type="checkbox"
+                                      checked={vis.resultFields?.[resKey] ?? true}
+                                      onChange={(e) => handleVisibilityChange(tool, 'resultFields', resKey, e.target.checked)}
+                                      className="h-3 w-3 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                                      disabled={!vis.tool || !vis.results}
+                                    />
+                                  </label>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {allTools.length === 0 && <span className="text-xs text-slate-500 italic">Loading tools...</span>}
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
         </aside>
       </div>
     </main>

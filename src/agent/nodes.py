@@ -134,9 +134,11 @@ def _augment_vehicle_climate_calls(state: AgentState, tool_calls: List[dict]) ->
     return augmented_calls
 
 
-def get_llm(tool_names: List[str] = None):
+def get_llm(tool_names: List[str] = None, disabled_tools: List[str] = None):
     llm = create_chat_model(config.MODEL_NAME)
     if tool_names:
+        if disabled_tools:
+            tool_names = [t for t in tool_names if t not in disabled_tools]
         schemas = registry.list_schemas(tool_names)
         if schemas:
             return llm.bind_tools(schemas, parallel_tool_calls=True)
@@ -169,20 +171,24 @@ def memory_read_node(state: AgentState) -> dict:
 
 
 def decision_node(state: AgentState) -> dict:
-    decision = decision_service.decide(
-        _conversation_text(state),
-        state.get("memory_context", ""),
-    )
-    return {
-        "decision": decision.choice.value,
-        "missing_information": decision.missing_information,
+    conversation = _conversation_text(state)
+    memory_context = state.get("memory_context", "")
+    disabled_tools = state.get("disabled_tools", [])
+    
+    decision = decision_service.decide(conversation, memory_context, disabled_tools)
+    logger.info("Decision: %s", decision.choice.value)
+    
+    return {"missing_information": decision.missing_information,
         "clarification_question": decision.clarification_question,
         "selected_tools": [],
     }
 
 
 def selector_node(state: AgentState) -> dict:
-    selection = decision_service.select_tools(_conversation_text(state))
+    conversation = _conversation_text(state)
+    disabled_tools = state.get("disabled_tools", [])
+    selection = decision_service.select_tools(conversation, disabled_tools)
+    logger.info("Tool selection status: %s", selection.status.value)
     update = {
         "selected_tools": selection.selected_tools,
         "selected_tools_trace": selection.selected_tools,
@@ -236,7 +242,8 @@ def agent_node(state: AgentState) -> dict:
         )
     prompt_messages.extend(messages)
 
-    llm = get_llm(state.get("selected_tools", []))
+    disabled_tools = state.get("disabled_tools", [])
+    llm = get_llm(state.get("selected_tools", []), disabled_tools)
     response = llm.invoke(prompt_messages)
     return {"messages": [response], "pending_intent": None}
 

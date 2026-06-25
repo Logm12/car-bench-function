@@ -44,14 +44,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./ui/tabs";
 import { Textarea } from "./ui/textarea";
 
 const statusMeta = {
-  idle: { label: "San sang", variant: "secondary" },
-  sending: { label: "Dang gui", variant: "info" },
-  completed: { label: "Hoan tat", variant: "success" },
-  clarification_required: { label: "Can hoi lai", variant: "warning" },
-  confirmation_required: { label: "Cho xac nhan", variant: "warning" },
-  blocked: { label: "Bi chan", variant: "danger" },
-  unsupported: { label: "Khong ho tro", variant: "outline" },
-  failed: { label: "Loi", variant: "danger" },
+  idle: { label: "Sẵn sàng", variant: "secondary" },
+  sending: { label: "Đang gửi", variant: "info" },
+  completed: { label: "Hoàn tất", variant: "success" },
+  clarification_required: { label: "Cần hỏi lại", variant: "warning" },
+  confirmation_required: { label: "Chờ xác nhận", variant: "warning" },
+  blocked: { label: "Bị chặn", variant: "danger" },
+  unsupported: { label: "Không hỗ trợ", variant: "outline" },
+  failed: { label: "Lỗi", variant: "danger" },
 };
 
 const eventMeta = {
@@ -112,13 +112,13 @@ function updateVehicleFromTools(toolCalls, onVehicleStateChange) {
   }
 }
 
-function MessageBubble({ message }) {
+function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
   const isUser = message.role === "user";
   const [toolsExpanded, setToolsExpanded] = useState(false);
 
   return (
     <div className={isUser ? "flex justify-end" : "flex flex-col items-start gap-2.5"}>
-      {message.toolEvents && message.toolEvents.length > 0 && (
+      {message.toolEvents && message.toolEvents.filter(t => uiSettings?.toolVisibility?.[t.name]?.tool !== false).length > 0 && (
         <div className="ml-1 w-full max-w-[82%]">
           <button 
             onClick={() => setToolsExpanded(!toolsExpanded)} 
@@ -128,15 +128,17 @@ function MessageBubble({ message }) {
             <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-50 text-blue-600">
               <Wrench className="h-3 w-3" />
             </div>
-            Đã gọi {message.toolEvents.length} công cụ
+            Đã gọi {message.toolEvents.filter(t => uiSettings?.toolVisibility?.[t.name]?.tool !== false).length} công cụ
             {toolsExpanded ? <ChevronDown className="ml-1 h-3.5 w-3.5 text-slate-400" /> : <ChevronRight className="ml-1 h-3.5 w-3.5 text-slate-400" />}
           </button>
           
           {toolsExpanded && (
             <div className="mt-2.5 flex flex-col gap-2.5 pl-3">
-              {message.toolEvents.map((tool) => {
+              {message.toolEvents.filter(t => uiSettings?.toolVisibility?.[t.name]?.tool !== false).map((tool) => {
                 const meta = eventMeta[tool.status] || eventMeta.selected;
                 const Icon = meta.icon;
+                const vis = uiSettings?.toolVisibility?.[tool.name] || { args: true, results: true };
+                
                 return (
                   <div key={tool.id} className="relative rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
                     <div className={`absolute bottom-0 left-0 top-0 w-1 rounded-l-xl ${meta.border}`} />
@@ -149,13 +151,20 @@ function MessageBubble({ message }) {
                           <div className="truncate font-mono text-[13px] font-semibold text-slate-900">{tool.name}</div>
                         </div>
                       </div>
-                      <Badge variant={meta.variant} className="shrink-0 px-2 py-0.5 text-[10px] uppercase tracking-wider">
-                        {meta.label}
-                      </Badge>
+                      {vis.results !== false && (
+                        <Badge variant={meta.variant} className="shrink-0 px-2 py-0.5 text-[10px] uppercase tracking-wider">
+                          {meta.label}
+                        </Badge>
+                      )}
                     </div>
-                    {tool.args && Object.keys(tool.args).length > 0 && (
+                    {tool.args && Object.keys(tool.args).length > 0 && vis.args !== false && (
                       <pre className="ml-7 mt-2.5 max-h-32 overflow-auto rounded-lg border border-slate-100 bg-slate-50/80 p-2 font-mono text-[11px] text-slate-600">
-                        {formatArgs(tool.args)}
+                        {formatArgs(Object.keys(tool.args).reduce((acc, key) => {
+                          if (vis.argFields?.[key] !== false) {
+                            acc[key] = tool.args[key];
+                          }
+                          return acc;
+                        }, {}))}
                       </pre>
                     )}
                   </div>
@@ -189,19 +198,17 @@ function MessageBubble({ message }) {
 }
 
 export default function ChatInterface({
-  sessionId,
   threadId,
   messages,
   latestResponse,
   driverId,
   onDriverIdChange,
-  onSessionResolved,
   onThreadIdChange,
   onMessagesChange,
   onLatestResponseChange,
-  onNewSession,
   onAgentUpdate,
   onVehicleStateChange,
+  uiSettings,
 }) {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -220,8 +227,7 @@ export default function ChatInterface({
   const publishResponse = (data) => {
     onLatestResponseChange(data);
     onThreadIdChange(data.thread_id);
-    if (data.session_id) onSessionResolved(data.session_id);
-    
+
     const events = makeToolEvents(data);
     onMessagesChange((prev) => [...prev, { role: "assistant", content: data.message, status: data.status, toolEvents: events }]);
     
@@ -255,15 +261,15 @@ export default function ChatInterface({
     try {
       const data = await sendMessage({
         message: userMessage,
-        sessionId,
         threadId,
         driverId: driverId || "default-driver",
+        disabledTools: uiSettings?.disabledTools || [],
       });
       publishResponse(data);
     } catch (error) {
-      const message = "Khong ket noi duoc backend API. Kiem tra backend roi thu lai.";
+      const message = "Không kết nối được backend API. Kiểm tra backend rồi thử lại.";
       onMessagesChange((prev) => [...prev, { role: "assistant", content: message, status: "failed" }]);
-      onLatestResponseChange({ status: "failed", message, session_id: sessionId, thread_id: threadId, last_error: { message: error.message } });
+      onLatestResponseChange({ status: "failed", message, thread_id: threadId, last_error: { message: error.message } });
       onAgentUpdate({ status: "failed", decision: latestResponse?.decision, threadId, selectedTools });
     } finally {
       setIsLoading(false);
@@ -274,18 +280,18 @@ export default function ChatInterface({
     if (!threadId || isLoading) return;
     onMessagesChange((prev) => [
       ...prev,
-      { role: "user", content: approved ? "Dong y thuc thi." : "Tu choi thuc thi." },
+      { role: "user", content: approved ? "Đồng ý thực thi." : "Từ chối thực thi." },
     ]);
     setIsLoading(true);
 
     try {
-      const data = await resumeToolCall({ sessionId, threadId, approved });
+      const data = await resumeToolCall({ threadId, approved });
       setConfirmationDismissed(true);
       publishResponse(data);
     } catch (error) {
-      const message = "Khong resume duoc yeu cau dang cho xac nhan.";
+      const message = "Không resume được yêu cầu đang chờ xác nhận.";
       onMessagesChange((prev) => [...prev, { role: "assistant", content: message, status: "failed" }]);
-      onLatestResponseChange({ status: "failed", message, session_id: sessionId, thread_id: threadId, last_error: { message: error.message } });
+      onLatestResponseChange({ status: "failed", message, thread_id: threadId, last_error: { message: error.message } });
       onAgentUpdate({ status: "failed", decision: latestResponse?.decision, threadId, selectedTools });
     } finally {
       setIsLoading(false);
@@ -310,13 +316,13 @@ export default function ChatInterface({
           <ScrollArea className="min-h-[360px] flex-1 xl:min-h-0">
             <div className="space-y-4 pr-3">
               {messages.map((message, index) => (
-                <MessageBubble key={`${message.role}-${index}-${message.created_at || ""}`} message={message} />
+                <MessageBubble key={`${message.role}-${index}-${message.created_at || ""}`} message={message} uiSettings={uiSettings} />
               ))}
               {isLoading ? (
                 <div className="flex justify-start">
                   <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500 shadow-sm">
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Agent dang xu ly...
+                    Agent đang xử lý...
                   </div>
                 </div>
               ) : null}
@@ -327,7 +333,7 @@ export default function ChatInterface({
             <div className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               <CircleAlert className="mt-0.5 h-4 w-4" />
               <div>
-                <div className="font-medium">Agent can hoi lai</div>
+                <div className="font-medium">Agent cần hỏi lại</div>
                 <div className="mt-1">{latestResponse.message}</div>
               </div>
             </div>
@@ -338,7 +344,7 @@ export default function ChatInterface({
               ref={inputRef}
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="Vi du: Bat dieu hoa 24 do, dan duong den Da Lat, phat nhac..."
+              placeholder="Ví dụ: Bật điều hòa 24 độ, dẫn đường đến Đà Lạt, phát nhạc..."
               disabled={isLoading}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey) {
@@ -348,10 +354,10 @@ export default function ChatInterface({
               }}
             />
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-slate-500">Enter de gui, Shift+Enter de xuong dong.</p>
+              <p className="text-xs text-slate-500">Enter để gửi, Shift+Enter để xuống dòng.</p>
               <Button type="submit" disabled={isLoading || !input.trim()}>
                 <Send className="h-4 w-4" />
-                Gui
+                Gửi
               </Button>
             </div>
           </form>
@@ -363,9 +369,9 @@ export default function ChatInterface({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-amber-600" />
-              Xac nhan truoc khi thuc thi
+              Xác nhận trước khi thực thi
             </DialogTitle>
-            <DialogDescription>Tool nay co the thay doi trang thai xe hoac thuc hien hanh dong nhay cam.</DialogDescription>
+            <DialogDescription>Tool này có thể thay đổi trạng thái xe hoặc thực hiện hành động nhạy cảm.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3 rounded-lg bg-slate-50 p-3 text-sm">
             <div className="font-medium text-slate-800">{confirmation?.message || latestResponse?.message}</div>
@@ -376,11 +382,11 @@ export default function ChatInterface({
           <DialogFooter>
             <Button variant="outline" onClick={() => handleResume(false)} disabled={isLoading}>
               <X className="h-4 w-4" />
-              Tu choi
+              Từ chối
             </Button>
             <Button onClick={() => handleResume(true)} disabled={isLoading}>
               <Check className="h-4 w-4" />
-              Dong y
+              Đồng ý
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -390,7 +396,7 @@ export default function ChatInterface({
         <SheetContent className="max-w-2xl">
           <SheetHeader>
             <SheetTitle>Agent debug</SheetTitle>
-            <SheetDescription>Trace gon de kiem tra decision, selected tools va raw response.</SheetDescription>
+            <SheetDescription>Trace gọn để kiểm tra decision, selected tools và raw response.</SheetDescription>
           </SheetHeader>
           <Tabs defaultValue="trace">
             <TabsList>
@@ -416,7 +422,7 @@ export default function ChatInterface({
           </Tabs>
           <Separator className="my-4" />
           <Button variant="outline" onClick={() => setDebugOpen(false)} type="button">
-            Dong
+            Đóng
             <ChevronRight className="h-4 w-4" />
           </Button>
         </SheetContent>

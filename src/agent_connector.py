@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, List
 from uuid import uuid4
 
 from langchain_core.messages import AIMessage, HumanMessage
@@ -29,6 +29,7 @@ class AgentConnector:
         user_text: str,
         driver_id: str = "default-driver",
         thread_id: Optional[str] = None,
+        disabled_tools: List[str] = None,
     ) -> AgentResponse:
         thread_id = thread_id or str(uuid4())
         state = {
@@ -44,6 +45,7 @@ class AgentConnector:
             "last_error_code": None,
             "last_error_message": None,
             "response_status": "",
+            "disabled_tools": disabled_tools or [],
         }
         try:
             result = self.graph.invoke(state, config=self._config(thread_id))

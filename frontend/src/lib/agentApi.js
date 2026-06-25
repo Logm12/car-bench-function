@@ -15,49 +15,26 @@ async function request(path, options = {}) {
   return response.json();
 }
 
-export function listSessions(driverId) {
-  return request(`/api/sessions?driver_id=${encodeURIComponent(driverId || "default-driver")}`);
-}
-
-export function createSession({ driverId, title } = {}) {
-  return request("/api/sessions", {
-    method: "POST",
-    body: JSON.stringify({ driver_id: driverId || "default-driver", title }),
-  });
-}
-
-export function getSession(sessionId) {
-  return request(`/api/sessions/${sessionId}`);
-}
-
-export function renameSession(sessionId, title) {
-  return request(`/api/sessions/${sessionId}`, {
-    method: "PATCH",
-    body: JSON.stringify({ title }),
-  });
-}
-
-export function deleteSession(sessionId) {
-  return request(`/api/sessions/${sessionId}`, { method: "DELETE" });
-}
-
-export function sendMessage({ message, sessionId, threadId, driverId }) {
+export function sendMessage({ message, threadId, driverId, disabledTools = [] }) {
   return request("/api/chat", {
     method: "POST",
     body: JSON.stringify({
       message,
-      session_id: sessionId,
       thread_id: threadId,
       driver_id: driverId || "default-driver",
+      disabled_tools: disabledTools,
     }),
   });
 }
 
-export function resumeToolCall({ sessionId, threadId, approved }) {
+export function fetchTools() {
+  return request("/api/tools", { method: "GET" });
+}
+
+export function resumeToolCall({ threadId, approved }) {
   return request("/api/resume", {
     method: "POST",
     body: JSON.stringify({
-      session_id: sessionId,
       thread_id: threadId,
       approved,
     }),

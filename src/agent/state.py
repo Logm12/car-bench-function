@@ -24,3 +24,4 @@ class AgentState(TypedDict, total=False):
     last_error_code: Optional[str]
     last_error_message: Optional[str]
     response_status: str
+    disabled_tools: List[str]

@@ -10,12 +10,16 @@ class ToolArguments(BaseModel):
 
 
 class VehicleControlArgs(ToolArguments):
-    system: Literal["climate", "seat", "body", "lights", "drive", "display"]
+    system: Literal["climate", "seat", "body", "lights", "drive", "display"] = Field(
+        description="Vehicle system to control."
+    )
     device: str = Field(description="Target component. Climate devices include temp and fan.")
     value: str = Field(
         description="Value to apply. For climate temp use Celsius. For climate fan use integer 1-8; low=2, medium=4, high=7."
     )
-    position: Literal["driver", "passenger", "front", "rear", "rear_left", "rear_right", "all"] = "all"
+    position: Literal["driver", "passenger", "front", "rear", "rear_left", "rear_right", "all"] = Field(
+        default="all", description="Target zone or seat position."
+    )
 
     @model_validator(mode="after")
     def validate_vehicle_value(self):
@@ -35,10 +39,14 @@ class VehicleControlArgs(ToolArguments):
 
 
 class MultimediaControlArgs(ToolArguments):
-    command: Literal["play", "pause", "stop", "next", "prev", "seek", "tune", "search"]
-    target: Optional[str] = None
-    media_type: Literal["music", "radio", "podcast", "audiobook"] = "music"
-    value: Optional[int] = None
+    command: Literal["play", "pause", "stop", "next", "prev", "seek", "tune", "search"] = Field(
+        description="Media command to execute."
+    )
+    target: Optional[str] = Field(default=None, description="Song, artist, or podcast name to play/search.")
+    media_type: Literal["music", "radio", "podcast", "audiobook"] = Field(
+        default="music", description="Type of media to play."
+    )
+    value: Optional[int] = Field(default=None, description="Optional numerical value for seek/tune commands.")
 
     @model_validator(mode="after")
     def require_command_payload(self):
@@ -50,26 +58,28 @@ class MultimediaControlArgs(ToolArguments):
 
 
 class RoutePlannerArgs(ToolArguments):
-    dest_lat: float = Field(ge=-90, le=90)
-    dest_lng: float = Field(ge=-180, le=180)
-    dest_name: str = "Destination"
-    avoid: str = ""
-    routing_mode: Literal["fast", "short", "eco"] = "fast"
+    dest_lat: float = Field(ge=-90, le=90, description="Destination latitude.")
+    dest_lng: float = Field(ge=-180, le=180, description="Destination longitude.")
+    dest_name: str = Field(default="Destination", description="Name of the destination.")
+    avoid: str = Field(default="", description="Types of roads to avoid (e.g., tolls, highways).")
+    routing_mode: Literal["fast", "short", "eco"] = Field(default="fast", description="Preferred route type.")
 
 
 class PoiSearcherArgs(ToolArguments):
-    query: str = Field(min_length=1)
-    category: Optional[Literal["gas_station", "charging_station", "restaurant", "parking", "hospital", "cafe"]] = None
-    lat: float = Field(default=21.0285, ge=-90, le=90)
-    lng: float = Field(default=105.8542, ge=-180, le=180)
-    radius: float = Field(default=2000.0, gt=0, le=50000)
-    route_id: Optional[str] = None
+    query: str = Field(min_length=1, description="Search term for the point of interest.")
+    category: Optional[Literal["gas_station", "charging_station", "restaurant", "parking", "hospital", "cafe"]] = Field(
+        default=None, description="Specific category to filter by."
+    )
+    lat: float = Field(default=21.0285, ge=-90, le=90, description="Current or search center latitude.")
+    lng: float = Field(default=105.8542, ge=-180, le=180, description="Current or search center longitude.")
+    radius: float = Field(default=2000.0, gt=0, le=50000, description="Search radius in meters.")
+    route_id: Optional[str] = Field(default=None, description="Optional route ID to search along the route.")
 
 
 class TrafficMonitorArgs(ToolArguments):
-    location_query: Optional[str] = None
-    lat: Optional[float] = Field(default=None, ge=-90, le=90)
-    lng: Optional[float] = Field(default=None, ge=-180, le=180)
+    location_query: Optional[str] = Field(default=None, description="Text description of the location to check.")
+    lat: Optional[float] = Field(default=None, ge=-90, le=90, description="Latitude of the location.")
+    lng: Optional[float] = Field(default=None, ge=-180, le=180, description="Longitude of the location.")
 
     @model_validator(mode="after")
     def require_location(self):
@@ -79,9 +89,11 @@ class TrafficMonitorArgs(ToolArguments):
 
 
 class MapViewArgs(ToolArguments):
-    action: Literal["set_view", "set_theme", "start_navigation", "stop_navigation"]
-    view: Optional[Literal["2d", "3d"]] = None
-    theme: Optional[Literal["default", "satellite"]] = None
+    action: Literal["set_view", "set_theme", "start_navigation", "stop_navigation"] = Field(
+        description="Map action to perform."
+    )
+    view: Optional[Literal["2d", "3d"]] = Field(default=None, description="2D or 3D view mode.")
+    theme: Optional[Literal["default", "satellite"]] = Field(default=None, description="Map visual theme.")
 
     @model_validator(mode="after")
     def require_action_value(self):
@@ -93,11 +105,11 @@ class MapViewArgs(ToolArguments):
 
 
 class SavedLocationsArgs(ToolArguments):
-    action: Literal["save", "list", "delete"]
-    label: Optional[str] = None
-    address: Optional[str] = None
-    lat: Optional[float] = Field(default=None, ge=-90, le=90)
-    lng: Optional[float] = Field(default=None, ge=-180, le=180)
+    action: Literal["save", "list", "delete"] = Field(description="Action to perform on saved locations.")
+    label: Optional[str] = Field(default=None, description="Name or tag for the location (e.g., Home, Work).")
+    address: Optional[str] = Field(default=None, description="Physical address.")
+    lat: Optional[float] = Field(default=None, ge=-90, le=90, description="Latitude.")
+    lng: Optional[float] = Field(default=None, ge=-180, le=180, description="Longitude.")
 
     @model_validator(mode="after")
     def require_location_fields(self):
@@ -112,10 +124,10 @@ class SavedLocationsArgs(ToolArguments):
 
 
 class WeatherAssistantArgs(ToolArguments):
-    location: str = "Hanoi"
-    date: str = "today"
-    lat: Optional[float] = Field(default=None, ge=-90, le=90)
-    lon: Optional[float] = Field(default=None, ge=-180, le=180)
+    location: str = Field(default="Hanoi", description="City or area name.")
+    date: str = Field(default="today", description="Date for the forecast (e.g., today, tomorrow).")
+    lat: Optional[float] = Field(default=None, ge=-90, le=90, description="Latitude.")
+    lon: Optional[float] = Field(default=None, ge=-180, le=180, description="Longitude.")
 
     @model_validator(mode="after")
     def require_complete_coordinates(self):
@@ -125,23 +137,31 @@ class WeatherAssistantArgs(ToolArguments):
 
 
 class WebSearchArgs(ToolArguments):
-    query: str = Field(min_length=1)
-    category: Literal["news", "general", "sports", "lifestyle", "finance"] = "general"
-    recency_filter: Literal["day", "week", "month", "year"] = "week"
+    query: str = Field(min_length=1, description="Search query.")
+    category: Literal["news", "general", "sports", "lifestyle", "finance"] = Field(
+        default="general", description="Search category."
+    )
+    recency_filter: Literal["day", "week", "month", "year"] = Field(
+        default="week", description="How recent the information should be."
+    )
 
 
 class VehicleTroubleshooterArgs(ToolArguments):
-    query: str = Field(min_length=1)
-    affected_area: Optional[Literal["battery", "tires", "infotainment", "climate", "brakes", "adas", "motor"]] = None
-    error_code: Optional[str] = None
+    query: str = Field(min_length=1, description="Description of the issue or question.")
+    affected_area: Optional[Literal["battery", "tires", "infotainment", "climate", "brakes", "adas", "motor"]] = Field(
+        default=None, description="Specific vehicle component experiencing the issue."
+    )
+    error_code: Optional[str] = Field(default=None, description="Diagnostic error code (if any).")
 
 
 class ChargingReservationArgs(ToolArguments):
-    action: Literal["search", "check_status", "reserve", "cancel"]
-    station_id: Optional[str] = None
-    connector_type: Literal["CCS2", "CHAdeMO", "Type2", "Supercharger"] = "CCS2"
-    reservation_time: str = "now"
-    duration_min: int = Field(default=60, ge=15, le=180)
+    action: Literal["search", "check_status", "reserve", "cancel"] = Field(description="Action to perform.")
+    station_id: Optional[str] = Field(default=None, description="ID of the charging station.")
+    connector_type: Literal["CCS2", "CHAdeMO", "Type2", "Supercharger"] = Field(
+        default="CCS2", description="Type of charging connector."
+    )
+    reservation_time: str = Field(default="now", description="When the reservation should start.")
+    duration_min: int = Field(default=60, ge=15, le=180, description="Duration of the reservation in minutes.")
 
     @model_validator(mode="after")
     def require_station(self):
@@ -151,10 +171,10 @@ class ChargingReservationArgs(ToolArguments):
 
 
 class ValetGuardianArgs(ToolArguments):
-    action: Literal["activate", "deactivate", "status"]
-    pin: Optional[str] = Field(default=None, pattern=r"^[0-9]{4}$")
-    speed_limit_kph: int = Field(default=50, ge=20, le=80)
-    geofence_radius_meters: int = Field(default=1000, ge=100, le=5000)
+    action: Literal["activate", "deactivate", "status"] = Field(description="Action for valet mode.")
+    pin: Optional[str] = Field(default=None, pattern=r"^[0-9]{4}$", description="4-digit PIN code for authorization.")
+    speed_limit_kph: int = Field(default=50, ge=20, le=80, description="Maximum allowed speed in km/h.")
+    geofence_radius_meters: int = Field(default=1000, ge=100, le=5000, description="Maximum allowed distance from current location.")
 
     @model_validator(mode="after")
     def require_pin_for_mutation(self):
@@ -164,8 +184,8 @@ class ValetGuardianArgs(ToolArguments):
 
 
 class EmergencySosArgs(ToolArguments):
-    severity: Literal["low", "medium", "critical"]
-    share_medical_info: bool = False
+    severity: Literal["low", "medium", "critical"] = Field(description="Severity level of the emergency.")
+    share_medical_info: bool = Field(default=False, description="Whether to share driver's medical info with responders.")
 
 
 def build_tool_schema(name: str, description: str, schema_model: Type[BaseModel]) -> dict:

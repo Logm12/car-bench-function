@@ -104,11 +104,11 @@ class DecisionService:
         self.llm_factory = llm_factory
         self.max_model_retries = max_model_retries
 
-    def decide(self, conversation: str, memory_context: str = "") -> When2CallDecision:
+    def decide(self, conversation: str, memory_context: str = "", disabled_tools: List[str] = None) -> When2CallDecision:
         if self._is_obvious_direct_response(conversation):
             return When2CallDecision(choice=DecisionChoice.ANSWER_DIRECTLY)
 
-        tool_summary = self._tool_summary()
+        tool_summary = self._tool_summary(disabled_tools)
         user_prompt = (
             f"Available capabilities:\n{tool_summary}\n\n"
             f"Relevant driver memory:\n{memory_context or '(none)'}\n\n"
@@ -124,8 +124,11 @@ class DecisionService:
             ),
         )
 
-    def select_tools(self, conversation: str) -> ToolSelectionDecision:
+    def select_tools(self, conversation: str, disabled_tools: List[str] = None) -> ToolSelectionDecision:
         tool_names = self.registry.list_tool_names()
+        if disabled_tools:
+            tool_names = [t for t in tool_names if t not in disabled_tools]
+            
         if not tool_names:
             return ToolSelectionDecision(status=SelectionStatus.NO_MATCH)
 
@@ -135,7 +138,7 @@ class DecisionService:
             __base__=ToolSelectionDecision,
             selected_tools=(List[tool_name_literal], Field(default_factory=list)),
         )
-        prompt = f"Registered tools:\n{self._tool_summary()}\n\nConversation:\n{conversation}"
+        prompt = f"Registered tools:\n{self._tool_summary(disabled_tools)}\n\nConversation:\n{conversation}"
         result = self._invoke_with_fallback(
             config.SELECTOR_MODEL_NAME,
             constrained_model,
@@ -168,10 +171,12 @@ class DecisionService:
             stripped = re.sub(r"^```(?:json)?\s*|\s*```$", "", stripped, flags=re.IGNORECASE | re.DOTALL).strip()
         return json.loads(stripped)
 
-    def _tool_summary(self) -> str:
+    def _tool_summary(self, disabled_tools: List[str] = None) -> str:
         lines = []
         for schema in self.registry.list_schemas():
             function_schema = schema["function"]
+            if disabled_tools and function_schema["name"] in disabled_tools:
+                continue
             parameters = function_schema.get("parameters", {})
             required = parameters.get("required", [])
             required_text = f" Required parameters: {', '.join(required)}." if required else ""
