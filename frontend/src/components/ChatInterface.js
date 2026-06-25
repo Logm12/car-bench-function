@@ -339,28 +339,34 @@ export default function ChatInterface({
             </div>
           ) : null}
 
-          <form onSubmit={handleSend} className="flex flex-col gap-3">
-            <Textarea
-              ref={inputRef}
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              placeholder="Ví dụ: Bật điều hòa 24 độ, dẫn đường đến Đà Lạt, phát nhạc..."
-              disabled={isLoading}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
-                  event.preventDefault();
-                  event.currentTarget.form?.requestSubmit();
-                }
-              }}
-            />
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-slate-500">Enter để gửi, Shift+Enter để xuống dòng.</p>
-              <Button type="submit" disabled={isLoading || !input.trim()}>
+          <div className="flex flex-col">
+            <form onSubmit={handleSend} className="relative flex items-end gap-1 rounded-2xl border border-slate-200 bg-white p-1 shadow-sm focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 transition-all">
+              <Textarea
+                ref={inputRef}
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                placeholder="Ví dụ: Bật điều hòa 24 độ, dẫn đường đến Đà Lạt, phát nhạc..."
+                disabled={isLoading}
+                rows={1}
+                className="min-h-[44px] max-h-[160px] w-full resize-none border-0 shadow-none focus-visible:ring-0 bg-transparent px-3 py-3 text-sm scrollbar-thin"
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+                    event.currentTarget.form?.requestSubmit();
+                  }
+                }}
+              />
+              <Button 
+                type="submit" 
+                size="icon"
+                disabled={isLoading || !input.trim()}
+                className="mb-0.5 mr-0.5 h-[38px] w-[38px] shrink-0 rounded-xl transition-all"
+              >
                 <Send className="h-4 w-4" />
-                Gửi
               </Button>
-            </div>
-          </form>
+            </form>
+            <p className="mt-2 text-center text-[11px] font-medium text-slate-400">Enter để gửi, Shift+Enter xuống dòng</p>
+          </div>
         </div>
       </div>
 
