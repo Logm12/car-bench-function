@@ -10,10 +10,14 @@ class AgentState(TypedDict, total=False):
     thread_id: str
     is_safe: bool
     guard_error: bool
+    input_guard: Dict[str, Any]
+    output_guard: Dict[str, Any]
     memory_context: str
     decision: str
+    decision_output: Dict[str, Any]
     selected_tools: List[str]
     selected_tools_trace: List[str]
+    selector_output: Dict[str, Any]
     selection_status: str
     missing_information: List[str]
     clarification_question: Optional[str]
@@ -25,3 +29,4 @@ class AgentState(TypedDict, total=False):
     last_error_message: Optional[str]
     response_status: str
     disabled_tools: List[str]
+    executed_tool_calls: List[Dict[str, Any]]

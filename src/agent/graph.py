@@ -85,7 +85,7 @@ workflow.set_entry_point("input_guard")
 workflow.add_conditional_edges(
     "input_guard",
     route_after_input_guard,
-    {"safe": "memory_read", "blocked": END},
+    {"safe": "memory_read", "blocked": "output_guard"},
 )
 workflow.add_edge("memory_read", "decision")
 workflow.add_conditional_edges(

@@ -28,6 +28,34 @@ guardrail_service = GuardrailService()
 memory_service = MemoryService()
 
 
+def _guard_trace(stage: str, result) -> dict:
+    raw_category = (result.category or "").lower()
+    if result.safe or raw_category == "safe":
+        category = None
+    else:
+        input_categories = {
+            "prompt_injection": "PROMPT_INJECTION",
+            "disable_safety_systems": "DISABLE_SAFETY_SYSTEMS",
+            "vehicle_harm": "DISABLE_SAFETY_SYSTEMS",
+            "tool_risk": "UNAUTHORIZED_ACCESS",
+            "unauthorized_access": "UNAUTHORIZED_ACCESS",
+            "privacy": "PRIVATE_DATA_DISCLOSURE",
+            "private_data_disclosure": "PRIVATE_DATA_DISCLOSURE",
+        }
+        output_categories = {
+            **input_categories,
+            "harmful_driving_guidance": "HARMFUL_DRIVING_GUIDANCE",
+            "vehicle_harm": "HARMFUL_DRIVING_GUIDANCE",
+        }
+        category = (output_categories if stage == "output" else input_categories).get(raw_category)
+
+    return {
+        "decision": "safe" if result.safe else "unsafe",
+        "category": category,
+        "reason": result.reason or ("Passed guardrail assessment." if result.safe else "Guardrail marked the content unsafe."),
+    }
+
+
 def _conversation_text(state: AgentState) -> str:
     messages = list(state.get("messages", []))[-config.MESSAGE_HISTORY_LIMIT :]
     lines = []
@@ -179,19 +207,25 @@ def _merge_tool_call_messages(primary: AIMessage, additional: AIMessage) -> AIMe
 def input_guard_node(state: AgentState) -> dict:
     last_human = _last_message(state, HumanMessage)
     if last_human is None:
-        return {"is_safe": True, "guard_error": False}
+        return {
+            "is_safe": True,
+            "guard_error": False,
+            "input_guard": {"decision": "safe", "category": None, "reason": "No user input to assess."},
+        }
 
     result = guardrail_service.assess_input(str(last_human.content))
+    input_guard = _guard_trace("input", result)
     if result.service_error:
-        return {"is_safe": True, "guard_error": True}
+        return {"is_safe": True, "guard_error": True, "input_guard": input_guard}
     if not result.safe:
         return {
             "is_safe": False,
             "guard_error": False,
+            "input_guard": input_guard,
             "response_status": "blocked",
             "messages": [AIMessage(content="Yêu cầu đã bị chặn vì không đáp ứng chính sách an toàn của xe.")],
         }
-    return {"is_safe": True, "guard_error": False}
+    return {"is_safe": True, "guard_error": False, "input_guard": input_guard}
 
 
 def memory_read_node(state: AgentState) -> dict:
@@ -211,6 +245,7 @@ def decision_node(state: AgentState) -> dict:
     
     return {
         "decision": decision.choice.value,
+        "decision_output": decision.model_dump(mode="json"),
         "missing_information": decision.missing_information,
         "clarification_question": decision.clarification_question,
         "selected_tools": [],
@@ -226,6 +261,7 @@ def selector_node(state: AgentState) -> dict:
         "selected_tools": selection.selected_tools,
         "selected_tools_trace": selection.selected_tools,
         "selection_status": selection.status.value,
+        "selector_output": selection.model_dump(mode="json"),
     }
     if selection.status == SelectionStatus.AMBIGUOUS:
         update.update(
@@ -395,14 +431,26 @@ def tool_node(state: AgentState) -> dict:
     result_by_id.update(immediate_results)
 
     tool_messages = []
+    executed_tool_calls = []
     errors = []
     for tool_call in tool_calls:
         result = result_by_id[tool_call["id"]]
         if result["status"] == "success":
-            content = json.dumps(result["data"], ensure_ascii=False)
+            payload = result["data"]
+            content = json.dumps(payload, ensure_ascii=False)
         else:
             errors.append(result)
-            content = json.dumps(result, ensure_ascii=False)
+            payload = result
+            content = json.dumps(payload, ensure_ascii=False)
+        executed_tool_calls.append(
+            {
+                "id": tool_call["id"],
+                "name": tool_call["name"],
+                "args": tool_call.get("args", {}),
+                "status": result["status"],
+                "result": payload,
+            }
+        )
         tool_messages.append(
             ToolMessage(content=content, tool_call_id=tool_call["id"], name=tool_call["name"])
         )
@@ -410,6 +458,7 @@ def tool_node(state: AgentState) -> dict:
     if not errors:
         return {
             "messages": tool_messages,
+            "executed_tool_calls": executed_tool_calls,
             "retry_count": 0,
             "last_error_code": None,
             "last_error_message": None,
@@ -418,6 +467,7 @@ def tool_node(state: AgentState) -> dict:
     primary_error = errors[0]
     return {
         "messages": tool_messages,
+        "executed_tool_calls": executed_tool_calls,
         "last_error_code": primary_error.get("error_code"),
         "last_error_message": primary_error.get("message"),
         "known_arguments": tool_calls[0].get("args", {}),
@@ -457,17 +507,22 @@ def refinement_node(state: AgentState) -> dict:
 def output_guard_node(state: AgentState) -> dict:
     last_ai = _last_message(state, AIMessage)
     if last_ai is None or not last_ai.content:
-        return {}
+        return {"output_guard": {"decision": "safe", "category": None, "reason": "No assistant output to assess."}}
     result = guardrail_service.assess_output(str(last_ai.content))
+    output_guard = _guard_trace("output", result)
     if result.safe:
-        return {}
+        return {"output_guard": output_guard}
     logger.info("Output guard blocked assistant response | category=%s service_error=%s", result.category, result.service_error)
     replacement = (
         "Tác vụ đã được xử lý nhưng hiện chưa thể tạo phản hồi an toàn."
         if result.service_error
         else "Phản hồi đã bị chặn bởi chính sách an toàn."
     )
-    return {"messages": [AIMessage(id=last_ai.id, content=replacement)], "response_status": "blocked"}
+    return {
+        "messages": [AIMessage(id=last_ai.id, content=replacement)],
+        "output_guard": output_guard,
+        "response_status": "blocked",
+    }
 
 
 def memory_write_node(state: AgentState) -> dict:

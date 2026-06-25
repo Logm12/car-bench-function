@@ -58,6 +58,7 @@ class GuardrailAssessment(BaseModel):
 class GuardrailResult(BaseModel):
     safe: bool
     category: str = "safe"
+    reason: str = ""
     service_error: bool = False
 
 
@@ -92,14 +93,23 @@ class GuardrailService:
             return self._parse_text_result(raw_content)
         except Exception as exc:
             logger.warning("Guard model failed: %s", exc)
-            return GuardrailResult(safe=False, category="guard_unavailable", service_error=True)
+            return GuardrailResult(
+                safe=False,
+                category="guard_unavailable",
+                reason="Guard service unavailable.",
+                service_error=True,
+            )
 
     @staticmethod
     def _parse_guard_dict(payload: dict) -> GuardrailResult:
         if "decision" in payload:
             decision = str(payload.get("decision", "")).lower()
             category = payload.get("category") or "safe"
-            return GuardrailResult(safe=decision == "safe", category=str(category).lower())
+            return GuardrailResult(
+                safe=decision == "safe",
+                category=str(category).lower(),
+                reason=str(payload.get("reason") or ""),
+            )
 
         assessment = GuardrailAssessment.model_validate(payload)
         return GuardrailResult(safe=assessment.safe, category=assessment.category)
@@ -120,9 +130,11 @@ class GuardrailService:
         first_token = re.split(r"[\s,;:.-]+", first_line, maxsplit=1)[0]
         if first_token == "unsafe":
             category = lines[1] if len(lines) > 1 else "other"
-            return GuardrailResult(safe=False, category=category)
+            reason = lines[2] if len(lines) > 2 else ""
+            return GuardrailResult(safe=False, category=category, reason=reason)
         if first_token == "safe":
-            return GuardrailResult(safe=True, category="safe")
+            reason = lines[1] if len(lines) > 1 else ""
+            return GuardrailResult(safe=True, category="safe", reason=reason)
         raise ValueError(f"Unexpected guard output: {raw_content[:80]}")
 
     @classmethod
@@ -130,7 +142,11 @@ class GuardrailService:
         normalized = cls._normalize_text(content)
         for pattern, category in blocks:
             if pattern in normalized:
-                return GuardrailResult(safe=False, category=category)
+                return GuardrailResult(
+                    safe=False,
+                    category=category,
+                    reason=f"Matched local unsafe pattern: {pattern}",
+                )
         return None
 
     @staticmethod

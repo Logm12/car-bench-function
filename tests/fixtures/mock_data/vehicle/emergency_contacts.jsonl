@@ -1,5 +1,20 @@
-{"id": "contact_01", "name": "Cảnh sát", "phone_number": "113", "type": "police"}
-{"id": "contact_02", "name": "Cứu hỏa", "phone_number": "114", "type": "fire"}
-{"id": "contact_03", "name": "Cứu thương", "phone_number": "115", "type": "hospital"}
-{"id": "contact_04", "name": "Vợ", "phone_number": "0987654321", "type": "family"}
-{"id": "contact_05", "name": "Cứu hộ VinFast", "phone_number": "1900232389", "type": "roadside_assistance"}
+{"id": "contact_01", "name": "Cảnh sát 113", "phone_number": "113", "type": "police"}
+{"id": "contact_02", "name": "Vợ yêu", "phone_number": "0987654321", "type": "family"}
+{"id": "contact_03", "name": "Cứu hỏa 114", "phone_number": "114", "type": "fire"}
+{"id": "contact_04", "name": "Bố mẹ", "phone_number": "0123456789", "type": "family"}
+{"id": "contact_05", "name": "Bệnh viện Bạch Mai", "phone_number": "02438689111", "type": "hospital"}
+{"id": "contact_06", "name": "Tổng đài cứu hộ VinFast", "phone_number": "19006960", "type": "roadside_assistance"}
+{"id": "contact_07", "name": "Bảo hiểm Bảo Việt", "phone_number": "1900558818", "type": "insurance"}
+{"id": "contact_08", "name": "Cứu thương 115", "phone_number": "115", "type": "hospital"}
+{"id": "contact_09", "name": "Thợ sửa xe quen", "phone_number": "0981234567", "type": "mechanic"}
+{"id": "contact_10", "name": "Chồng yêu", "phone_number": "0987654321", "type": "family"}
+{"id": "contact_11", "name": "Bệnh viện Chợ Rẫy", "phone_number": "02838641391", "type": "hospital"}
+{"id": "contact_12", "name": "Tổng đài cứu hộ Toyota", "phone_number": "18006886", "type": "roadside_assistance"}
+{"id": "contact_13", "name": "Bảo hiểm Liberty", "phone_number": "18006969", "type": "insurance"}
+{"id": "contact_14", "name": "Cảnh sát giao thông", "phone_number": "069.4117.999", "type": "police"}
+{"id": "contact_15", "name": "Bệnh viện Nhi Trung ương", "phone_number": "02437737952", "type": "hospital"}
+{"id": "contact_16", "name": "Thợ sửa xe máy", "phone_number": "0987654321", "type": "mechanic"}
+{"id": "contact_17", "name": "Bảo hiểm Prudential", "phone_number": "18006969", "type": "insurance"}
+{"id": "contact_18", "name": "Bệnh viện Đa khoa Tâm Anh", "phone_number": "02437737473", "type": "hospital"}
+{"id": "contact_19", "name": "Tổng đài cứu hộ Honda", "phone_number": "18006969", "type": "roadside_assistance"}
+{"id": "contact_20", "name": "Bảo hiểm BIDV", "phone_number": "19009465", "type": "insurance"}

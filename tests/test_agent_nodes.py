@@ -94,6 +94,10 @@ class TestAgentNodes(unittest.TestCase):
         values = [json.loads(message.content)["set_value"] for message in update["messages"]]
         self.assertEqual(devices, ["temp", "fan"])
         self.assertEqual(values, ["22", "4"])
+        self.assertEqual(
+            [call["args"]["device"] for call in update["executed_tool_calls"]],
+            ["temp", "fan"],
+        )
 
     def test_agent_node_retries_missing_selected_parallel_tool_calls(self):
         class FakeLlm:

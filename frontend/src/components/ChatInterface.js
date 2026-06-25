@@ -116,30 +116,15 @@ function normalizeToolCall(call) {
   };
 }
 
-function getToolCallKey(call) {
-  const args = call.args || {};
-  if (call.name === "climate_control") {
-    return [
-      call.name,
-      normalizeClimateDevice(args.device),
-      args.value,
-      args.position || "all",
-    ].join("|");
-  }
-  return call.id || `${call.name}-${JSON.stringify(args)}`;
+function normalizeToolCalls(toolCalls) {
+  return (toolCalls || []).map((call) => normalizeToolCall(call));
 }
 
-function dedupeToolCalls(toolCalls) {
-  const seen = new Set();
-  const deduped = [];
-  for (const call of toolCalls || []) {
-    const normalizedCall = normalizeToolCall(call);
-    const key = getToolCallKey(normalizedCall);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    deduped.push(normalizedCall);
-  }
-  return deduped;
+function filterVisibleFields(value, fieldVisibility = {}) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value).filter(([key]) => fieldVisibility[key] !== false)
+  );
 }
 
 function normalizeActionClause(clause) {
@@ -188,12 +173,13 @@ function makeToolEvents(data) {
   if (["blocked", "unsupported"].includes(data.status)) return [];
 
   const time = nowLabel();
-  const calls = dedupeToolCalls(data.tool_calls || []);
+  const calls = normalizeToolCalls(data.tool_executions?.length ? data.tool_executions : data.tool_calls || []);
   if (calls.length > 0) {
     return calls.map((call, index) => ({
       id: `${Date.now()}-${call.id || call.name || index}`,
       name: call.name || "(unknown)",
       args: call.args || {},
+      result: call.result || call.data || null,
       status: data.status === "confirmation_required" ? "requires_confirmation" : "called",
       time,
     }));
@@ -211,7 +197,7 @@ function makeToolEvents(data) {
 }
 
 function updateVehicleFromTools(toolCalls, onVehicleStateChange) {
-  for (const call of dedupeToolCalls(toolCalls || [])) {
+  for (const call of normalizeToolCalls(toolCalls || [])) {
     const args = call.args || {};
     if (call.name === "climate_control" && normalizeClimateDevice(args.device) === "temp") {
       onVehicleStateChange({ temp: args.value });
@@ -234,14 +220,33 @@ function makeAgentFlow(message) {
   const retryCount = trace.retry_count || 0;
   const finalStatus = trace.response_status || message.status || "completed";
   const hasMemory = Boolean(message.memoryContext);
+  const inputGuard = trace.input_guard || {
+    decision: message.status === "blocked" ? "unsafe" : "safe",
+    category: null,
+    reason: message.status === "blocked" ? message.content : "Request passed safety guard.",
+  };
+  const decisionOutput = trace.decision_output || {
+    choice: trace.decision || message.decision || null,
+    missing_information: missingInfo,
+    clarification_question: trace.clarification_question || null,
+  };
+  const selectorOutput = trace.selector_output || {
+    status: selectedTools.length ? "SELECTED" : "NO_MATCH",
+    selected_tools: selectedTools,
+  };
+  const outputGuard = trace.output_guard || {
+    decision: finalStatus === "blocked" ? "unsafe" : "safe",
+    category: null,
+    reason: finalStatus === "blocked" ? message.content : "Assistant output passed safety guard.",
+  };
 
   const steps = [
     {
       label: "Input guard",
-      status: message.status === "blocked" ? "Blocked" : "Safe",
-      tone: message.status === "blocked" ? "danger" : "safe",
-      detail: message.status === "blocked" ? message.content : "Request passed safety guard.",
-      json: { status: message.status, content: message.content },
+      status: inputGuard.decision,
+      tone: inputGuard.decision === "unsafe" ? "danger" : "safe",
+      detail: inputGuard.reason,
+      json: inputGuard,
     },
     {
       label: "Memory read",
@@ -252,17 +257,17 @@ function makeAgentFlow(message) {
     },
     {
       label: "Decision",
-      status: trace.decision || message.decision || "-",
-      tone: trace.decision === "ASK_FOLLOW_UP" ? "warning" : "info",
+      status: decisionOutput.choice || "-",
+      tone: decisionOutput.choice === "ASK_FOLLOW_UP" ? "warning" : "info",
       detail: missingInfo.length ? `Missing information: ${formatFlowValue(missingInfo)}` : "No missing information.",
-      json: { decision: trace.decision || message.decision, missing_information: missingInfo },
+      json: decisionOutput,
     },
     {
       label: "Tool selection",
-      status: selectedTools.length ? "Selected" : "No tool",
-      tone: selectedTools.length ? "info" : "muted",
+      status: selectorOutput.status || "NO_MATCH",
+      tone: selectorOutput.status === "AMBIGUOUS" ? "warning" : selectedTools.length ? "info" : "muted",
       detail: selectedTools.length ? formatFlowValue(selectedTools) : "The agent did not select a tool for this turn.",
-      json: { selected_tools: selectedTools },
+      json: selectorOutput,
     },
   ];
 
@@ -283,7 +288,7 @@ function makeAgentFlow(message) {
       tone: "safe",
       detail: toolEvents.map((tool) => `${tool.name}: ${tool.status}`).join("\n"),
       toolEvents,
-      json: toolEvents.map((t) => ({ name: t.name, status: t.status, args: t.args })),
+      json: toolEvents.map((t) => ({ name: t.name, status: t.status, args: t.args, result: t.result })),
     });
   } else if (pendingIntent) {
     steps.push({
@@ -304,6 +309,14 @@ function makeAgentFlow(message) {
       json: message.lastError || { retryCount },
     });
   }
+
+  steps.push({
+    label: "Output guard",
+    status: outputGuard.decision,
+    tone: outputGuard.decision === "unsafe" ? "danger" : "safe",
+    detail: outputGuard.reason,
+    json: outputGuard,
+  });
 
   steps.push({
     label: "Final response",
@@ -400,12 +413,12 @@ function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
                     </div>
                     {tool.args && Object.keys(tool.args).length > 0 && vis.args !== false && (
                       <pre className="ml-7 mt-2.5 max-h-32 overflow-auto rounded-lg border border-slate-100 bg-slate-50/80 p-2 font-mono text-[11px] text-slate-600">
-                        {formatArgs(Object.keys(tool.args).reduce((acc, key) => {
-                          if (vis.argFields?.[key] !== false) {
-                            acc[key] = tool.args[key];
-                          }
-                          return acc;
-                        }, {}))}
+                        {formatArgs(filterVisibleFields(tool.args, vis.argFields))}
+                      </pre>
+                    )}
+                    {tool.result && vis.results !== false && (
+                      <pre className="ml-7 mt-2.5 max-h-44 overflow-auto rounded-lg border border-emerald-100 bg-emerald-50/60 p-2 font-mono text-[11px] text-slate-700">
+                        {JSON.stringify(filterVisibleFields(tool.result, vis.resultFields), null, 2)}
                       </pre>
                     )}
                   </div>
@@ -494,7 +507,7 @@ export default function ChatInterface({
       selectedTools: data.selected_tools || [],
     });
 
-    updateVehicleFromTools(data.tool_calls || [], onVehicleStateChange);
+    updateVehicleFromTools(data.tool_executions?.length ? data.tool_executions : data.tool_calls || [], onVehicleStateChange);
     window.setTimeout(() => inputRef.current?.focus(), 0);
   };
 

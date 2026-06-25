@@ -51,6 +51,7 @@ class ChatResponse(BaseModel):
     decision: Optional[str] = None
     selected_tools: List[str] = Field(default_factory=list)
     tool_calls: List[Dict[str, Any]] = Field(default_factory=list)
+    tool_executions: List[Dict[str, Any]] = Field(default_factory=list)
     confirmation: Optional[Dict[str, Any]] = None
     memory_context: Optional[str] = None
     last_error: Optional[Dict[str, Any]] = None
@@ -68,6 +69,7 @@ def _extract_tool_calls(state: Dict[str, Any]) -> List[Dict[str, Any]]:
 def _to_chat_response(response) -> ChatResponse:
     state = response.state or {}
     selected_tools = state.get("selected_tools_trace") or state.get("selected_tools") or []
+    tool_executions = state.get("executed_tool_calls") or []
     last_error = None
     if state.get("last_error_code") or state.get("last_error_message"):
         last_error = {
@@ -76,7 +78,20 @@ def _to_chat_response(response) -> ChatResponse:
         }
 
     trace = {
+        "input_guard": state.get("input_guard") or {"decision": "safe", "category": None, "reason": "No input guard result recorded."},
         "decision": state.get("decision"),
+        "decision_output": state.get("decision_output")
+        or {
+            "choice": state.get("decision"),
+            "missing_information": state.get("missing_information") or [],
+            "clarification_question": state.get("clarification_question"),
+        },
+        "selector_output": state.get("selector_output")
+        or {
+            "status": state.get("selection_status") or ("SELECTED" if selected_tools else "NO_MATCH"),
+            "selected_tools": selected_tools,
+        },
+        "output_guard": state.get("output_guard") or {"decision": "safe", "category": None, "reason": "No output guard result recorded."},
         "response_status": state.get("response_status") or response.status,
         "selected_tools": selected_tools,
         "missing_information": state.get("missing_information") or [],
@@ -90,7 +105,8 @@ def _to_chat_response(response) -> ChatResponse:
         thread_id=response.thread_id,
         decision=state.get("decision"),
         selected_tools=selected_tools,
-        tool_calls=_extract_tool_calls(state),
+        tool_calls=tool_executions or _extract_tool_calls(state),
+        tool_executions=tool_executions,
         confirmation=response.confirmation,
         memory_context=state.get("memory_context"),
         last_error=last_error,
