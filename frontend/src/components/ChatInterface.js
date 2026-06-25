@@ -241,24 +241,28 @@ function makeAgentFlow(message) {
       status: message.status === "blocked" ? "Blocked" : "Safe",
       tone: message.status === "blocked" ? "danger" : "safe",
       detail: message.status === "blocked" ? message.content : "Request passed safety guard.",
+      json: { status: message.status, content: message.content },
     },
     {
       label: "Memory read",
       status: hasMemory ? "Retrieved" : "No context",
       tone: hasMemory ? "info" : "muted",
       detail: formatMemoryContext(message.memoryContext),
+      json: message.memoryContext ? { memoryContext: message.memoryContext } : null,
     },
     {
       label: "Decision",
       status: trace.decision || message.decision || "-",
       tone: trace.decision === "ASK_FOLLOW_UP" ? "warning" : "info",
       detail: missingInfo.length ? `Missing information: ${formatFlowValue(missingInfo)}` : "No missing information.",
+      json: { decision: trace.decision || message.decision, missing_information: missingInfo },
     },
     {
       label: "Tool selection",
       status: selectedTools.length ? "Selected" : "No tool",
       tone: selectedTools.length ? "info" : "muted",
       detail: selectedTools.length ? formatFlowValue(selectedTools) : "The agent did not select a tool for this turn.",
+      json: { selected_tools: selectedTools },
     },
   ];
 
@@ -268,6 +272,7 @@ function makeAgentFlow(message) {
       status: "Waiting approval",
       tone: "warning",
       detail: formatFlowValue(message.confirmation.tool_calls || message.confirmation),
+      json: message.confirmation,
     });
   }
 
@@ -278,6 +283,7 @@ function makeAgentFlow(message) {
       tone: "safe",
       detail: toolEvents.map((tool) => `${tool.name}: ${tool.status}`).join("\n"),
       toolEvents,
+      json: toolEvents.map((t) => ({ name: t.name, status: t.status, args: t.args })),
     });
   } else if (pendingIntent) {
     steps.push({
@@ -285,6 +291,7 @@ function makeAgentFlow(message) {
       status: "Waiting user",
       tone: "warning",
       detail: formatFlowValue(pendingIntent),
+      json: pendingIntent,
     });
   }
 
@@ -294,6 +301,7 @@ function makeAgentFlow(message) {
       status: message.lastError?.code || `${retryCount} retries`,
       tone: message.lastError ? "danger" : "warning",
       detail: message.lastError?.message || `Retry count: ${retryCount}`,
+      json: message.lastError || { retryCount },
     });
   }
 
@@ -302,6 +310,7 @@ function makeAgentFlow(message) {
     status: finalStatus,
     tone: finalStatus === "failed" || finalStatus === "blocked" ? "danger" : "safe",
     detail: message.content,
+    json: { status: finalStatus, content: message.content },
   });
 
   return steps;
@@ -352,6 +361,14 @@ function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
                         <pre className="ml-7 mt-2.5 max-h-32 overflow-auto whitespace-pre-wrap rounded-lg border border-white/80 bg-white/80 p-2 font-mono text-[11px] leading-5 text-slate-600">
                           {step.detail}
                         </pre>
+                      ) : null}
+                      {step.json ? (
+                        <div className="ml-7 mt-2.5">
+                          <div className="mb-1 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Output JSON</div>
+                          <pre className="max-h-48 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-2 font-mono text-[11px] text-slate-700 shadow-sm">
+                            {JSON.stringify(step.json, null, 2)}
+                          </pre>
+                        </div>
                       ) : null}
                     </div>
                   );

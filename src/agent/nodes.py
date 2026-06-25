@@ -152,6 +152,30 @@ def get_llm(tool_names: List[str] = None, disabled_tools: List[str] = None):
     return llm
 
 
+def _selected_tools_instruction(selected_tools: List[str]) -> SystemMessage:
+    tool_list = ", ".join(selected_tools)
+    return SystemMessage(
+        content=(
+            "Tool selector selected these required capabilities for the current user request: "
+            f"{tool_list}. Emit tool calls for every selected tool that has enough required "
+            "arguments, in the same assistant message when multiple independent actions are "
+            "requested. Do not answer with text after only a subset of selected tools. If any "
+            "selected action is missing required information, ask a follow-up question instead "
+            "of executing only the easier subset."
+        )
+    )
+
+
+def _merge_tool_call_messages(primary: AIMessage, additional: AIMessage) -> AIMessage:
+    merged_calls = list(primary.tool_calls or [])
+    seen_ids = {call.get("id") for call in merged_calls}
+    for call in additional.tool_calls or []:
+        if call.get("id") not in seen_ids:
+            merged_calls.append(call)
+            seen_ids.add(call.get("id"))
+    return AIMessage(content=primary.content or additional.content or "", tool_calls=merged_calls)
+
+
 def input_guard_node(state: AgentState) -> dict:
     last_human = _last_message(state, HumanMessage)
     if last_human is None:
@@ -249,11 +273,34 @@ def agent_node(state: AgentState) -> dict:
         prompt_messages.append(
             SystemMessage(content=f"Yêu cầu đang chờ làm rõ: {state['pending_intent']}")
         )
+    selected_tools = list(state.get("selected_tools", []))
+    if selected_tools:
+        prompt_messages.append(_selected_tools_instruction(selected_tools))
     prompt_messages.extend(messages)
 
     disabled_tools = state.get("disabled_tools", [])
-    llm = get_llm(state.get("selected_tools", []), disabled_tools)
+    llm = get_llm(selected_tools, disabled_tools)
     response = llm.invoke(prompt_messages)
+    if len(selected_tools) > 1 and getattr(response, "tool_calls", None):
+        called_tools = {call.get("name") for call in response.tool_calls}
+        missing_tools = [name for name in selected_tools if name not in called_tools]
+        if missing_tools:
+            retry_messages = list(prompt_messages)
+            insert_at = len(retry_messages) - len(messages) if messages else len(retry_messages)
+            retry_messages.insert(
+                insert_at,
+                SystemMessage(
+                    content=(
+                        "The previous tool planning omitted selected tools: "
+                        f"{', '.join(missing_tools)}. Generate only the missing tool calls "
+                        "that are supported by the user's request. Do not repeat tools already called."
+                    )
+                ),
+            )
+            retry_llm = get_llm(missing_tools, disabled_tools)
+            retry_response = retry_llm.invoke(retry_messages)
+            if getattr(retry_response, "tool_calls", None):
+                response = _merge_tool_call_messages(response, retry_response)
     return {"messages": [response], "pending_intent": None}
 
 

@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 import json
 
@@ -6,7 +7,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 import src.tools.implementations
 from src.agent.decisions import DecisionChoice
-from src.agent.nodes import refinement_node, tool_node
+from src.agent.nodes import agent_node, refinement_node, tool_node
 from src.tools.registry import registry
 
 
@@ -93,6 +94,60 @@ class TestAgentNodes(unittest.TestCase):
         values = [json.loads(message.content)["set_value"] for message in update["messages"]]
         self.assertEqual(devices, ["temp", "fan"])
         self.assertEqual(values, ["22", "4"])
+
+    def test_agent_node_retries_missing_selected_parallel_tool_calls(self):
+        class FakeLlm:
+            def __init__(self, response):
+                self.response = response
+
+            def invoke(self, _messages):
+                return self.response
+
+        first_response = AIMessage(
+            content="",
+            tool_calls=[
+                {
+                    "id": "call-climate",
+                    "name": "climate_control",
+                    "args": {"device": "temp", "value": "24", "position": "all"},
+                }
+            ],
+        )
+        retry_response = AIMessage(
+            content="",
+            tool_calls=[
+                {
+                    "id": "call-seat",
+                    "name": "seat_control",
+                    "args": {"device": "heating", "value": "2", "position": "driver"},
+                },
+                {
+                    "id": "call-media",
+                    "name": "media_control",
+                    "args": {"command": "play", "target": "Lac Troi", "media_type": "music"},
+                },
+            ],
+        )
+
+        with patch(
+            "src.agent.nodes.get_llm",
+            side_effect=[FakeLlm(first_response), FakeLlm(retry_response)],
+        ) as get_llm_mock:
+            update = agent_node(
+                {
+                    "selected_tools": ["climate_control", "seat_control", "media_control"],
+                    "messages": [
+                        HumanMessage(content="Chinh dieu hoa 24 do, bat suoi ghe va mo bai Lac Troi")
+                    ],
+                }
+            )
+
+        tool_calls = update["messages"][0].tool_calls
+        self.assertEqual(
+            [call["name"] for call in tool_calls],
+            ["climate_control", "seat_control", "media_control"],
+        )
+        self.assertEqual(get_llm_mock.call_args_list[1].args[0], ["seat_control", "media_control"])
 
 
 if __name__ == "__main__":

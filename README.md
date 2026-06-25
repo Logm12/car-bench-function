@@ -55,7 +55,7 @@ Runtime đăng ký đúng 19 tool:
 
 ## Cài đặt
 
-Yêu cầu Python 3.10 trở lên.
+Yêu cầu Python 3.10 trở lên. Nếu chạy giao diện web, cần thêm Node.js và npm.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -80,14 +80,54 @@ MEM0_COLLECTION=car_agent_memory
 MEM0_EMBEDDING_DIMS=1024
 ```
 
-## Chạy
+## Chạy project
+
+### Chạy CLI
+
+Chạy hội thoại trực tiếp trong terminal:
 
 ```powershell
 python src/main.py
+```
+
+Chạy kịch bản demo tự động:
+
+```powershell
 python src/main.py --auto
 ```
 
 CLI sẽ yêu cầu xác nhận trước các tool có rủi ro. Chế độ `--auto` không tự phê duyệt các hành động này.
+
+### Chạy backend API
+
+Backend FastAPI mặc định chạy ở `http://localhost:8000`:
+
+```powershell
+python -m uvicorn src.api:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Kiểm tra danh sách tool:
+
+```powershell
+Invoke-RestMethod http://localhost:8000/api/tools
+```
+
+### Chạy frontend
+
+Mở terminal khác và chạy Next.js frontend:
+
+```powershell
+Set-Location frontend
+npm install
+npm run dev
+```
+
+Mở `http://localhost:3000`. Frontend mặc định gọi backend ở `http://localhost:8000`. Nếu backend chạy ở địa chỉ khác, cấu hình:
+
+```powershell
+$env:NEXT_PUBLIC_AGENT_API_BASE="http://localhost:8000"
+npm run dev
+```
 
 ## Kiểm thử
 
