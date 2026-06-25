@@ -79,6 +79,13 @@ const PROCESSING_STEPS = [
   "Output guard",
 ];
 
+const COMPACT_FLOW_STATUSES = new Set([
+  "blocked",
+  "clarification_required",
+  "unsupported",
+  "failed",
+]);
+
 function formatArgs(args) {
   if (!args || Object.keys(args).length === 0) return "No arguments";
   return JSON.stringify(args, null, 2);
@@ -224,6 +231,14 @@ function updateVehicleFromTools(toolCalls, onVehicleStateChange) {
   }
 }
 
+function hasExecutedTool(data) {
+  return Boolean((data.tool_executions || []).length);
+}
+
+function hasVehicleStateToolResult(data) {
+  return normalizeToolCalls(data.tool_executions || []).some((call) => call.result?.vehicle_state);
+}
+
 function makeAgentFlow(message) {
   const trace = message.trace || {};
   const toolEvents = message.toolEvents || [];
@@ -254,6 +269,57 @@ function makeAgentFlow(message) {
     category: null,
     reason: finalStatus === "blocked" ? message.content : "Assistant output passed safety guard.",
   };
+
+  if (COMPACT_FLOW_STATUSES.has(finalStatus)) {
+    if (finalStatus === "blocked") {
+      return [
+        {
+          label: "Input guard",
+          status: inputGuard.decision,
+          tone: "danger",
+          detail: inputGuard.reason || message.content,
+        },
+        {
+          label: "Final response",
+          status: finalStatus,
+          tone: "danger",
+          detail: message.content,
+        },
+      ];
+    }
+
+    if (finalStatus === "clarification_required") {
+      return [
+        {
+          label: "Decision",
+          status: decisionOutput.choice || "ASK_FOLLOW_UP",
+          tone: "warning",
+          detail: decisionOutput.clarification_question || message.content,
+        },
+        {
+          label: "Final response",
+          status: finalStatus,
+          tone: "warning",
+          detail: message.content,
+        },
+      ];
+    }
+
+    return [
+      {
+        label: finalStatus === "unsupported" ? "Decision" : "Error",
+        status: finalStatus === "unsupported" ? (decisionOutput.choice || "NO_MATCH") : (message.lastError?.code || "failed"),
+        tone: finalStatus === "unsupported" ? "muted" : "danger",
+        detail: message.lastError?.message || decisionOutput.reason || message.content,
+      },
+      {
+        label: "Final response",
+        status: finalStatus,
+        tone: finalStatus === "unsupported" ? "muted" : "danger",
+        detail: message.content,
+      },
+    ];
+  }
 
   const steps = [
     {
@@ -581,11 +647,13 @@ export default function ChatInterface({
       decision: data.decision,
       threadId: data.thread_id,
       selectedTools: data.selected_tools || [],
+      message: data.message,
+      hasToolExecution: hasExecutedTool(data),
     });
 
-    if (data.vehicle_state) {
+    if (hasVehicleStateToolResult(data) && data.vehicle_state) {
       onVehicleStateChange(data.vehicle_state);
-    } else {
+    } else if (hasExecutedTool(data)) {
       updateVehicleFromTools(data.tool_executions?.length ? data.tool_executions : data.tool_calls || [], onVehicleStateChange);
     }
     window.setTimeout(() => inputRef.current?.focus(), 0);

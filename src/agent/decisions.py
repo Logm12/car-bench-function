@@ -8,7 +8,7 @@ from typing import Callable, List, Literal, Optional
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict, Field, create_model, model_validator
 
-from src.agent.llm import create_chat_model
+from src.agent.llm import call_llm_factory, create_chat_model
 from src.agent.prompts import DECISION_PROMPT, SELECTOR_PROMPT
 from src.core.config import config
 from src.tools.registry import ToolRegistry, registry
@@ -125,6 +125,7 @@ class DecisionService:
         )
         return self._invoke_with_fallback(
             config.DECISION_MODEL_NAME,
+            "decision",
             When2CallDecision,
             [SystemMessage(content=DECISION_PROMPT), HumanMessage(content=user_prompt)],
             When2CallDecision(
@@ -154,6 +155,7 @@ class DecisionService:
         prompt = f"Registered tools:\n{self._tool_summary(disabled_tools)}\n\nConversation:\n{conversation}"
         result = self._invoke_with_fallback(
             config.SELECTOR_MODEL_NAME,
+            "selector",
             constrained_model,
             [SystemMessage(content=SELECTOR_PROMPT), HumanMessage(content=prompt)],
             constrained_model(
@@ -163,10 +165,10 @@ class DecisionService:
         )
         return ToolSelectionDecision.model_validate(result.model_dump())
 
-    def _invoke_with_fallback(self, model_name, schema, messages, fallback):
+    def _invoke_with_fallback(self, model_name, role, schema, messages, fallback):
         for attempt in range(self.max_model_retries + 1):
             try:
-                llm = self.llm_factory(model_name)
+                llm = call_llm_factory(self.llm_factory, model_name, role=role)
                 structured_llm = llm.with_structured_output(schema, method="function_calling")
                 raw_result = structured_llm.invoke(messages)
                 if isinstance(raw_result, BaseModel):

@@ -186,7 +186,7 @@ def _augment_vehicle_climate_calls(state: AgentState, tool_calls: List[dict]) ->
 
 
 def get_llm(tool_names: List[str] = None, disabled_tools: List[str] = None):
-    llm = create_chat_model(config.MODEL_NAME)
+    llm = create_chat_model(config.MODEL_NAME, role="main")
     if tool_names:
         if disabled_tools:
             tool_names = [t for t in tool_names if t not in disabled_tools]

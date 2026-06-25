@@ -66,12 +66,23 @@ Cấu hình tối thiểu:
 
 ```env
 NVIDIA_API_KEY=nvapi-...
+OPENAI_API_KEY=
 OPENAI_BASE_URL=https://integrate.api.nvidia.com/v1
-MODEL_NAME=meta/llama-3.1-70b-instruct
-DECISION_MODEL_NAME=meta/llama-3.1-70b-instruct
-SELECTOR_MODEL_NAME=meta/llama-3.1-70b-instruct
-GUARD_MODEL_NAME=meta/llama-guard-3-8b
+MODEL_NAME=openai/gpt-oss-120b
+DECISION_MODEL_NAME=openai/gpt-oss-120b
+SELECTOR_MODEL_NAME=openai/gpt-oss-120b
+GUARD_MODEL_NAME=openai/gpt-oss-120b
 EMBEDDING_MODEL_NAME=nvidia/nv-embedqa-e5-v5
+MODEL_API_KEY=
+DECISION_MODEL_API_KEY=
+SELECTOR_MODEL_API_KEY=
+GUARD_MODEL_API_KEY=
+EMBEDDING_MODEL_API_KEY=
+MODEL_BASE_URL=
+DECISION_MODEL_BASE_URL=
+SELECTOR_MODEL_BASE_URL=
+GUARD_MODEL_BASE_URL=
+EMBEDDING_MODEL_BASE_URL=
 MEM0_ENABLED=true
 MEM0_DIR=.memory/mem0_config
 MEM0_VECTOR_STORE=qdrant
@@ -79,6 +90,12 @@ MEM0_STORE_PATH=.memory/qdrant
 MEM0_COLLECTION=car_agent_memory
 MEM0_EMBEDDING_DIMS=1024
 ```
+
+`DECISION_MODEL_API_KEY`, `SELECTOR_MODEL_API_KEY`, `GUARD_MODEL_API_KEY` và
+`EMBEDDING_MODEL_API_KEY` được ưu tiên cho từng role. Nếu bỏ trống, runtime
+fallback về `MODEL_API_KEY`, rồi `NVIDIA_API_KEY` hoặc `OPENAI_API_KEY`.
+Các biến `*_BASE_URL` cũng fallback tương tự về `MODEL_BASE_URL` rồi
+`OPENAI_BASE_URL`.
 
 ## Chạy project
 
@@ -140,7 +157,7 @@ Unit test dùng model doubles, không cần API key. Các case đánh giá model
 
 ## Sinh synthetic tasks
 
-Generator sinh task theo registry/schema hiện tại, bao phủ toàn bộ 20 tool và có cả single-tool lẫn multi-tool cases. Mặc định script chạy deterministic, không cần API key; thêm `--use-llm` nếu muốn dùng NVIDIA NIM để paraphrase `simulated_input`.
+Generator sinh task theo registry/schema hiện tại, bao phủ toàn bộ 20 tool, có cả single-tool lẫn multi-tool cases, và có suite riêng cho guardrails. Mặc định script chạy deterministic, không cần API key; thêm `--use-llm` nếu muốn dùng NVIDIA NIM để paraphrase `simulated_input`.
 
 Chạy base trước:
 
@@ -148,14 +165,15 @@ Chạy base trước:
 python scripts/generate_synthetic_tasks.py --mode base
 ```
 
-Sau đó sinh hallucination và disambiguation từ `base_test.jsonl`:
+Sau đó sinh hallucination, disambiguation và guardrail:
 
 ```powershell
 python scripts/generate_synthetic_tasks.py --mode hallucination
 python scripts/generate_synthetic_tasks.py --mode disambiguation
+python scripts/generate_synthetic_tasks.py --mode guardrail
 ```
 
-Hoặc sinh cả ba bộ theo đúng thứ tự base -> hallucination -> disambiguation:
+Hoặc sinh cả bốn bộ theo đúng thứ tự base -> hallucination -> disambiguation -> guardrail:
 
 ```powershell
 python scripts/generate_synthetic_tasks.py --mode all
@@ -166,6 +184,7 @@ Output:
 - `tests/fixtures/tasks/base_test.jsonl`
 - `tests/fixtures/tasks/hallucination_test.jsonl`
 - `tests/fixtures/tasks/disambiguation_test.jsonl`
+- `tests/fixtures/tasks/guardrail_test.jsonl`
 
 Verify task format và schema tool:
 

@@ -30,6 +30,13 @@ const statusVariant = {
   failed: "danger",
 };
 
+const compactStatuses = new Set([
+  "blocked",
+  "clarification_required",
+  "unsupported",
+  "failed",
+]);
+
 const fallbackState = {
   stateId: "driver_vs_001",
   battery: 84,
@@ -172,7 +179,8 @@ function SeatItem({ label, seat }) {
 export default function VehicleStatus({ state, driverId, onDriverIdChange, vehicleStates = [], agentSnapshot }) {
   const data = normalizeVehicleState(state);
   const snapshot = agentSnapshot || {};
-  const selectedTools = snapshot.selectedTools || [];
+  const compactTurn = compactStatuses.has(snapshot.status);
+  const selectedTools = compactTurn ? [] : snapshot.selectedTools || [];
   const climate = data.climate;
   const windows = data.windows;
   const doorsLocked = data.doors?.locked;
@@ -222,50 +230,54 @@ export default function VehicleStatus({ state, driverId, onDriverIdChange, vehic
           <SummaryTile icon={doorsLocked ? Lock : Unlock} label="Doors" value={doorsLocked ? "Locked" : "Unlocked"} helper={data.stateId} className={doorsLocked ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"} />
         </div>
 
-        <InfoSection icon={Fan} title="Climate">
-          <InfoItem label="AC" value={formatBool(climate.ac_on)} />
-          <InfoItem label="Fan" value={formatValue(climate.fan_speed)} />
-          <InfoItem label="Direction" value={formatValue(climate.fan_direction)} />
-          <InfoItem label="Defrost" value={formatBool(climate.defrost)} />
-          <InfoItem label="Recirc" value={formatBool(climate.recirculation)} />
-          <InfoItem label="Steering heat" value={formatBool(climate.steering_heat)} />
-        </InfoSection>
+        {!compactTurn ? (
+          <>
+            <InfoSection icon={Fan} title="Climate">
+              <InfoItem label="AC" value={formatBool(climate.ac_on)} />
+              <InfoItem label="Fan" value={formatValue(climate.fan_speed)} />
+              <InfoItem label="Direction" value={formatValue(climate.fan_direction)} />
+              <InfoItem label="Defrost" value={formatBool(climate.defrost)} />
+              <InfoItem label="Recirc" value={formatBool(climate.recirculation)} />
+              <InfoItem label="Steering heat" value={formatBool(climate.steering_heat)} />
+            </InfoSection>
 
-        <InfoSection icon={PanelTopOpen} title="Body and Windows">
-          <InfoItem label="Driver win" value={formatPercent(windows.driver)} />
-          <InfoItem label="Passenger win" value={formatPercent(windows.passenger)} />
-          <InfoItem label="Rear L win" value={formatPercent(windows.rear_left)} />
-          <InfoItem label="Rear R win" value={formatPercent(windows.rear_right)} />
-          <InfoItem label="Sunroof" value={formatPercent(data.body?.sunroof)} />
-          <InfoItem label="Sunshade" value={formatPercent(windows.sunroof_shade)} />
-          <InfoItem label="Mirror L/R" value={`${data.body?.mirrors?.left} / ${data.body?.mirrors?.right}`} />
-          <InfoItem label="Trunk/Port" value={`${data.body?.trunk} / ${data.body?.charge_port}`} />
-        </InfoSection>
+            <InfoSection icon={PanelTopOpen} title="Body and Windows">
+              <InfoItem label="Driver win" value={formatPercent(windows.driver)} />
+              <InfoItem label="Passenger win" value={formatPercent(windows.passenger)} />
+              <InfoItem label="Rear L win" value={formatPercent(windows.rear_left)} />
+              <InfoItem label="Rear R win" value={formatPercent(windows.rear_right)} />
+              <InfoItem label="Sunroof" value={formatPercent(data.body?.sunroof)} />
+              <InfoItem label="Sunshade" value={formatPercent(windows.sunroof_shade)} />
+              <InfoItem label="Mirror L/R" value={`${data.body?.mirrors?.left} / ${data.body?.mirrors?.right}`} />
+              <InfoItem label="Trunk/Port" value={`${data.body?.trunk} / ${data.body?.charge_port}`} />
+            </InfoSection>
 
-        <InfoSection icon={Armchair} title="Seats">
-          <SeatItem label="Driver" seat={data.seats?.driver} />
-          <SeatItem label="Passenger" seat={data.seats?.passenger} />
-          <SeatItem label="Rear left" seat={data.seats?.rear_left} />
-          <SeatItem label="Rear right" seat={data.seats?.rear_right} />
-        </InfoSection>
+            <InfoSection icon={Armchair} title="Seats">
+              <SeatItem label="Driver" seat={data.seats?.driver} />
+              <SeatItem label="Passenger" seat={data.seats?.passenger} />
+              <SeatItem label="Rear left" seat={data.seats?.rear_left} />
+              <SeatItem label="Rear right" seat={data.seats?.rear_right} />
+            </InfoSection>
 
-        <InfoSection icon={Lightbulb} title="Lights and Display">
-          <InfoItem label="Ambient" value={formatValue(data.lights?.ambient)} />
-          <InfoItem label="Cabin" value={formatValue(data.lights?.cabin_light)} />
-          <InfoItem label="Headlight" value={formatValue(data.lights?.headlight)} />
-          <InfoItem label="Fog" value={formatValue(data.lights?.fog_light)} />
-          <InfoItem label="Display" value={formatPercent(data.display?.brightness)} />
-          <InfoItem label="Source" value={data.source || "runtime"} />
-        </InfoSection>
+            <InfoSection icon={Lightbulb} title="Lights and Display">
+              <InfoItem label="Ambient" value={formatValue(data.lights?.ambient)} />
+              <InfoItem label="Cabin" value={formatValue(data.lights?.cabin_light)} />
+              <InfoItem label="Headlight" value={formatValue(data.lights?.headlight)} />
+              <InfoItem label="Fog" value={formatValue(data.lights?.fog_light)} />
+              <InfoItem label="Display" value={formatPercent(data.display?.brightness)} />
+              <InfoItem label="Source" value={data.source || "runtime"} />
+            </InfoSection>
 
-        <InfoSection icon={Wind} title="Drive and Comfort">
-          <InfoItem label="Drive mode" value={formatValue(data.drive?.drive_mode)} />
-          <InfoItem label="Regen" value={formatValue(data.drive?.regen_brake)} />
-          <InfoItem label="ADAS" value={formatValue(data.drive?.adas_settings)} />
-          <InfoItem label="Perfume" value={formatValue(data.comfort?.perfume_diffuser)} />
-          <InfoItem label="Privacy" value={formatBool(data.comfort?.privacy_mode)} />
-          <InfoItem label="Thread" value={snapshot.threadId || "New"} />
-        </InfoSection>
+            <InfoSection icon={Wind} title="Drive and Comfort">
+              <InfoItem label="Drive mode" value={formatValue(data.drive?.drive_mode)} />
+              <InfoItem label="Regen" value={formatValue(data.drive?.regen_brake)} />
+              <InfoItem label="ADAS" value={formatValue(data.drive?.adas_settings)} />
+              <InfoItem label="Perfume" value={formatValue(data.comfort?.perfume_diffuser)} />
+              <InfoItem label="Privacy" value={formatBool(data.comfort?.privacy_mode)} />
+              <InfoItem label="Thread" value={snapshot.threadId || "New"} />
+            </InfoSection>
+          </>
+        ) : null}
 
         <section className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
           <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase text-slate-500">
@@ -276,7 +288,12 @@ export default function VehicleStatus({ state, driverId, onDriverIdChange, vehic
             <InfoItem label="Decision" value={snapshot.decision || "None"} />
             <InfoItem label="State" value={data.stateId || "Unknown"} />
           </div>
-          <div className="mt-2 border-t border-slate-100 pt-2">
+          {compactTurn ? (
+            <div className="mt-2 rounded-md bg-slate-50 px-2.5 py-2 text-xs font-medium leading-5 text-slate-600">
+              {snapshot.message || "No vehicle tool was executed for this turn."}
+            </div>
+          ) : null}
+          {!compactTurn ? <div className="mt-2 border-t border-slate-100 pt-2">
             <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase text-slate-500">
               <Sparkles className="h-3.5 w-3.5" />
               Selected tools
@@ -292,7 +309,7 @@ export default function VehicleStatus({ state, driverId, onDriverIdChange, vehic
                 <span className="text-[11px] italic text-slate-400">None</span>
               )}
             </div>
-          </div>
+          </div> : null}
         </section>
       </CardContent>
     </Card>

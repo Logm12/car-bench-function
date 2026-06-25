@@ -128,7 +128,8 @@ class MemoryService:
         except ImportError as exc:
             raise RuntimeError("Install mem0ai to enable long-term memory") from exc
 
-        if "nvidia" in config.OPENAI_BASE_URL.lower() or config.EMBEDDING_MODEL_NAME.startswith("nvidia/"):
+        embedding_base_url = config.base_url_for_role("embedding")
+        if "nvidia" in embedding_base_url.lower() or config.EMBEDDING_MODEL_NAME.startswith("nvidia/"):
             EmbedderFactory.provider_to_class["openai"] = "src.agent.memory.NvidiaOpenAIEmbedding"
         mem0_warning_filter = _DropNoisyMem0Warning()
         logging.getLogger("mem0.memory.main").addFilter(mem0_warning_filter)
@@ -139,16 +140,16 @@ class MemoryService:
                 "provider": "openai",
                 "config": {
                     "model": config.MODEL_NAME,
-                    "api_key": config.NVIDIA_API_KEY,
-                    "openai_base_url": config.OPENAI_BASE_URL,
+                    "api_key": config.api_key_for_role("main"),
+                    "openai_base_url": config.base_url_for_role("main"),
                 },
             },
             "embedder": {
                 "provider": "openai",
                 "config": {
                     "model": config.EMBEDDING_MODEL_NAME,
-                    "api_key": config.NVIDIA_API_KEY,
-                    "openai_base_url": config.OPENAI_BASE_URL,
+                    "api_key": config.api_key_for_role("embedding"),
+                    "openai_base_url": embedding_base_url,
                 },
             },
             "vector_store": MemoryService._vector_store_config(),

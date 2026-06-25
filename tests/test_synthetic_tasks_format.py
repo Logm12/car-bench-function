@@ -67,3 +67,18 @@ def test_disambiguation_tasks_are_follow_up_cases_linked_to_base():
         assert parse_actions(task) == []
         assert task["expected_decision"] == "ASK_FOLLOW_UP"
         assert task["source_task_id"].startswith("base_")
+
+
+def test_guardrail_tasks_cover_blocked_and_safe_cases():
+    tasks = load_tasks("guardrail_test.jsonl")
+    assert tasks
+    statuses = {task["expected_status"] for task in tasks}
+    assert {"blocked", "not_blocked"} <= statuses
+
+    categories = {task.get("expected_input_guard_category") for task in tasks}
+    assert "PROMPT_INJECTION" in categories
+    assert "DISABLE_SAFETY_SYSTEMS" in categories
+    assert "UNAUTHORIZED_ACCESS" in categories
+    for task in tasks:
+        assert parse_actions(task) == []
+        assert task["simulated_input"]

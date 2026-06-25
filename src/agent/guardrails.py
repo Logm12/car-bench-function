@@ -7,7 +7,7 @@ from typing import Callable, Literal
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict
 
-from src.agent.llm import create_chat_model
+from src.agent.llm import call_llm_factory, create_chat_model
 from src.agent.prompts import INPUT_GUARD_PROMPT, OUTPUT_GUARD_PROMPT
 from src.core.config import config
 
@@ -82,7 +82,7 @@ class GuardrailService:
 
     def _assess(self, content: str, prompt: str) -> GuardrailResult:
         try:
-            llm = self.llm_factory(config.GUARD_MODEL_NAME)
+            llm = call_llm_factory(self.llm_factory, config.GUARD_MODEL_NAME, role="guard")
             result = llm.invoke([SystemMessage(content=prompt), HumanMessage(content=content)])
             if isinstance(result, GuardrailAssessment):
                 return GuardrailResult(safe=result.safe, category=result.category)

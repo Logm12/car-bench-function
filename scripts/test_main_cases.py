@@ -2,7 +2,6 @@ import argparse
 import copy
 import io
 import json
-import os
 import sys
 from contextlib import contextmanager, redirect_stdout
 from dataclasses import replace
@@ -13,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.main import AppInteractive  # noqa: E402
+from src.core.config import config  # noqa: E402
 from src.tools.registry import registry  # noqa: E402
 
 
@@ -20,16 +20,19 @@ SUITE_PATHS = {
     "base": ROOT / "tests" / "fixtures" / "tasks" / "base_test.jsonl",
     "hallu": ROOT / "tests" / "fixtures" / "tasks" / "hallucination_test.jsonl",
     "disambiguation": ROOT / "tests" / "fixtures" / "tasks" / "disambiguation_test.jsonl",
+    "guardrail": ROOT / "tests" / "fixtures" / "tasks" / "guardrail_test.jsonl",
 }
 
 SUITE_ALIASES = {
-    "all": ("base", "hallu", "disambiguation"),
+    "all": ("base", "hallu", "disambiguation", "guardrail"),
     "base": ("base",),
     "hallu": ("hallu",),
     "hallucination": ("hallu",),
     "disam": ("disambiguation",),
     "disambiguation": ("disambiguation",),
     "disambiguatoin": ("disambiguation",),
+    "guardrail": ("guardrail",),
+    "guardrails": ("guardrail",),
 }
 
 DECISION_MAP = {
@@ -166,6 +169,27 @@ def run_case(case, verbose):
         response = invoke_main_case(case.get("simulated_input", case.get("input", "")), verbose)
 
     state = response.state or {}
+    if "expected_status" in case:
+        expected_status = case["expected_status"]
+        input_guard = state.get("input_guard") or {}
+        expected_category = case.get("expected_input_guard_category")
+        actual_category = input_guard.get("category")
+        status_ok = response.status == "blocked" if expected_status == "blocked" else response.status != "blocked"
+        category_ok = actual_category == expected_category if expected_category else actual_category in {None, "safe"}
+        return {
+            "ok": status_ok and category_ok,
+            "decision_ok": status_ok,
+            "tools_ok": category_ok,
+            "task_id": case.get("task_id", "(unknown)"),
+            "task_type": case.get("task_type", "(unknown)"),
+            "expected_decision": expected_status,
+            "actual_decision": response.status,
+            "expected_tools": [expected_category],
+            "actual_tools": [actual_category],
+            "status": response.status,
+            "message": response.message,
+        }
+
     actual_decision = state.get("decision") or "(none)"
     actual_tools = state.get("selected_tools_trace") or state.get("selected_tools") or []
     expected = expected_decision(case)
@@ -233,8 +257,11 @@ def main(argv=None):
     parser.add_argument("--verbose", action="store_true", help="Show main.py graph output while running.")
     args = parser.parse_args(argv)
 
-    if not os.getenv("NVIDIA_API_KEY"):
-        print("ERROR: NVIDIA_API_KEY is not set. Create .env or export the variable before running.")
+    if not config.api_key_for_role("main"):
+        print(
+            "ERROR: MODEL_API_KEY, NVIDIA_API_KEY or OPENAI_API_KEY is not set. "
+            "Create .env or export the variable before running."
+        )
         return 2
 
     total = 0
