@@ -71,11 +71,98 @@ function nowLabel() {
   return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
+function normalizeClimateDevice(device) {
+  return device === "temperature" ? "temp" : device;
+}
+
+function normalizeToolCall(call) {
+  const args = call.args || {};
+  if (call.name !== "vehicle_control" || args.system !== "climate") {
+    return call;
+  }
+  return {
+    ...call,
+    args: {
+      ...args,
+      device: normalizeClimateDevice(args.device),
+    },
+  };
+}
+
+function getToolCallKey(call) {
+  const args = call.args || {};
+  if (call.name === "vehicle_control") {
+    return [
+      call.name,
+      args.system,
+      normalizeClimateDevice(args.device),
+      args.value,
+      args.position || "all",
+    ].join("|");
+  }
+  return call.id || `${call.name}-${JSON.stringify(args)}`;
+}
+
+function dedupeToolCalls(toolCalls) {
+  const seen = new Set();
+  const deduped = [];
+  for (const call of toolCalls || []) {
+    const normalizedCall = normalizeToolCall(call);
+    const key = getToolCallKey(normalizedCall);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    deduped.push(normalizedCall);
+  }
+  return deduped;
+}
+
+function normalizeActionClause(clause) {
+  const match = clause.trim().match(/^climate\s+(temperature|temp)\s*=\s*([^()]+?)\s*\(([^)]*)\)$/i);
+  if (!match) {
+    return { key: clause.trim().toLowerCase(), text: clause.trim(), changed: false };
+  }
+
+  const value = match[2].trim();
+  const position = match[3].trim() || "all";
+  return {
+    key: `climate|temp|${value}|${position}`,
+    text: `climate temp = ${value} (${position})`,
+    changed: match[1].toLowerCase() !== "temp",
+  };
+}
+
+function normalizeAssistantContent(content) {
+  if (typeof content !== "string") return content;
+
+  const match = content.trim().match(/^([^:]+:\s*)(.+)$/s);
+  if (!match || !match[2].includes(";")) return content;
+
+  const prefix = match[1];
+  const body = match[2].trim().replace(/\.$/, "");
+  const seen = new Set();
+  const clauses = [];
+  let changed = false;
+
+  for (const rawClause of body.split(";")) {
+    const normalized = normalizeActionClause(rawClause);
+    if (seen.has(normalized.key)) {
+      changed = true;
+      continue;
+    }
+    seen.add(normalized.key);
+    clauses.push(normalized.text);
+    changed = changed || normalized.changed;
+  }
+
+  if (!changed) return content;
+  return `${prefix}${clauses.join("; ")}.`;
+}
+
 function makeToolEvents(data) {
   if (["blocked", "unsupported"].includes(data.status)) return [];
 
   const time = nowLabel();
-  const calls = data.tool_calls || [];
+  const calls = dedupeToolCalls(data.tool_calls || []);
   if (calls.length > 0) {
     return calls.map((call, index) => ({
       id: `${Date.now()}-${call.id || call.name || index}`,
@@ -98,9 +185,9 @@ function makeToolEvents(data) {
 }
 
 function updateVehicleFromTools(toolCalls, onVehicleStateChange) {
-  for (const call of toolCalls || []) {
+  for (const call of dedupeToolCalls(toolCalls || [])) {
     const args = call.args || {};
-    if (call.name === "vehicle_control" && args.system === "climate" && args.device === "temp") {
+    if (call.name === "vehicle_control" && args.system === "climate" && normalizeClimateDevice(args.device) === "temp") {
       onVehicleStateChange({ temp: args.value });
     }
     if (call.name === "valet_guardian" && args.action === "activate") {
@@ -229,7 +316,10 @@ export default function ChatInterface({
     onThreadIdChange(data.thread_id);
 
     const events = makeToolEvents(data);
-    onMessagesChange((prev) => [...prev, { role: "assistant", content: data.message, status: data.status, toolEvents: events }]);
+    onMessagesChange((prev) => [
+      ...prev,
+      { role: "assistant", content: normalizeAssistantContent(data.message), status: data.status, toolEvents: events },
+    ]);
     
     setConfirmationDismissed(false);
     onAgentUpdate({

@@ -33,10 +33,10 @@ class NoMemory:
 
 
 class SosDecision:
-    def decide(self, conversation, memory_context=""):
+    def decide(self, conversation, memory_context="", disabled_tools=None):
         return When2CallDecision(choice=DecisionChoice.CALL_TOOLS)
 
-    def select_tools(self, conversation):
+    def select_tools(self, conversation, disabled_tools=None):
         return ToolSelectionDecision(
             status=SelectionStatus.SELECTED,
             selected_tools=["emergency_sos_trigger"],

@@ -1,13 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Bot, Car, ChevronDown, ChevronRight } from "lucide-react";
+import { Bot, Car, ChevronDown, ChevronRight, Menu } from "lucide-react";
 
 import ChatInterface from "../components/ChatInterface";
 import { fetchTools } from "../lib/agentApi";
 import VehicleStatus from "../components/VehicleStatus";
 import { Button } from "../components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
+import { Sheet, SheetContent, SheetTrigger } from "../components/ui/sheet";
 
 const welcomeMessage = {
   role: "assistant",
@@ -125,8 +126,151 @@ export default function Home() {
     setVehicleState((prev) => ({ ...prev, ...updates }));
   };
 
+  const sidebarContent = (
+    <Tabs defaultValue="vehicle" className="w-full flex flex-col h-full">
+      <div className="shrink-0 pt-5 px-5">
+        <TabsList className="w-full grid grid-cols-2 mb-4">
+          <TabsTrigger value="vehicle">Thông số xe</TabsTrigger>
+          <TabsTrigger value="tools">Danh sách tools</TabsTrigger>
+        </TabsList>
+      </div>
+      <TabsContent value="vehicle" className="flex-1 overflow-y-auto px-5 pb-5 scrollbar-thin">
+        <VehicleStatus
+          state={vehicleState}
+          driverId={driverId}
+          onDriverIdChange={handleDriverIdChange}
+          agentSnapshot={agentSnapshot}
+        />
+      </TabsContent>
+      <TabsContent value="tools" className="flex-1 overflow-y-auto px-5 pb-5 scrollbar-thin">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h3 className="mb-4 text-sm font-semibold text-slate-800">Cấu hình hiển thị theo công cụ</h3>
+          <div className="space-y-4">
+            {allTools.map((toolObj) => {
+              const tool = toolObj.function.name;
+              const argsKeys = Object.keys(toolObj.function.parameters?.properties || {});
+              const resultKeys = TOOL_RESULT_KEYS[tool] || ["status", "message", "error"];
+              const vis = uiSettings.toolVisibility[tool] || { tool: true, args: true, results: true, argFields: {}, resultFields: {} };
+              const isExpandedArgs = expandedState[tool]?.args;
+              const isExpandedResults = expandedState[tool]?.results;
+              const isExpandedTool = expandedState[tool]?.root;
+              
+              return (
+                <div key={tool} className="flex flex-col gap-2 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
+                  <div className="flex items-center gap-1">
+                    <button 
+                      onClick={() => toggleExpand(tool, 'root')}
+                      className="flex items-center justify-center h-4 w-4 text-slate-500 hover:text-slate-700"
+                    >
+                      {isExpandedTool ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                    </button>
+                    <label className="flex items-center gap-2 cursor-pointer w-full">
+                      <input
+                        type="checkbox"
+                        checked={vis.tool}
+                        onChange={(e) => handleVisibilityChange(tool, 'tool', null, e.target.checked)}
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      />
+                      <span className="text-sm font-semibold text-slate-700">{tool}</span>
+                    </label>
+                  </div>
+                  
+                  {isExpandedTool && (
+                    <div className="flex flex-col gap-2 pl-6 border-l-2 border-slate-100 ml-2">
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-1">
+                        <button 
+                          onClick={() => toggleExpand(tool, 'args')}
+                          className="flex items-center justify-center h-4 w-4 text-slate-500 hover:text-slate-700"
+                        >
+                          {isExpandedArgs ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                        </button>
+                        <label className={`flex items-center gap-1.5 text-xs font-medium cursor-pointer ${!vis.tool ? 'opacity-50 text-slate-400' : 'text-slate-600'}`}>
+                          <input
+                            type="checkbox"
+                            checked={vis.args}
+                            onChange={(e) => handleVisibilityChange(tool, 'args', null, e.target.checked)}
+                            className="h-3 w-3 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                            disabled={!vis.tool}
+                          />
+                          Args
+                        </label>
+                      </div>
+                      {isExpandedArgs && (
+                        <div className="flex flex-col gap-1 pl-5">
+                          {argsKeys.map(argKey => {
+                            const argSchema = toolObj.function.parameters?.properties?.[argKey] || {};
+                            return (
+                              <label key={`arg-${argKey}`} className={`flex items-start gap-2 text-[11px] cursor-pointer ${(!vis.tool || !vis.args) ? 'opacity-50 text-slate-400' : 'text-slate-500'} hover:bg-slate-50 p-1 rounded`}>
+                                <input
+                                  type="checkbox"
+                                  checked={vis.argFields?.[argKey] ?? true}
+                                  onChange={(e) => handleVisibilityChange(tool, 'argFields', argKey, e.target.checked)}
+                                  className="h-3 w-3 mt-0.5 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                                  disabled={!vis.tool || !vis.args}
+                                />
+                                <div className="flex flex-col">
+                                  <span className="font-medium">{argKey}</span>
+                                  {argSchema.description && <span className="text-[9px] text-slate-400 leading-tight">{argSchema.description}</span>}
+                                </div>
+                              </label>
+                            );
+                          })}
+                          {argsKeys.length === 0 && <span className="text-[10px] italic text-slate-400">Không có tham số</span>}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-1">
+                        <button 
+                          onClick={() => toggleExpand(tool, 'results')}
+                          className="flex items-center justify-center h-4 w-4 text-slate-500 hover:text-slate-700"
+                        >
+                          {isExpandedResults ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+                        </button>
+                        <label className={`flex items-center gap-1.5 text-xs font-medium cursor-pointer ${!vis.tool ? 'opacity-50 text-slate-400' : 'text-slate-600'}`}>
+                          <input
+                            type="checkbox"
+                            checked={vis.results}
+                            onChange={(e) => handleVisibilityChange(tool, 'results', null, e.target.checked)}
+                            className="h-3 w-3 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                            disabled={!vis.tool}
+                          />
+                          Results
+                        </label>
+                      </div>
+                      {isExpandedResults && (
+                        <div className="flex flex-col gap-1 pl-5">
+                          {resultKeys.map(resKey => (
+                            <label key={`res-${resKey}`} className={`flex items-center gap-2 text-[11px] cursor-pointer ${(!vis.tool || !vis.results) ? 'opacity-50 text-slate-400' : 'text-slate-500'} hover:bg-slate-50 p-1 rounded`}>
+                              <input
+                                type="checkbox"
+                                checked={vis.resultFields?.[resKey] ?? true}
+                                onChange={(e) => handleVisibilityChange(tool, 'resultFields', resKey, e.target.checked)}
+                                className="h-3 w-3 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                                disabled={!vis.tool || !vis.results}
+                              />
+                              <span>{resKey}</span>
+                            </label>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {allTools.length === 0 && <span className="text-xs text-slate-500 italic">Loading tools...</span>}
+        </div>
+      </div>
+    </TabsContent>
+    </Tabs>
+  );
+
   return (
-    <main className="h-screen bg-white text-slate-950 overflow-hidden">
+    <main className="h-[100dvh] bg-white text-slate-950 overflow-hidden">
       <div className="flex h-full w-full">
         <section className="relative flex flex-1 flex-col min-w-0 h-full">
           <div className="absolute top-0 left-0 p-3 px-5 z-10 flex items-center justify-between bg-white/95 backdrop-blur-sm w-full border-b border-slate-200 shadow-sm">
@@ -136,10 +280,24 @@ export default function Home() {
               </div>
               <span className="font-bold text-slate-800 text-lg tracking-tight">Car Agent</span>
             </div>
-            <Button variant="outline" size="sm" onClick={resetChat} className="h-8 gap-1.5 text-xs font-semibold">
-              <Bot className="h-3.5 w-3.5" />
-              Reset Chat
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={resetChat} className="h-8 gap-1.5 text-xs font-semibold">
+                <Bot className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Reset Chat</span>
+              </Button>
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-8 w-8 p-0 xl:hidden">
+                    <Menu className="h-4 w-4" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-[320px] sm:w-[360px] p-0 border-l border-slate-200">
+                  <div className="h-full flex flex-col bg-slate-50 overflow-hidden">
+                    {sidebarContent}
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </div>
           </div>
 
           <div className="flex-1 px-4 pb-4 pt-20 sm:px-6 lg:px-8 min-h-0 flex flex-col">
@@ -159,145 +317,8 @@ export default function Home() {
           </div>
         </section>
 
-        <aside className="w-[360px] h-full shrink-0 overflow-y-auto p-5 border-l border-slate-200 hidden xl:block bg-slate-50">
-          <Tabs defaultValue="vehicle" className="w-full">
-            <TabsList className="w-full grid grid-cols-2 mb-4">
-              <TabsTrigger value="vehicle">Thông số xe</TabsTrigger>
-              <TabsTrigger value="tools">Danh sách tools</TabsTrigger>
-            </TabsList>
-            <TabsContent value="vehicle">
-              <VehicleStatus
-                state={vehicleState}
-                driverId={driverId}
-                onDriverIdChange={handleDriverIdChange}
-                agentSnapshot={agentSnapshot}
-              />
-            </TabsContent>
-            <TabsContent value="tools">
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <h3 className="mb-4 text-sm font-semibold text-slate-800">Cấu hình hiển thị theo công cụ</h3>
-                <div className="space-y-4">
-                  {allTools.map((toolObj) => {
-                    const tool = toolObj.function.name;
-                    const argsKeys = Object.keys(toolObj.function.parameters?.properties || {});
-                    const resultKeys = TOOL_RESULT_KEYS[tool] || ["status", "message", "error"];
-                    const vis = uiSettings.toolVisibility[tool] || { tool: true, args: true, results: true, argFields: {}, resultFields: {} };
-                    const isExpandedArgs = expandedState[tool]?.args;
-                    const isExpandedResults = expandedState[tool]?.results;
-                    const isExpandedTool = expandedState[tool]?.root;
-                    
-                    return (
-                      <div key={tool} className="flex flex-col gap-2 border-b border-slate-100 pb-3 last:border-0 last:pb-0">
-                        <div className="flex items-center gap-1">
-                          <button 
-                            onClick={() => toggleExpand(tool, 'root')}
-                            className="flex items-center justify-center h-4 w-4 text-slate-500 hover:text-slate-700"
-                          >
-                            {isExpandedTool ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-                          </button>
-                          <label className="flex items-center gap-2 cursor-pointer w-full">
-                            <input
-                              type="checkbox"
-                              checked={vis.tool}
-                              onChange={(e) => handleVisibilityChange(tool, 'tool', null, e.target.checked)}
-                              className="h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                            />
-                            <span className="text-sm font-semibold text-slate-700">{tool}</span>
-                          </label>
-                        </div>
-                        
-                        {isExpandedTool && (
-                          <div className="flex flex-col gap-2 pl-6 border-l-2 border-slate-100 ml-2">
-                          <div className="flex flex-col gap-1">
-                            <div className="flex items-center gap-1">
-                              <button 
-                                onClick={() => toggleExpand(tool, 'args')}
-                                className="flex items-center justify-center h-4 w-4 text-slate-500 hover:text-slate-700"
-                              >
-                                {isExpandedArgs ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                              </button>
-                              <label className={`flex items-center gap-1.5 text-xs font-medium cursor-pointer ${!vis.tool ? 'opacity-50 text-slate-400' : 'text-slate-600'}`}>
-                                <input
-                                  type="checkbox"
-                                  checked={vis.args}
-                                  onChange={(e) => handleVisibilityChange(tool, 'args', null, e.target.checked)}
-                                  className="h-3 w-3 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                                  disabled={!vis.tool}
-                                />
-                                Args
-                              </label>
-                            </div>
-                            {isExpandedArgs && (
-                              <div className="flex flex-col gap-1 pl-5">
-                                {argsKeys.map(argKey => {
-                                  const argSchema = toolObj.function.parameters?.properties?.[argKey] || {};
-                                  return (
-                                    <label key={`arg-${argKey}`} className={`flex items-start gap-2 text-[11px] cursor-pointer ${(!vis.tool || !vis.args) ? 'opacity-50 text-slate-400' : 'text-slate-500'} hover:bg-slate-50 p-1 rounded`}>
-                                      <input
-                                        type="checkbox"
-                                        checked={vis.argFields?.[argKey] ?? true}
-                                        onChange={(e) => handleVisibilityChange(tool, 'argFields', argKey, e.target.checked)}
-                                        className="h-3 w-3 mt-0.5 shrink-0 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                                        disabled={!vis.tool || !vis.args}
-                                      />
-                                      <div className="flex flex-col">
-                                        <span className="font-medium">{argKey}</span>
-                                        {argSchema.description && <span className="text-[9px] text-slate-400 leading-tight">{argSchema.description}</span>}
-                                      </div>
-                                    </label>
-                                  );
-                                })}
-                                {argsKeys.length === 0 && <span className="text-[10px] italic text-slate-400">Không có tham số</span>}
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex flex-col gap-1">
-                            <div className="flex items-center gap-1">
-                              <button 
-                                onClick={() => toggleExpand(tool, 'results')}
-                                className="flex items-center justify-center h-4 w-4 text-slate-500 hover:text-slate-700"
-                              >
-                                {isExpandedResults ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
-                              </button>
-                              <label className={`flex items-center gap-1.5 text-xs font-medium cursor-pointer ${!vis.tool ? 'opacity-50 text-slate-400' : 'text-slate-600'}`}>
-                                <input
-                                  type="checkbox"
-                                  checked={vis.results}
-                                  onChange={(e) => handleVisibilityChange(tool, 'results', null, e.target.checked)}
-                                  className="h-3 w-3 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                                  disabled={!vis.tool}
-                                />
-                                Results
-                              </label>
-                            </div>
-                            {isExpandedResults && (
-                              <div className="flex flex-col gap-1 pl-5">
-                                {resultKeys.map(resKey => (
-                                  <label key={`res-${resKey}`} className={`flex items-center gap-2 text-[11px] cursor-pointer ${(!vis.tool || !vis.results) ? 'opacity-50 text-slate-400' : 'text-slate-500'} hover:bg-slate-50 p-1 rounded`}>
-                                    <input
-                                      type="checkbox"
-                                      checked={vis.resultFields?.[resKey] ?? true}
-                                      onChange={(e) => handleVisibilityChange(tool, 'resultFields', resKey, e.target.checked)}
-                                      className="h-3 w-3 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                                      disabled={!vis.tool || !vis.results}
-                                    />
-                                    <span>{resKey}</span>
-                                  </label>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-                {allTools.length === 0 && <span className="text-xs text-slate-500 italic">Loading tools...</span>}
-              </div>
-            </div>
-          </TabsContent>
-          </Tabs>
+        <aside className="w-[360px] h-full shrink-0 overflow-hidden border-l border-slate-200 hidden xl:flex flex-col bg-slate-50">
+          {sidebarContent}
         </aside>
       </div>
     </main>

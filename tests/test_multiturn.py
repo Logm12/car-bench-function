@@ -35,7 +35,7 @@ class MultiTurnDecision:
     def __init__(self):
         self.calls = 0
 
-    def decide(self, conversation, memory_context=""):
+    def decide(self, conversation, memory_context="", disabled_tools=None):
         self.calls += 1
         if self.calls == 1:
             return When2CallDecision(
@@ -45,7 +45,7 @@ class MultiTurnDecision:
             )
         return When2CallDecision(choice=DecisionChoice.CALL_TOOLS)
 
-    def select_tools(self, conversation):
+    def select_tools(self, conversation, disabled_tools=None):
         return ToolSelectionDecision(
             status=SelectionStatus.SELECTED,
             selected_tools=["charging_reservation_system"],

@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+import logging
 from typing import Any, Dict, Optional, List
 from uuid import uuid4
 
@@ -7,6 +8,8 @@ from langgraph.types import Command
 
 import src.tools.implementations  # Trigger built-in tool registration.
 from src.agent.graph import agent_app
+
+logger = logging.getLogger("AgentConnector")
 
 
 @dataclass
@@ -51,6 +54,7 @@ class AgentConnector:
             result = self.graph.invoke(state, config=self._config(thread_id))
             return self._to_response(result, thread_id)
         except Exception as exc:
+            logger.exception("Agent invocation failed | thread_id=%s", thread_id)
             return AgentResponse(status="failed", message=str(exc), thread_id=thread_id)
 
     def resume(self, approved: bool, thread_id: str) -> AgentResponse:
@@ -61,6 +65,7 @@ class AgentConnector:
             )
             return self._to_response(result, thread_id)
         except Exception as exc:
+            logger.exception("Agent resume failed | thread_id=%s", thread_id)
             return AgentResponse(status="failed", message=str(exc), thread_id=thread_id)
 
     @staticmethod

@@ -178,7 +178,9 @@ def decision_node(state: AgentState) -> dict:
     decision = decision_service.decide(conversation, memory_context, disabled_tools)
     logger.info("Decision: %s", decision.choice.value)
     
-    return {"missing_information": decision.missing_information,
+    return {
+        "decision": decision.choice.value,
+        "missing_information": decision.missing_information,
         "clarification_question": decision.clarification_question,
         "selected_tools": [],
     }
