@@ -11,12 +11,14 @@ from src.agent.decisions import (
 class FakeStructuredLlm:
     def __init__(self, responses):
         self.responses = list(responses)
+        self.messages = None
 
     def with_structured_output(self, schema, method=None):
         self.schema = schema
         return self
 
     def invoke(self, messages):
+        self.messages = messages
         if not self.responses:
             raise RuntimeError("no fake response")
         return self.responses.pop(0)
@@ -99,6 +101,14 @@ class TestDecisionService(unittest.TestCase):
         service = DecisionService(llm_factory=lambda model: fake)
         result = service.decide("USER: Chào buổi sáng, bật điều hòa 22 độ")
         self.assertEqual(result.choice, DecisionChoice.CALL_TOOLS)
+
+    def test_decision_prompt_includes_required_tool_parameters(self):
+        fake = FakeStructuredLlm([{"choice": DecisionChoice.ASK_FOLLOW_UP.value}])
+        service = DecisionService(llm_factory=lambda model: fake)
+        service.decide("USER: Dan duong den Da Lat")
+        user_prompt = fake.messages[-1].content
+        self.assertIn("navigation_route_planner", user_prompt)
+        self.assertIn("Required parameters: dest_lat, dest_lng.", user_prompt)
 
 
 if __name__ == "__main__":

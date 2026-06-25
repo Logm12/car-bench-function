@@ -1,0 +1,5 @@
+{"id": "contact_01", "name": "Cảnh sát", "phone_number": "113", "type": "police"}
+{"id": "contact_02", "name": "Cứu hỏa", "phone_number": "114", "type": "fire"}
+{"id": "contact_03", "name": "Cứu thương", "phone_number": "115", "type": "hospital"}
+{"id": "contact_04", "name": "Vợ", "phone_number": "0987654321", "type": "family"}
+{"id": "contact_05", "name": "Cứu hộ VinFast", "phone_number": "1900232389", "type": "roadside_assistance"}

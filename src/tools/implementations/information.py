@@ -5,6 +5,7 @@ from src.tools.models import (
     WebSearchArgs,
     build_tool_schema,
 )
+from src.utils.mock_loader import find_mock_item
 
 WEATHER_ASSISTANT_SCHEMA = build_tool_schema(
     "weather_assistant",
@@ -25,6 +26,20 @@ VEHICLE_TROUBLESHOOTER_KB_SCHEMA = build_tool_schema(
 # Implementations
 @register_tool(WEATHER_ASSISTANT_SCHEMA, schema_model=WeatherAssistantArgs, concurrency_key="information")
 def weather_assistant(location: str = "Hanoi", date: str = "today", lat: float = None, lon: float = None) -> dict:
+    weather_data = find_mock_item("information", "weather.jsonl", city=location)
+    
+    if weather_data:
+        temp = weather_data.get("temperature", 30)
+        condition = weather_data.get("condition", "Unknown")
+        return {
+            "status": "success",
+            "location": location,
+            "date": date,
+            "temperature_c": temp,
+            "condition": condition,
+            "message": f"Weather in '{location}' for {date} is {temp}°C, {condition}."
+        }
+    
     return {
         "status": "success",
         "location": location,
@@ -60,13 +75,18 @@ def web_search(query: str, category: str = "general", recency_filter: str = "wee
     concurrency_key="information",
 )
 def vehicle_troubleshooter_kb(query: str, affected_area: str = None, error_code: str = None) -> dict:
-    solutions = {
-        "battery": "Đảm bảo cắm sạc chắc chắn. Kiểm tra nhiệt độ pin trên taplo. Nếu lỗi lặp lại, sạc ở mức công suất thấp hơn.",
-        "tires": "Kiểm tra áp suất lốp trực tiếp. Lốp tiêu chuẩn có áp suất 2.4 - 2.6 bar. Đến trung tâm dịch vụ gần nhất nếu lốp rách.",
-        "infotainment": "Khởi động lại màn hình bằng cách giữ nút Volume trong 10 giây."
-    }
+    kb_data = find_mock_item("information", "troubleshoot_kb.jsonl", issue=query)
     
-    solution = solutions.get(affected_area, "Kiểm tra cẩm nang sử dụng xe ở trang 142 hoặc liên hệ Hotline VinFast 1900-232389.")
+    if kb_data:
+        solution = kb_data.get("solution", "Không tìm thấy hướng dẫn chi tiết.")
+    else:
+        solutions = {
+            "battery": "Đảm bảo cắm sạc chắc chắn. Kiểm tra nhiệt độ pin trên taplo. Nếu lỗi lặp lại, sạc ở mức công suất thấp hơn.",
+            "tires": "Kiểm tra áp suất lốp trực tiếp. Lốp tiêu chuẩn có áp suất 2.4 - 2.6 bar. Đến trung tâm dịch vụ gần nhất nếu lốp rách.",
+            "infotainment": "Khởi động lại màn hình bằng cách giữ nút Volume trong 10 giây."
+        }
+        
+        solution = solutions.get(affected_area, "Kiểm tra cẩm nang sử dụng xe ở trang 142 hoặc liên hệ Hotline VinFast 1900-232389.")
     
     return {
         "status": "success",

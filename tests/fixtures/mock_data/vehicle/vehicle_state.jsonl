@@ -1,0 +1,4 @@
+{"state_id": "vs_001", "battery_soc": 80, "range_km": 320, "climate": {"ac_on": true, "fan_speed": 3, "temp_driver": 22, "temp_passenger": 22}, "windows": {"driver": 0, "passenger": 0, "sunshade": 100}, "doors": {"locked": true}}
+{"state_id": "vs_002", "battery_soc": 25, "range_km": 100, "climate": {"ac_on": false, "fan_speed": 0, "temp_driver": 26, "temp_passenger": 26}, "windows": {"driver": 50, "passenger": 50, "sunshade": 0}, "doors": {"locked": false}}
+{"state_id": "vs_003", "battery_soc": 10, "range_km": 40, "climate": {"ac_on": true, "fan_speed": 5, "temp_driver": 18, "temp_passenger": 18}, "windows": {"driver": 0, "passenger": 0, "sunshade": 50}, "doors": {"locked": true}}
+{"state_id": "vs_004", "battery_soc": 95, "range_km": 380, "climate": {"ac_on": true, "fan_speed": 1, "temp_driver": 24, "temp_passenger": 25}, "windows": {"driver": 10, "passenger": 10, "sunshade": 100}, "doors": {"locked": true}}

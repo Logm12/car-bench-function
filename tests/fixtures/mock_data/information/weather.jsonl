@@ -1,0 +1,4 @@
+{"city": "Hà Nội", "temperature": 32, "condition": "Nắng nhẹ", "humidity": 65, "forecast": "Trời trong, không mưa"}
+{"city": "Hồ Chí Minh", "temperature": 34, "condition": "Mưa rào", "humidity": 80, "forecast": "Mưa rào rải rác về chiều"}
+{"city": "Đà Nẵng", "temperature": 30, "condition": "Nhiều mây", "humidity": 70, "forecast": "Có thể có giông"}
+{"city": "Đà Lạt", "temperature": 22, "condition": "Se lạnh", "humidity": 85, "forecast": "Sương mù sương mai"}

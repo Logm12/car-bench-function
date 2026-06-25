@@ -1,0 +1,3 @@
+{"id": "station_01", "name": "Trạm sạc VinFast Vincom Royal City", "address": "72A Nguyễn Trãi, Thanh Xuân, Hà Nội", "available_ports": 5, "total_ports": 10, "fast_charging": true}
+{"id": "station_02", "name": "Trạm sạc EV One Landmark 81", "address": "Vinhomes Central Park, Bình Thạnh, TP.HCM", "available_ports": 0, "total_ports": 8, "fast_charging": true}
+{"id": "station_03", "name": "Trạm sạc V-Charge Cầu Rồng", "address": "Đường Bạch Đằng, Hải Châu, Đà Nẵng", "available_ports": 2, "total_ports": 4, "fast_charging": false}

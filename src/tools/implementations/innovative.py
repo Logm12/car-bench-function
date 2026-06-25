@@ -7,6 +7,7 @@ from src.tools.models import (
     ValetGuardianArgs,
     build_tool_schema,
 )
+from src.utils.mock_loader import load_mock_data
 
 CHARGING_RESERVATION_SCHEMA = build_tool_schema(
     "charging_reservation_system",
@@ -128,12 +129,16 @@ def emergency_sos_trigger(severity: str, share_medical_info: bool = False) -> di
     dispatch_ambulance = (severity == "critical")
     medical_data = "Submitted (O+ blood type, No allergies)" if share_medical_info else "Withheld"
     
+    # Load contacts
+    contacts = load_mock_data("vehicle", "emergency_contacts.jsonl")
+    contact_names = [c.get("name") for c in contacts] if contacts else ["Emergency Contact #1", "Emergency Contact #2"]
+    
     return {
         "status": "success",
         "severity": severity,
         "gps_coordinates": {"lat": gps_lat, "lng": gps_lng},
         "ambulance_dispatched": dispatch_ambulance,
         "medical_data_sent": medical_data,
-        "notification_list": ["Emergency Contact #1", "Emergency Contact #2"],
+        "notification_list": contact_names,
         "message": f"SOS broadcasted at {severity.upper()} level. GPS coordinates pushed. Rescue dispatched: {dispatch_ambulance}."
     }

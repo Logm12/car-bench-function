@@ -172,7 +172,10 @@ class DecisionService:
         lines = []
         for schema in self.registry.list_schemas():
             function_schema = schema["function"]
-            lines.append(f"- {function_schema['name']}: {function_schema.get('description', '')}")
+            parameters = function_schema.get("parameters", {})
+            required = parameters.get("required", [])
+            required_text = f" Required parameters: {', '.join(required)}." if required else ""
+            lines.append(f"- {function_schema['name']}: {function_schema.get('description', '')}{required_text}")
         return "\n".join(lines)
 
     @staticmethod

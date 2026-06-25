@@ -9,6 +9,7 @@ from src.tools.models import (
     TrafficMonitorArgs,
     build_tool_schema,
 )
+from src.utils.mock_loader import find_mock_item, load_mock_data
 
 # State tracker for testing retries
 _retry_test_attempts = 0
@@ -53,8 +54,17 @@ def navigation_route_planner(dest_lat: float, dest_lng: float, dest_name: str = 
         _retry_test_attempts = 0
 
     route_id = f"rt-{random.randint(1000, 9999)}"
-    distance = round(random.uniform(5.0, 50.0), 1)
-    duration = int(distance * 1.5)  # Estimate 1.5 min per km
+    
+    # Try finding destination in mock data
+    mock_place = find_mock_item("navigation", "saved_places.jsonl", name=dest_name)
+    if mock_place:
+        distance = mock_place.get("distance_km", 15.0)
+        duration = int(distance * 1.5)
+        dest_lat = mock_place.get("lat", dest_lat)
+        dest_lng = mock_place.get("lng", dest_lng)
+    else:
+        distance = round(random.uniform(5.0, 50.0), 1)
+        duration = int(distance * 1.5)  # Estimate 1.5 min per km
     
     return {
         "status": "success",
@@ -75,18 +85,27 @@ navigation_route_planner.retry_delay_sec = 0.1
 @register_tool(POI_SEARCHER_SCHEMA, schema_model=PoiSearcherArgs, concurrency_key="navigation")
 def navigation_poi_searcher(query: str, category: str = None, lat: float = 21.0285, lng: float = 105.8542, radius: float = 2000.0, route_id: str = None) -> dict:
     # Pre-canned mock POIs
-    pois = [
-        {"name": f"{query} A", "category": category or "cafe", "distance_meters": 350, "rating": 4.5, "status": "open"},
-        {"name": f"{query} B", "category": category or "restaurant", "distance_meters": 1200, "rating": 4.8, "status": "open"}
-    ]
+    mock_pois = load_mock_data("navigation", "pois.jsonl")
+    filtered = []
+    for p in mock_pois:
+        if (query and query.lower() in p.get("name", "").lower()) or (category and category.lower() == p.get("category", "").lower()):
+            filtered.append(p)
+            
+    if not filtered:
+        pois = [
+            {"name": f"{query} A", "category": category or "cafe", "distance_meters": 350, "rating": 4.5, "status": "open"},
+            {"name": f"{query} B", "category": category or "restaurant", "distance_meters": 1200, "rating": 4.8, "status": "open"}
+        ]
+    else:
+        pois = filtered
     
     if category == "charging_station" or "charge" in query.lower():
         # Inject details about charger availability
         for p in pois:
-            p["available_connectors"] = random.randint(0, 8)
-            p["total_connectors"] = 8
-            p["connector_type"] = "CCS2"
-            p["station_id"] = f"station-{random.randint(100, 999)}"
+            p["available_connectors"] = p.get("available_connectors", random.randint(0, 8))
+            p["total_connectors"] = p.get("total_connectors", 8)
+            p["connector_type"] = p.get("connector_type", "CCS2")
+            p["station_id"] = p.get("station_id", f"station-{random.randint(100, 999)}")
             
     return {
         "status": "success",
@@ -155,12 +174,15 @@ def navigation_map_view(action: str, view: str = None, theme: str = None) -> dic
 )
 def saved_locations_manager(action: str, label: str = None, address: str = None, lat: float = None, lng: float = None) -> dict:
     if action == "list":
-        return {
-            "status": "success",
-            "saved_places": [
+        mock_places = load_mock_data("navigation", "saved_places.jsonl")
+        if not mock_places:
+            mock_places = [
                 {"label": "home", "address": "123 Ba Dinh, Hanoi", "lat": 21.036, "lng": 105.834},
                 {"label": "work", "address": "Vinhomes Ocean Park, Gia Lam", "lat": 20.992, "lng": 105.952}
             ]
+        return {
+            "status": "success",
+            "saved_places": mock_places
         }
     elif action == "save":
         return {

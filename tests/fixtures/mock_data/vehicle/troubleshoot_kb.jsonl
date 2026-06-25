@@ -1,0 +1,4 @@
+{"error_code": "E001", "component": "battery", "description": "Pin quá nhiệt. Vui lòng dừng xe và liên hệ trung tâm cứu hộ.", "severity": "high"}
+{"error_code": "E002", "component": "tire", "description": "Áp suất lốp thấp. Vui lòng kiểm tra lốp xe.", "severity": "medium"}
+{"error_code": "E003", "component": "software", "description": "Cần cập nhật phần mềm hệ thống.", "severity": "low"}
+{"error_code": "E004", "component": "brake", "description": "Cảnh báo hệ thống phanh. Không an toàn để tiếp tục di chuyển.", "severity": "critical"}
