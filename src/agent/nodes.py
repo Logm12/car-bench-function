@@ -10,7 +10,6 @@ from langgraph.types import interrupt
 from src.agent.decisions import (
     DecisionChoice,
     DecisionService,
-    SelectionStatus,
 )
 from src.agent.guardrails import GuardrailService
 from src.agent.llm import create_chat_model
@@ -200,7 +199,7 @@ def _selected_tools_instruction(selected_tools: List[str]) -> SystemMessage:
     tool_list = ", ".join(selected_tools)
     return SystemMessage(
         content=(
-            "Tool selector selected these required capabilities for the current user request: "
+            "The decision step selected these required capabilities for the current user request: "
             f"{tool_list}. Emit tool calls for every selected tool that has enough required "
             "arguments, in the same assistant message when multiple independent actions are "
             "requested. Do not answer with text after only a subset of selected tools. If any "
@@ -258,35 +257,25 @@ def decision_node(state: AgentState) -> dict:
     
     decision = decision_service.decide(conversation, memory_context, disabled_tools)
     logger.info("Decision: %s", decision.choice.value)
+    selected_tools = decision.selected_tools if decision.choice == DecisionChoice.CALL_TOOLS else []
+    selection_status = "SELECTED" if selected_tools else (
+        "AMBIGUOUS" if decision.choice == DecisionChoice.ASK_FOLLOW_UP else "NO_MATCH"
+    )
     
     return {
         "decision": decision.choice.value,
         "decision_output": decision.model_dump(mode="json"),
         "missing_information": decision.missing_information,
         "clarification_question": decision.clarification_question,
-        "selected_tools": [],
+        "selected_tools": selected_tools,
+        "selected_tools_trace": selected_tools,
+        "selection_status": selection_status,
+        "selector_output": {
+            "status": selection_status,
+            "selected_tools": selected_tools,
+            "reason": decision.reason,
+        },
     }
-
-
-def selector_node(state: AgentState) -> dict:
-    conversation = _conversation_text(state)
-    disabled_tools = state.get("disabled_tools", [])
-    selection = decision_service.select_tools(conversation, disabled_tools)
-    logger.info("Tool selection status: %s", selection.status.value)
-    update = {
-        "selected_tools": selection.selected_tools,
-        "selected_tools_trace": selection.selected_tools,
-        "selection_status": selection.status.value,
-        "selector_output": selection.model_dump(mode="json"),
-    }
-    if selection.status == SelectionStatus.AMBIGUOUS:
-        update.update(
-            decision=DecisionChoice.ASK_FOLLOW_UP.value,
-            clarification_question="Anh/chị muốn xe thực hiện chức năng nào cụ thể ạ?",
-        )
-    elif selection.status == SelectionStatus.NO_MATCH:
-        update["decision"] = DecisionChoice.CANNOT_ANSWER_WITH_AVAILABLE_TOOLS.value
-    return update
 
 
 def clarification_node(state: AgentState) -> dict:
@@ -434,7 +423,7 @@ def tool_node(state: AgentState) -> dict:
             immediate_results[tool_call["id"]] = {
                 "status": "error",
                 "error_code": "TOOL_NOT_SELECTED",
-                "message": f"Tool '{tool_call['name']}' was not selected by the constrained selector.",
+                "message": f"Tool '{tool_call['name']}' was not selected by the decision step.",
             }
         else:
             executable_calls.append(tool_call)

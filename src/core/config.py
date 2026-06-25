@@ -17,17 +17,14 @@ class Config:
     OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://integrate.api.nvidia.com/v1")
     MODEL_NAME = os.getenv("MODEL_NAME", "meta/llama-3.1-70b-instruct")
     DECISION_MODEL_NAME = os.getenv("DECISION_MODEL_NAME", MODEL_NAME)
-    SELECTOR_MODEL_NAME = os.getenv("SELECTOR_MODEL_NAME", MODEL_NAME)
     GUARD_MODEL_NAME = os.getenv("GUARD_MODEL_NAME", "meta/llama-guard-3-8b")
     EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "nvidia/nv-embedqa-e5-v5")
     MODEL_API_KEY = os.getenv("MODEL_API_KEY") or NVIDIA_API_KEY or OPENAI_API_KEY
     DECISION_MODEL_API_KEY = os.getenv("DECISION_MODEL_API_KEY") or MODEL_API_KEY
-    SELECTOR_MODEL_API_KEY = os.getenv("SELECTOR_MODEL_API_KEY") or MODEL_API_KEY
     GUARD_MODEL_API_KEY = os.getenv("GUARD_MODEL_API_KEY") or MODEL_API_KEY
     EMBEDDING_MODEL_API_KEY = os.getenv("EMBEDDING_MODEL_API_KEY") or MODEL_API_KEY
     MODEL_BASE_URL = os.getenv("MODEL_BASE_URL") or OPENAI_BASE_URL
     DECISION_MODEL_BASE_URL = os.getenv("DECISION_MODEL_BASE_URL") or MODEL_BASE_URL
-    SELECTOR_MODEL_BASE_URL = os.getenv("SELECTOR_MODEL_BASE_URL") or MODEL_BASE_URL
     GUARD_MODEL_BASE_URL = os.getenv("GUARD_MODEL_BASE_URL") or MODEL_BASE_URL
     EMBEDDING_MODEL_BASE_URL = os.getenv("EMBEDDING_MODEL_BASE_URL") or MODEL_BASE_URL
     MEM0_ENABLED = _env_bool("MEM0_ENABLED", False)
@@ -43,14 +40,12 @@ class Config:
     _ROLE_API_KEY_FIELDS = {
         "main": ("MODEL_API_KEY", "MODEL_API_KEY"),
         "decision": ("DECISION_MODEL_API_KEY", "DECISION_MODEL_API_KEY"),
-        "selector": ("SELECTOR_MODEL_API_KEY", "SELECTOR_MODEL_API_KEY"),
         "guard": ("GUARD_MODEL_API_KEY", "GUARD_MODEL_API_KEY"),
         "embedding": ("EMBEDDING_MODEL_API_KEY", "EMBEDDING_MODEL_API_KEY"),
     }
     _ROLE_BASE_URL_FIELDS = {
         "main": "MODEL_BASE_URL",
         "decision": "DECISION_MODEL_BASE_URL",
-        "selector": "SELECTOR_MODEL_BASE_URL",
         "guard": "GUARD_MODEL_BASE_URL",
         "embedding": "EMBEDDING_MODEL_BASE_URL",
     }

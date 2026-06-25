@@ -12,17 +12,17 @@ from src.utils.mock_loader import load_mock_data
 
 CHARGING_RESERVATION_SCHEMA = build_tool_schema(
     "charging_reservation_system",
-    "Search charging stations, check connectors, reserve a slot, or cancel a reservation.",
+    "Search charging stations, check connector availability, reserve a charging slot, or cancel a charging reservation.",
     ChargingReservationArgs,
 )
 VALET_GUARDIAN_SCHEMA = build_tool_schema(
     "valet_guardian",
-    "Inspect, activate, or deactivate the vehicle's valet protection mode.",
+    "Check, activate, or deactivate valet protection mode with PIN-based authorization for state-changing actions.",
     ValetGuardianArgs,
 )
 EMERGENCY_SOS_SCHEMA = build_tool_schema(
     "emergency_sos_trigger",
-    "Send an emergency alert and vehicle location to rescue services and contacts.",
+    "Trigger an emergency SOS alert with vehicle location, severity, optional medical info sharing, and contact notification.",
     EmergencySosArgs,
 )
 

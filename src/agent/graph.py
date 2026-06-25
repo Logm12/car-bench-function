@@ -15,7 +15,6 @@ from src.agent.nodes import (
     memory_write_node,
     output_guard_node,
     refinement_node,
-    selector_node,
     tool_node,
     unsupported_node,
 )
@@ -28,20 +27,12 @@ def route_after_input_guard(state: AgentState):
 
 def route_after_decision(state: AgentState):
     routes = {
-        DecisionChoice.CALL_TOOLS.value: "selector",
+        DecisionChoice.CALL_TOOLS.value: "agent",
         DecisionChoice.ANSWER_DIRECTLY.value: "agent",
         DecisionChoice.ASK_FOLLOW_UP.value: "clarification",
         DecisionChoice.CANNOT_ANSWER_WITH_AVAILABLE_TOOLS.value: "unsupported",
     }
     return routes.get(state.get("decision"), "clarification")
-
-
-def route_after_selector(state: AgentState):
-    if state.get("selected_tools"):
-        return "agent"
-    if state.get("decision") == DecisionChoice.CANNOT_ANSWER_WITH_AVAILABLE_TOOLS.value:
-        return "unsupported"
-    return "clarification"
 
 
 def route_after_agent(state: AgentState):
@@ -71,7 +62,6 @@ workflow = StateGraph(AgentState)
 workflow.add_node("input_guard", input_guard_node)
 workflow.add_node("memory_read", memory_read_node)
 workflow.add_node("decision", decision_node)
-workflow.add_node("selector", selector_node)
 workflow.add_node("agent", agent_node)
 workflow.add_node("clarification", clarification_node)
 workflow.add_node("unsupported", unsupported_node)
@@ -92,16 +82,10 @@ workflow.add_conditional_edges(
     "decision",
     route_after_decision,
     {
-        "selector": "selector",
         "agent": "agent",
         "clarification": "clarification",
         "unsupported": "unsupported",
     },
-)
-workflow.add_conditional_edges(
-    "selector",
-    route_after_selector,
-    {"agent": "agent", "clarification": "clarification", "unsupported": "unsupported"},
 )
 workflow.add_conditional_edges(
     "agent",

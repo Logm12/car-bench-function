@@ -9,7 +9,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict, Field, create_model, model_validator
 
 from src.agent.llm import call_llm_factory, create_chat_model
-from src.agent.prompts import DECISION_PROMPT, SELECTOR_PROMPT
+from src.agent.prompts import DECISION_PROMPT
 from src.core.config import config
 from src.tools.registry import ToolRegistry, registry
 
@@ -57,46 +57,27 @@ class DecisionChoice(str, Enum):
     CANNOT_ANSWER_WITH_AVAILABLE_TOOLS = "CANNOT_ANSWER_WITH_AVAILABLE_TOOLS"
 
 
-class SelectionStatus(str, Enum):
-    SELECTED = "SELECTED"
-    AMBIGUOUS = "AMBIGUOUS"
-    NO_MATCH = "NO_MATCH"
-
-
 class When2CallDecision(BaseModel):
-    """Runtime adaptation of the four-way decision task in When2Call, Sec. 3."""
+    """Combined routing and registry-grounded tool selection decision."""
 
     model_config = ConfigDict(extra="forbid")
     choice: DecisionChoice
+    selected_tools: List[str] = Field(default_factory=list)
     missing_information: List[str] = Field(default_factory=list)
     clarification_question: Optional[str] = None
     reason: str = ""
 
     @model_validator(mode="after")
     def normalize_follow_up(self):
+        if self.choice == DecisionChoice.CALL_TOOLS and not self.selected_tools:
+            raise ValueError("selected_tools cannot be empty when choice is CALL_TOOLS")
+        if self.choice != DecisionChoice.CALL_TOOLS and self.selected_tools:
+            raise ValueError("selected_tools must be empty unless choice is CALL_TOOLS")
         if self.choice == DecisionChoice.ASK_FOLLOW_UP and not self.clarification_question:
             self.clarification_question = "Anh/chị có thể nói rõ thêm yêu cầu không ạ?"
         if not self.reason:
             self.reason = "Routing label selected from user request."
         return self
-
-
-class ToolSelectionDecision(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    status: SelectionStatus
-    selected_tools: List[str] = Field(default_factory=list)
-    reason: str = ""
-
-    @model_validator(mode="after")
-    def validate_selection(self):
-        if self.status == SelectionStatus.SELECTED and not self.selected_tools:
-            raise ValueError("selected_tools cannot be empty when status is SELECTED")
-        if self.status != SelectionStatus.SELECTED and self.selected_tools:
-            raise ValueError("selected_tools must be empty unless status is SELECTED")
-        if not self.reason:
-            self.reason = "Tool selection status derived from registered capabilities."
-        return self
-
 
 
 class DecisionService:
@@ -123,10 +104,14 @@ class DecisionService:
             f"Relevant driver memory:\n{memory_context or '(none)'}\n\n"
             f"Conversation:\n{conversation}"
         )
+        tool_names = self.registry.list_tool_names()
+        if disabled_tools:
+            tool_names = [t for t in tool_names if t not in disabled_tools]
+        decision_schema = self._decision_schema(tool_names)
         return self._invoke_with_fallback(
             config.DECISION_MODEL_NAME,
             "decision",
-            When2CallDecision,
+            decision_schema,
             [SystemMessage(content=DECISION_PROMPT), HumanMessage(content=user_prompt)],
             When2CallDecision(
                 choice=DecisionChoice.ASK_FOLLOW_UP,
@@ -135,35 +120,17 @@ class DecisionService:
             ),
         )
 
-    def select_tools(self, conversation: str, disabled_tools: List[str] = None) -> ToolSelectionDecision:
-        tool_names = self.registry.list_tool_names()
-        if disabled_tools:
-            tool_names = [t for t in tool_names if t not in disabled_tools]
-            
+    @staticmethod
+    def _decision_schema(tool_names: List[str]):
         if not tool_names:
-            return ToolSelectionDecision(
-                status=SelectionStatus.NO_MATCH,
-                reason="No registered tools are currently available.",
-            )
+            return When2CallDecision
 
         tool_name_literal = Literal.__getitem__(tuple(tool_names))
-        constrained_model = create_model(
-            "RegistryToolSelectionDecision",
-            __base__=ToolSelectionDecision,
+        return create_model(
+            "RegistryToolDecision",
+            __base__=When2CallDecision,
             selected_tools=(List[tool_name_literal], Field(default_factory=list)),
         )
-        prompt = f"Registered tools:\n{self._tool_summary(disabled_tools)}\n\nConversation:\n{conversation}"
-        result = self._invoke_with_fallback(
-            config.SELECTOR_MODEL_NAME,
-            "selector",
-            constrained_model,
-            [SystemMessage(content=SELECTOR_PROMPT), HumanMessage(content=prompt)],
-            constrained_model(
-                status=SelectionStatus.AMBIGUOUS,
-                reason="Selector failed; request needs clarification.",
-            ),
-        )
-        return ToolSelectionDecision.model_validate(result.model_dump())
 
     def _invoke_with_fallback(self, model_name, role, schema, messages, fallback):
         for attempt in range(self.max_model_retries + 1):
@@ -197,9 +164,51 @@ class DecisionService:
                 continue
             parameters = function_schema.get("parameters", {})
             required = parameters.get("required", [])
-            required_text = f" Required parameters: {', '.join(required)}." if required else ""
-            lines.append(f"- {function_schema['name']}: {function_schema.get('description', '')}{required_text}")
+            properties = parameters.get("properties", {})
+            arg_lines = [
+                f"  args: {self._format_tool_args(properties, required)}"
+                if properties
+                else "  args: none"
+            ]
+            lines.append(
+                "\n".join(
+                    [
+                        f"- {function_schema['name']}: {function_schema.get('description', '')}",
+                        *arg_lines,
+                    ]
+                )
+            )
         return "\n".join(lines)
+
+    @classmethod
+    def _format_tool_args(cls, properties: dict, required: List[str]) -> str:
+        required_names = set(required or [])
+        formatted = []
+        for name, prop in properties.items():
+            parts = [cls._format_schema_type(prop)]
+            parts.append("required" if name in required_names else f"default={prop.get('default')!r}")
+            description = prop.get("description")
+            if description:
+                parts.append(description)
+            formatted.append(f"{name} ({'; '.join(part for part in parts if part)})")
+        return "; ".join(formatted)
+
+    @classmethod
+    def _format_schema_type(cls, prop: dict) -> str:
+        enum_values = prop.get("enum")
+        if enum_values:
+            return f"enum={enum_values}"
+        if prop.get("type"):
+            return f"type={prop['type']}"
+
+        any_of = prop.get("anyOf") or []
+        any_of_types = []
+        for item in any_of:
+            if item.get("enum"):
+                any_of_types.append(f"enum={item['enum']}")
+            elif item.get("type") and item["type"] != "null":
+                any_of_types.append(f"type={item['type']}")
+        return " | ".join(any_of_types) if any_of_types else "type=any"
 
     @staticmethod
     def _is_obvious_direct_response(conversation: str) -> bool:

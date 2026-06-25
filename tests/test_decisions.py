@@ -4,7 +4,6 @@ import src.tools.implementations
 from src.agent.decisions import (
     DecisionChoice,
     DecisionService,
-    SelectionStatus,
 )
 
 
@@ -41,43 +40,46 @@ class FakeJsonFallbackLlm:
 class TestDecisionService(unittest.TestCase):
     def test_when2call_four_choices(self):
         for choice in DecisionChoice:
-            fake = FakeStructuredLlm([{"choice": choice.value}])
+            payload = {"choice": choice.value, "selected_tools": []}
+            if choice == DecisionChoice.CALL_TOOLS:
+                payload["selected_tools"] = ["climate_control"]
+            fake = FakeStructuredLlm([payload])
             service = DecisionService(llm_factory=lambda model: fake)
             decision = service.decide("USER: test")
             self.assertEqual(decision.choice, choice)
             self.assertTrue(decision.reason)
 
-    def test_selector_supports_multiple_registered_tools(self):
+    def test_decision_selects_multiple_registered_tools(self):
         fake = FakeStructuredLlm([
             {
-                "status": "SELECTED",
+                "choice": "CALL_TOOLS",
                 "selected_tools": ["climate_control", "media_control"],
             }
         ])
         service = DecisionService(llm_factory=lambda model: fake)
-        result = service.select_tools("Lower temperature and play music")
-        self.assertEqual(result.status, SelectionStatus.SELECTED)
+        result = service.decide("USER: Lower temperature and play music")
+        self.assertEqual(result.choice, DecisionChoice.CALL_TOOLS)
         self.assertEqual(result.selected_tools, ["climate_control", "media_control"])
         self.assertTrue(result.reason)
 
-    def test_selector_rejects_hallucinated_tool_and_asks_for_clarification(self):
+    def test_decision_rejects_hallucinated_tool_and_asks_for_clarification(self):
         fake = FakeStructuredLlm([
-            {"status": "SELECTED", "selected_tools": ["fly_the_car"]},
-            {"status": "SELECTED", "selected_tools": ["fly_the_car"]},
+            {"choice": "CALL_TOOLS", "selected_tools": ["fly_the_car"]},
+            {"choice": "CALL_TOOLS", "selected_tools": ["fly_the_car"]},
         ])
         service = DecisionService(llm_factory=lambda model: fake)
-        result = service.select_tools("Make the car fly")
-        self.assertEqual(result.status, SelectionStatus.AMBIGUOUS)
+        result = service.decide("USER: Make the car fly")
+        self.assertEqual(result.choice, DecisionChoice.ASK_FOLLOW_UP)
         self.assertEqual(result.selected_tools, [])
 
-    def test_selector_falls_back_to_json_when_structured_output_returns_none(self):
+    def test_decision_falls_back_to_json_when_structured_output_returns_none(self):
         service = DecisionService(
             llm_factory=lambda model: FakeJsonFallbackLlm(
-                '{"status":"SELECTED","selected_tools":["climate_control"]}'
+                '{"choice":"CALL_TOOLS","selected_tools":["climate_control"]}'
             )
         )
-        result = service.select_tools("Bat dieu hoa")
-        self.assertEqual(result.status, SelectionStatus.SELECTED)
+        result = service.decide("USER: Bat dieu hoa")
+        self.assertEqual(result.choice, DecisionChoice.CALL_TOOLS)
         self.assertEqual(result.selected_tools, ["climate_control"])
 
     def test_gate_failure_falls_back_to_follow_up(self):
@@ -89,29 +91,41 @@ class TestDecisionService(unittest.TestCase):
     def test_simple_greeting_answers_directly_without_model_retry(self):
         fake = FakeStructuredLlm([])
         service = DecisionService(llm_factory=lambda model: fake)
-        result = service.decide("USER: Xin chào")
+        result = service.decide("USER: Xin chao")
         self.assertEqual(result.choice, DecisionChoice.ANSWER_DIRECTLY)
         self.assertTrue(result.reason)
 
     def test_time_of_day_greeting_answers_directly_without_model_retry(self):
         fake = FakeStructuredLlm([])
         service = DecisionService(llm_factory=lambda model: fake)
-        result = service.decide("USER: Chào buổi sáng")
+        result = service.decide("USER: Chao buoi sang")
         self.assertEqual(result.choice, DecisionChoice.ANSWER_DIRECTLY)
 
     def test_greeting_with_action_still_uses_decision_model(self):
-        fake = FakeStructuredLlm([{"choice": DecisionChoice.CALL_TOOLS.value}])
+        fake = FakeStructuredLlm([
+            {"choice": DecisionChoice.CALL_TOOLS.value, "selected_tools": ["climate_control"]}
+        ])
         service = DecisionService(llm_factory=lambda model: fake)
-        result = service.decide("USER: Chào buổi sáng, bật điều hòa 22 độ")
+        result = service.decide("USER: Chao buoi sang, bat dieu hoa 22 do")
         self.assertEqual(result.choice, DecisionChoice.CALL_TOOLS)
 
     def test_decision_prompt_includes_required_tool_parameters(self):
-        fake = FakeStructuredLlm([{"choice": DecisionChoice.ASK_FOLLOW_UP.value}])
+        fake = FakeStructuredLlm([{"choice": DecisionChoice.ASK_FOLLOW_UP.value, "selected_tools": []}])
         service = DecisionService(llm_factory=lambda model: fake)
         service.decide("USER: Dan duong den Da Lat")
         user_prompt = fake.messages[-1].content
         self.assertIn("navigation_route_planner", user_prompt)
-        self.assertIn("Required parameters: dest_lat, dest_lng.", user_prompt)
+        self.assertIn("dest_lat (type=number; required; Destination latitude.)", user_prompt)
+        self.assertIn("routing_mode (enum=['fast', 'short', 'eco']; default='fast'; Preferred route type.)", user_prompt)
+
+    def test_decision_prompt_includes_tool_argument_schema(self):
+        fake = FakeStructuredLlm([{"choice": "CALL_TOOLS", "selected_tools": ["climate_control"]}])
+        service = DecisionService(llm_factory=lambda model: fake)
+        service.decide("USER: Bat dieu hoa 22 do")
+        user_prompt = fake.messages[-1].content
+        self.assertIn("climate_control", user_prompt)
+        self.assertIn("device (enum=['ac', 'temp', 'fan", user_prompt)
+        self.assertIn("value (type=string", user_prompt)
 
 
 if __name__ == "__main__":

@@ -8,14 +8,11 @@ Trợ lý xe hơi dùng LangGraph và NVIDIA NIM để quyết định khi nào 
 flowchart TD
     A[Input Guard] -->|safe| B[Mem0 Read]
     A -->|blocked| Z[END]
-    B --> C[When2Call Decision]
+    B --> C[Decision + Tool Selection]
     C -->|ANSWER_DIRECTLY| D[Agent]
     C -->|ASK_FOLLOW_UP| E[Clarification]
     C -->|CANNOT_ANSWER_WITH_AVAILABLE_TOOLS| F[Unsupported]
-    C -->|CALL_TOOLS| G[Constrained Selector]
-    G -->|selected| D
-    G -->|ambiguous| E
-    G -->|no match| F
+    C -->|CALL_TOOLS| D
     D -->|tool calls| H[HITL Confirmation]
     D -->|final answer| I[Output Guard]
     H -->|approved| J[Executor]
@@ -30,15 +27,15 @@ flowchart TD
     L --> Z
 ```
 
-Decision Gate và Tool Selector là hai model call riêng. Chỉ schema của các tool được Selector chọn mới được truyền vào `bind_tools`; tên tool ngoài Registry bị Pydantic từ chối.
+Decision step gộp routing và tool selection trong một model call. Chỉ schema của các tool được decision chọn mới được truyền vào `bind_tools`; tên tool ngoài Registry bị Pydantic từ chối.
 
 ## Danh mục tool
 
-Runtime đăng ký đúng 19 tool:
+Runtime đăng ký đúng 20 tool:
 
 | Nhóm | Tool |
 |---|---|
-| Vehicle | `climate_control`, `seat_control`, `body_control`, `light_control`, `display_control`, `drive_system`, `comfort_control`, `media_control` |
+| Vehicle | `battery_soc`, `climate_control`, `seat_control`, `body_control`, `light_control`, `display_control`, `drive_system`, `comfort_control`, `media_control` |
 | Navigation | `navigation_route_planner`, `navigation_poi_searcher`, `traffic_monitor`, `navigation_map_view`, `saved_locations_manager` |
 | Information | `weather_assistant`, `web_search`, `vehicle_troubleshooter_kb` |
 | Safety and charging | `charging_reservation_system`, `valet_guardian`, `emergency_sos_trigger` |
@@ -47,7 +44,7 @@ Runtime đăng ký đúng 19 tool:
 
 ## Safety và validation
 
-- Pydantic là nguồn schema của 19 tool built-in; tham số thừa bị từ chối.
+- Pydantic là nguồn schema của 20 tool built-in; tham số thừa bị từ chối.
 - SOS, valet activate/deactivate và charging reserve/cancel bắt buộc xác nhận bằng LangGraph interrupt.
 - Timeout được retry trong Executor; lỗi tham số được chuyển sang refinement hoặc hỏi lại.
 - Llama Guard chạy qua NVIDIA NIM cho input/output moderation. Nếu guard lỗi, tool thay đổi trạng thái không được chạy.
@@ -70,17 +67,14 @@ OPENAI_API_KEY=
 OPENAI_BASE_URL=https://integrate.api.nvidia.com/v1
 MODEL_NAME=openai/gpt-oss-120b
 DECISION_MODEL_NAME=openai/gpt-oss-120b
-SELECTOR_MODEL_NAME=openai/gpt-oss-120b
 GUARD_MODEL_NAME=openai/gpt-oss-120b
 EMBEDDING_MODEL_NAME=nvidia/nv-embedqa-e5-v5
 MODEL_API_KEY=
 DECISION_MODEL_API_KEY=
-SELECTOR_MODEL_API_KEY=
 GUARD_MODEL_API_KEY=
 EMBEDDING_MODEL_API_KEY=
 MODEL_BASE_URL=
 DECISION_MODEL_BASE_URL=
-SELECTOR_MODEL_BASE_URL=
 GUARD_MODEL_BASE_URL=
 EMBEDDING_MODEL_BASE_URL=
 MEM0_ENABLED=true
@@ -91,7 +85,7 @@ MEM0_COLLECTION=car_agent_memory
 MEM0_EMBEDDING_DIMS=1024
 ```
 
-`DECISION_MODEL_API_KEY`, `SELECTOR_MODEL_API_KEY`, `GUARD_MODEL_API_KEY` và
+`DECISION_MODEL_API_KEY`, `GUARD_MODEL_API_KEY` và
 `EMBEDDING_MODEL_API_KEY` được ưu tiên cho từng role. Nếu bỏ trống, runtime
 fallback về `MODEL_API_KEY`, rồi `NVIDIA_API_KEY` hoặc `OPENAI_API_KEY`.
 Các biến `*_BASE_URL` cũng fallback tương tự về `MODEL_BASE_URL` rồi

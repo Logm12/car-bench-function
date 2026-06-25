@@ -9,17 +9,17 @@ from src.utils.mock_loader import find_mock_item
 
 WEATHER_ASSISTANT_SCHEMA = build_tool_schema(
     "weather_assistant",
-    "Fetch weather forecasts, AQI, UV index, and conditions by location (mock backend).",
+    "Get weather for a city or coordinates, including condition, temperature, humidity, AQI, UV index, and forecast.",
     WeatherAssistantArgs,
 )
 WEB_SEARCH_SCHEMA = build_tool_schema(
     "web_search",
-    "Search current web information through the configured search backend (mock backend).",
+    "Search general current information outside vehicle and navigation data, such as news, sports, lifestyle, or finance topics.",
     WebSearchArgs,
 )
 VEHICLE_TROUBLESHOOTER_KB_SCHEMA = build_tool_schema(
     "vehicle_troubleshooter_kb",
-    "Consult vehicle manuals, fault-code guidance, and software history.",
+    "Look up vehicle troubleshooting guidance from manuals, known fault codes, and component-specific knowledge.",
     VehicleTroubleshooterArgs,
 )
 

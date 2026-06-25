@@ -16,27 +16,27 @@ _retry_test_attempts = 0
 
 ROUTE_PLANNER_SCHEMA = build_tool_schema(
     "navigation_route_planner",
-    "Calculate and preview a route to destination coordinates.",
+    "Calculate a route to destination coordinates and return distance, duration, route ID, and routing mode.",
     RoutePlannerArgs,
 )
 POI_SEARCHER_SCHEMA = build_tool_schema(
     "navigation_poi_searcher",
-    "Search for points of interest near a location or along a route.",
+    "Search for nearby or route-based points of interest such as charging stations, restaurants, parking, hospitals, cafes, or gas stations.",
     PoiSearcherArgs,
 )
 TRAFFIC_MONITOR_SCHEMA = build_tool_schema(
     "traffic_monitor",
-    "Check traffic congestion, incidents, and average speed for a location.",
+    "Check traffic congestion, incidents, jam factor, and average speed for a named location or coordinates.",
     TrafficMonitorArgs,
 )
 MAP_VIEW_SCHEMA = build_tool_schema(
     "navigation_map_view",
-    "Control map view, theme, and turn-by-turn navigation state.",
+    "Control the map UI: set 2D/3D view, set default/satellite theme, start navigation guidance, or stop navigation guidance.",
     MapViewArgs,
 )
 SAVED_LOCATIONS_SCHEMA = build_tool_schema(
     "saved_locations_manager",
-    "List, save, or delete the driver's saved locations.",
+    "List, save, or delete the driver's saved places such as Home, Work, or favorite destinations.",
     SavedLocationsArgs,
 )
 

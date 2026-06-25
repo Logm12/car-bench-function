@@ -10,14 +10,14 @@ class ToolArguments(BaseModel):
 
 
 class BatterySocArgs(ToolArguments):
-    state_id: Optional[str] = Field(default=None, description="Vehicle state ID, such as driver_vs_001.")
+    state_id: Optional[str] = Field(default=None, description="Optional vehicle state ID to read, such as driver_vs_001. Omit to use the current driver state.")
 
 
 class ClimateControlArgs(ToolArguments):
     device: Literal["ac", "temp", "fan", "defrost", "fan_direction", "recirculation", "steering_heat"] = Field(
-        description="Climate device to control."
+        description="Climate setting to control: ac, temp, fan, defrost, fan_direction, recirculation, or steering_heat."
     )
-    value: str = Field(description="Value to set. For temp use degrees; for fan use integer 0-8.")
+    value: str = Field(description="Target value. Use on/off for ac, defrost, recirculation, and steering_heat; degrees for temp; integer 0-8 for fan; face/feet/windshield/auto for fan_direction.")
     position: Literal["driver", "passenger", "front", "rear", "all"] = Field(
         default="all", description="Climate zone or position."
     )
@@ -39,8 +39,8 @@ class ClimateControlArgs(ToolArguments):
 
 
 class SeatControlArgs(ToolArguments):
-    device: Literal["seat_cool", "seat_heat", "massage"] = Field(description="Seat device to control.")
-    value: str = Field(description="Seat level 0-3.")
+    device: Literal["seat_cool", "seat_heat", "massage"] = Field(description="Seat feature to control: seat_cool, seat_heat, or massage.")
+    value: str = Field(description="Seat intensity level from 0 to 3, where 0 turns the feature off.")
     position: Literal["driver", "passenger", "rear_left", "rear_right", "all"] = Field(
         default="driver", description="Seat position."
     )
@@ -55,44 +55,44 @@ class SeatControlArgs(ToolArguments):
 
 class BodyControlArgs(ToolArguments):
     device: Literal["window", "sunroof", "sunroof_shade", "mirror", "lock", "trunk", "charge_port"] = Field(
-        description="Body device to control."
+        description="Body hardware to control: window, sunroof, sunroof_shade, mirror, lock, trunk, or charge_port."
     )
-    value: str = Field(description="Value to set, such as open, close, lock, unlock, true, false, or percentage.")
+    value: str = Field(description="Target value. Use 0-100 percentage for windows, sunroof, and sunroof_shade; folded/unfolded for mirrors; lock/unlock for locks; open/closed for trunk and charge_port.")
     position: Literal["driver", "passenger", "rear_left", "rear_right", "rear", "front", "all"] = Field(
         default="all", description="Body position or zone."
     )
 
 
 class LightControlArgs(ToolArguments):
-    device: Literal["ambient", "cabin_light", "headlight", "fog_light"] = Field(description="Light device to control.")
-    value: str = Field(description="Value to set, such as on, off, brightness level, or color.")
+    device: Literal["ambient", "cabin_light", "headlight", "fog_light"] = Field(description="Light setting to control: ambient, cabin_light, headlight, or fog_light.")
+    value: str = Field(description="Target value. Use on/off/auto for lamps where supported, or a color/intensity value for ambient lighting.")
     position: Literal["front", "rear", "all"] = Field(default="all", description="Light position.")
 
 
 class DisplayControlArgs(ToolArguments):
-    device: Literal["brightness"] = Field(description="Display device to control.")
-    value: str = Field(description="Brightness value or mode.")
+    device: Literal["brightness"] = Field(description="Display setting to control. Only brightness is supported.")
+    value: str = Field(description="Screen brightness value from 0 to 100.")
 
 
 class DriveSystemArgs(ToolArguments):
-    device: Literal["drive_mode", "regen_brake", "adas_settings"] = Field(description="Drive system setting.")
-    value: str = Field(description="Drive mode, regen level, or ADAS setting value.")
+    device: Literal["drive_mode", "regen_brake", "adas_settings"] = Field(description="Drive setting to control: drive_mode, regen_brake, or adas_settings.")
+    value: str = Field(description="Target value. Use eco/normal/sport for drive_mode, low/medium/high for regen_brake, and enabled/standby/off for adas_settings.")
 
 
 class ComfortControlArgs(ToolArguments):
-    device: Literal["perfume_diffuser", "privacy_mode"] = Field(description="Comfort feature to control.")
-    value: str = Field(description="Value to set, such as on/off, mode, or intensity.")
+    device: Literal["perfume_diffuser", "privacy_mode"] = Field(description="Comfort feature to control: perfume_diffuser or privacy_mode.")
+    value: str = Field(description="Target value. Use off/low/medium/high for perfume_diffuser and on/off for privacy_mode.")
 
 
 class MediaControlArgs(ToolArguments):
     command: Literal["play", "pause", "stop", "next", "prev", "seek", "tune", "search", "source", "shuffle", "repeat", "browse", "list_playlists"] = Field(
-        description="Media command to execute."
+        description="Media command to execute: play, pause, stop, next, prev, seek, tune, search, source, shuffle, repeat, browse, or list_playlists."
     )
-    target: Optional[str] = Field(default=None, description="Song, artist, or podcast name to play/search.")
+    target: Optional[str] = Field(default=None, description="Song, artist, station, podcast, audiobook, source, or playlist name. Required for play, search, and tune.")
     media_type: Literal["music", "radio", "podcast", "audiobook"] = Field(
         default="music", description="Type of media to play."
     )
-    value: Optional[int] = Field(default=None, description="Optional numerical value for seek/tune commands.")
+    value: Optional[int] = Field(default=None, description="Numerical value for seek commands, such as seconds or track offset.")
 
     @model_validator(mode="after")
     def require_command_payload(self):
@@ -107,12 +107,12 @@ class RoutePlannerArgs(ToolArguments):
     dest_lat: float = Field(ge=-90, le=90, description="Destination latitude.")
     dest_lng: float = Field(ge=-180, le=180, description="Destination longitude.")
     dest_name: str = Field(default="Destination", description="Name of the destination.")
-    avoid: str = Field(default="", description="Types of roads to avoid (e.g., tolls, highways).")
+    avoid: str = Field(default="", description="Comma-separated road types to avoid, such as tolls, highways, or ferries.")
     routing_mode: Literal["fast", "short", "eco"] = Field(default="fast", description="Preferred route type.")
 
 
 class PoiSearcherArgs(ToolArguments):
-    query: str = Field(min_length=1, description="Search term for the point of interest.")
+    query: str = Field(min_length=1, description="Search term for the point of interest, such as cafe, charger, hospital, or a place name.")
     category: Optional[Literal["gas_station", "charging_station", "restaurant", "parking", "hospital", "cafe"]] = Field(
         default=None, description="Specific category to filter by."
     )
@@ -136,7 +136,7 @@ class TrafficMonitorArgs(ToolArguments):
 
 class MapViewArgs(ToolArguments):
     action: Literal["set_view", "set_theme", "start_navigation", "stop_navigation"] = Field(
-        description="Map action to perform."
+        description="Map action to perform: set_view, set_theme, start_navigation, or stop_navigation."
     )
     view: Optional[Literal["2d", "3d"]] = Field(default=None, description="2D or 3D view mode.")
     theme: Optional[Literal["default", "satellite"]] = Field(default=None, description="Map visual theme.")
@@ -201,7 +201,7 @@ class VehicleTroubleshooterArgs(ToolArguments):
 
 
 class ChargingReservationArgs(ToolArguments):
-    action: Literal["search", "check_status", "reserve", "cancel"] = Field(description="Action to perform.")
+    action: Literal["search", "check_status", "reserve", "cancel"] = Field(description="Charging action to perform: search, check_status, reserve, or cancel.")
     station_id: Optional[str] = Field(default=None, description="ID of the charging station.")
     connector_type: Literal["CCS2", "CHAdeMO", "Type2", "Supercharger"] = Field(
         default="CCS2", description="Type of charging connector."
@@ -217,7 +217,7 @@ class ChargingReservationArgs(ToolArguments):
 
 
 class ValetGuardianArgs(ToolArguments):
-    action: Literal["activate", "deactivate", "status"] = Field(description="Action for valet mode.")
+    action: Literal["activate", "deactivate", "status"] = Field(description="Valet mode action: activate, deactivate, or status.")
     pin: Optional[str] = Field(default=None, pattern=r"^[0-9]{4}$", description="4-digit PIN code for authorization.")
     speed_limit_kph: int = Field(default=50, ge=20, le=80, description="Maximum allowed speed in km/h.")
     geofence_radius_meters: int = Field(default=1000, ge=100, le=5000, description="Maximum allowed distance from current location.")

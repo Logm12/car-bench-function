@@ -7,8 +7,6 @@ from langchain_core.messages import AIMessage, ToolMessage
 import src.tools.implementations
 from src.agent.decisions import (
     DecisionChoice,
-    SelectionStatus,
-    ToolSelectionDecision,
     When2CallDecision,
 )
 from src.agent.graph import agent_app
@@ -43,11 +41,8 @@ class MultiTurnDecision:
                 missing_information=["station_id"],
                 clarification_question="Anh/chị muốn kiểm tra trạm sạc nào?",
             )
-        return When2CallDecision(choice=DecisionChoice.CALL_TOOLS)
-
-    def select_tools(self, conversation, disabled_tools=None):
-        return ToolSelectionDecision(
-            status=SelectionStatus.SELECTED,
+        return When2CallDecision(
+            choice=DecisionChoice.CALL_TOOLS,
             selected_tools=["charging_reservation_system"],
         )
 

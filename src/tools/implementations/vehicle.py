@@ -17,13 +17,13 @@ from src.utils.mock_loader import load_mock_data
 
 BATTERY_SOC_SCHEMA = build_tool_schema(
     "battery_soc",
-    "Read the vehicle battery state of charge and estimated range from vehicle state fixtures.",
+    "Read the selected vehicle's current battery state of charge and estimated driving range.",
     BatterySocArgs,
 )
 
 CLIMATE_CONTROL_SCHEMA = build_tool_schema(
     "climate_control",
-    "Control climate, temperature, fan, AC, defrost, fan direction, recirculation, and steering heat.",
+    "Control cabin climate settings: AC power, temperature, fan speed, defrost, fan direction, recirculation, or steering wheel heat.",
     ClimateControlArgs,
 )
 
@@ -35,7 +35,7 @@ SEAT_CONTROL_SCHEMA = build_tool_schema(
 
 BODY_CONTROL_SCHEMA = build_tool_schema(
     "body_control",
-    "Control windows, sunroof, mirrors, locks, doors, trunk, and charge port.",
+    "Control body hardware: windows, sunroof, sunroof shade, mirrors, door locks, trunk, or charge port.",
     BodyControlArgs,
 )
 
@@ -47,25 +47,25 @@ LIGHT_CONTROL_SCHEMA = build_tool_schema(
 
 DISPLAY_CONTROL_SCHEMA = build_tool_schema(
     "display_control",
-    "Control screen brightness and display settings.",
+    "Control in-car display brightness only.",
     DisplayControlArgs,
 )
 
 DRIVE_SYSTEM_SCHEMA = build_tool_schema(
     "drive_system",
-    "Control drive modes, regenerative braking, and ADAS settings.",
+    "Control driving configuration: drive mode, regenerative braking level, or ADAS setting.",
     DriveSystemArgs,
 )
 
 COMFORT_CONTROL_SCHEMA = build_tool_schema(
     "comfort_control",
-    "Control comfort features such as perfume diffuser and privacy mode.",
+    "Control non-climate comfort features: perfume diffuser intensity or cabin privacy mode.",
     ComfortControlArgs,
 )
 
 MEDIA_CONTROL_SCHEMA = build_tool_schema(
     "media_control",
-    "Control music, radio, podcasts, audiobooks, and media playback. Volume uses audio_control when available.",
+    "Control media playback for music, radio, podcasts, and audiobooks: play, pause, stop, skip, search, seek, tune, source, shuffle, repeat, browse, or list playlists.",
     MediaControlArgs,
 )
 
