@@ -138,6 +138,41 @@ python -m compileall -q src tests
 
 Unit test dùng model doubles, không cần API key. Các case đánh giá model nằm trong `tests/fixtures/real_model_cases.json`; metric gồm decision accuracy, over-call, under-call và tool-selection precision/recall.
 
+## Sinh synthetic tasks
+
+Generator sinh task theo registry/schema hiện tại, bao phủ toàn bộ 20 tool và có cả single-tool lẫn multi-tool cases. Mặc định script chạy deterministic, không cần API key; thêm `--use-llm` nếu muốn dùng NVIDIA NIM để paraphrase `simulated_input`.
+
+Chạy base trước:
+
+```powershell
+python scripts/generate_synthetic_tasks.py --mode base
+```
+
+Sau đó sinh hallucination và disambiguation từ `base_test.jsonl`:
+
+```powershell
+python scripts/generate_synthetic_tasks.py --mode hallucination
+python scripts/generate_synthetic_tasks.py --mode disambiguation
+```
+
+Hoặc sinh cả ba bộ theo đúng thứ tự base -> hallucination -> disambiguation:
+
+```powershell
+python scripts/generate_synthetic_tasks.py --mode all
+```
+
+Output:
+
+- `tests/fixtures/tasks/base_test.jsonl`
+- `tests/fixtures/tasks/hallucination_test.jsonl`
+- `tests/fixtures/tasks/disambiguation_test.jsonl`
+
+Verify task format và schema tool:
+
+```powershell
+python -m pytest tests/test_synthetic_tasks_format.py
+```
+
 ## Paper mapping
 
 Chi tiết artifact, commit và mức fidelity nằm tại [docs/paper_implementation_matrix.md](docs/paper_implementation_matrix.md). Dự án chỉ áp dụng runtime behavior liên quan; không fine-tune hoặc tuyên bố reproduce training của các paper.

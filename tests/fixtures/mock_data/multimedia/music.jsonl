@@ -1,244 +1,66 @@
-{"id": "song_1", "title": "Chạy Ngay Đi", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_2", "title": "Lạc Trôi", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_3", "title": "Em Của Ngày Hôm Qua", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_4", "title": "Hãy Trao Cho Anh", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_5", "title": "Chắc Ai Đó Là Em", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_6", "title": "Biển Cả Một Mình Em", "artist": "Trịnh Thăng Bình", "genre": "V-Pop"}
-{"id": "song_7", "title": "Tâm Sự Cùng Người Lạ", "artist": "Orange", "genre": "V-Pop"}
-{"id": "song_8", "title": "Yêu Đừng Sợ Đau", "artist": "Minh Hằng", "genre": "V-Pop"}
-{"id": "song_9", "title": "Đừng Quen Với Người Lạ", "artist": "Erik", "genre": "V-Pop"}
-{"id": "song_10", "title": "Từng Cho Em Giấc Mơ", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_11", "title": "Anh Đã Quen Với Cô Đơn", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_12", "title": "Nếu Mai Đây Em Còn Yêu Anh", "artist": "Noo Phước Thịnh", "genre": "V-Pop"}
-{"id": "song_13", "title": "Lối Về Xóm Cũ", "artist": "Lê Bống", "genre": "V-Pop"}
-{"id": "song_14", "title": "Không Phải Dạng Vừa Đâu", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_15", "title": "Cơn Mưa Mùa Hè", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_16", "title": "Chạm Khẽ Tim Anh Một Chút Thôi", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_17", "title": "Bật Đèn Sáng Đêm Nay", "artist": "Orange", "genre": "V-Pop"}
-{"id": "song_18", "title": "Một Thời Đã Qua", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_19", "title": "Tình Đơn Phương Là Gì", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_20", "title": "Rồi Tới Luôn", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_21", "title": "Cô Gái Đi Qua Mùa Hè", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_22", "title": "Cảm Ơn Tình Yêu", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_23", "title": "Vì Em Vẫn Còn Yêu Anh", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_24", "title": "Đừng Quen Với Người Lạ", "artist": "Erik", "genre": "V-Pop"}
-{"id": "song_25", "title": "Anh Đã Quen Với Cô Đơn", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_26", "title": "Nếu Mai Đây Em Còn Yêu Anh", "artist": "Noo Phước Thịnh", "genre": "V-Pop"}
-{"id": "song_27", "title": "Tình Yêu Là Gì", "artist": "Sơn Tùng M-TP", "genre": "V-Pop"}
-{"id": "song_28", "title": "Tâm Sự Cùng Người Lạ", "artist": "Orange", "genre": "V-Pop"}
-{"id": "song_29", "title": "Yêu Đừng Sợ Đau", "artist": "Minh Hằng", "genre": "V-Pop"}
-{"id": "song_30", "title": "Biển Cả Một Mình Em", "artist": "Trịnh Thăng Bình", "genre": "V-Pop"}
-{"id": "song_1", "title": "Bigcityboi", "artist": "Binz", "genre": "Rap Việt"}
-{"id": "song_2", "title": "OK", "artist": "Binz", "genre": "Rap Việt"}
-{"id": "song_3", "title": "They Said", "artist": "Soobin", "genre": "Rap Việt"}
-{"id": "song_4", "title": "Cưới Thủ", "artist": "Den Vau", "genre": "Rap Việt"}
-{"id": "song_5", "title": "Trời Xanh", "artist": "Den Vau", "genre": "Rap Việt"}
-{"id": "song_6", "title": "Rồi Tới Luôn", "artist": "Den Vau", "genre": "Rap Việt"}
-{"id": "song_7", "title": "Chạy Ngay Đi", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_8", "title": "Hãy Trao Cho Anh", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_9", "title": "Lạc Trôi", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_10", "title": "Chắc Ai Đó Sẽ Về", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_11", "title": "Anh Đã Quen Với Cô Đơn", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_12", "title": "Em Của Ngày Hôm Qua", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_13", "title": "Không Phải Dạng Vừa Đâu", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_14", "title": "Lạc Trôi", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_15", "title": "Chạy Ngay Đi", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_16", "title": "Hãy Trao Cho Anh", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_17", "title": "Chắc Ai Đó Sẽ Về", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_18", "title": "Anh Đã Quen Với Cô Đơn", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_19", "title": "Em Của Ngày Hôm Qua", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_20", "title": "Không Phải Dạng Vừa Đâu", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_21", "title": "OK", "artist": "Binz", "genre": "Rap Việt"}
-{"id": "song_22", "title": "Bigcityboi", "artist": "Binz", "genre": "Rap Việt"}
-{"id": "song_23", "title": "They Said", "artist": "Soobin", "genre": "Rap Việt"}
-{"id": "song_24", "title": "Cưới Thủ", "artist": "Den Vau", "genre": "Rap Việt"}
-{"id": "song_25", "title": "Trời Xanh", "artist": "Den Vau", "genre": "Rap Việt"}
-{"id": "song_26", "title": "Rồi Tới Luôn", "artist": "Den Vau", "genre": "Rap Việt"}
-{"id": "song_27", "title": "Chạy Ngay Đi", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_28", "title": "Hãy Trao Cho Anh", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_29", "title": "Lạc Trôi", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_30", "title": "Chắc Ai Đó Sẽ Về", "artist": "Sơn Tùng M-TP", "genre": "Rap Việt"}
-{"id": "song_101", "title": "Shape of You", "artist": "Ed Sheeran", "genre": "US-UK"}
-{"id": "song_102", "title": "Uptown Funk", "artist": "Mark Ronson ft. Bruno Mars", "genre": "US-UK"}
-{"id": "song_103", "title": "Hello", "artist": "Adele", "genre": "US-UK"}
-{"id": "song_104", "title": "Someone Like You", "artist": "Adele", "genre": "US-UK"}
-{"id": "song_105", "title": "We Found Love", "artist": "Rihanna ft. Calvin Harris", "genre": "US-UK"}
-{"id": "song_106", "title": "Blank Space", "artist": "Taylor Swift", "genre": "US-UK"}
-{"id": "song_107", "title": "Shake It Off", "artist": "Taylor Swift", "genre": "US-UK"}
-{"id": "song_108", "title": "All About That Bass", "artist": "Meghan Trainor", "genre": "US-UK"}
-{"id": "song_109", "title": "Roar", "artist": "Katy Perry", "genre": "US-UK"}
-{"id": "song_110", "title": "Dark Horse", "artist": "Katy Perry ft. Juicy J", "genre": "US-UK"}
-{"id": "song_111", "title": "Counting Stars", "artist": "OneRepublic", "genre": "US-UK"}
-{"id": "song_112", "title": "Radioactive", "artist": "Imagine Dragons", "genre": "US-UK"}
-{"id": "song_113", "title": "Demons", "artist": "Imagine Dragons", "genre": "US-UK"}
-{"id": "song_114", "title": "Stay with Me", "artist": "Sam Smith", "genre": "US-UK"}
-{"id": "song_115", "title": "Chandelier", "artist": "Sia", "genre": "US-UK"}
-{"id": "song_116", "title": "All of Me", "artist": "John Legend", "genre": "US-UK"}
-{"id": "song_117", "title": "Riptide", "artist": "Vance Joy", "genre": "US-UK"}
-{"id": "song_118", "title": "Shut Up and Dance", "artist": "Walk the Moon", "genre": "US-UK"}
-{"id": "song_119", "title": "Centuries", "artist": "Fall Out Boy", "genre": "US-UK"}
-{"id": "song_120", "title": "Sugar", "artist": "Maroon 5", "genre": "US-UK"}
-{"id": "song_121", "title": "Love Runs Out", "artist": "OneRepublic", "genre": "US-UK"}
-{"id": "song_122", "title": "Best Day of My Life", "artist": "American Authors", "genre": "US-UK"}
-{"id": "song_123", "title": "On Top of the World", "artist": "Imagine Dragons", "genre": "US-UK"}
-{"id": "song_124", "title": "Brave", "artist": "Sara Bareilles", "genre": "US-UK"}
-{"id": "song_125", "title": "Unconditionally", "artist": "Katy Perry", "genre": "US-UK"}
-{"id": "song_126", "title": "Do What U Want", "artist": "Lady Gaga ft. R. Kelly", "genre": "US-UK"}
-{"id": "song_127", "title": "Team", "artist": "Lorde", "genre": "US-UK"}
-{"id": "song_128", "title": "Turn Down for What", "artist": "DJ Snake & Lil Jon", "genre": "US-UK"}
-{"id": "song_129", "title": "Anaconda", "artist": "Nicki Minaj", "genre": "US-UK"}
-{"id": "song_130", "title": "Chasing the Sun", "artist": "The Wanted", "genre": "US-UK"}
-{"id": "song_1", "title": "Boy With Luv", "artist": "BTS, Halsey", "genre": "K-Pop"}
-{"id": "song_2", "title": "Kill This Love", "artist": "BLACKPINK", "genre": "K-Pop"}
-{"id": "song_3", "title": "Gangnam Style", "artist": "PSY", "genre": "K-Pop"}
-{"id": "song_4", "title": "Senorita", "artist": "IU, Baekhyun", "genre": "K-Pop"}
-{"id": "song_5", "title": "DDU-DU DDU-DU", "artist": "BLACKPINK", "genre": "K-Pop"}
-{"id": "song_6", "title": "Eyes, Nose, Lips", "artist": "TAEYANG", "genre": "K-Pop"}
-{"id": "song_7", "title": "Fancy", "artist": "TWICE", "genre": "K-Pop"}
-{"id": "song_8", "title": "Likey", "artist": "TWICE", "genre": "K-Pop"}
-{"id": "song_9", "title": "Solo", "artist": "JENNIE", "genre": "K-Pop"}
-{"id": "song_10", "title": "Spring Day", "artist": "BTS", "genre": "K-Pop"}
-{"id": "song_11", "title": "Hip", "artist": "MAMAMOO", "genre": "K-Pop"}
-{"id": "song_12", "title": "Gashina", "artist": "SUNMI", "genre": "K-Pop"}
-{"id": "song_13", "title": "Yes or Yes", "artist": "TWICE", "genre": "K-Pop"}
-{"id": "song_14", "title": "Dumb Dumb", "artist": "Red Velvet", "genre": "K-Pop"}
-{"id": "song_15", "title": "Bad Boy", "artist": "Red Velvet", "genre": "K-Pop"}
-{"id": "song_16", "title": "MIC Drop", "artist": "BTS, Desiigner", "genre": "K-Pop"}
-{"id": "song_17", "title": "Not Today", "artist": "BTS", "genre": "K-Pop"}
-{"id": "song_18", "title": "Fake Love", "artist": "BTS", "genre": "K-Pop"}
-{"id": "song_19", "title": "Blood Sweat & Tears", "artist": "BTS", "genre": "K-Pop"}
-{"id": "song_20", "title": "DNA", "artist": "BTS", "genre": "K-Pop"}
-{"id": "song_21", "title": "Playing With Fire", "artist": "BLACKPINK", "genre": "K-Pop"}
-{"id": "song_22", "title": "As If It's Your Last", "artist": "BLACKPINK", "genre": "K-Pop"}
-{"id": "song_23", "title": "Stay", "artist": "BLACKPINK", "genre": "K-Pop"}
-{"id": "song_24", "title": "Whistle", "artist": "BLACKPINK", "genre": "K-Pop"}
-{"id": "song_25", "title": "Boombayah", "artist": "BLACKPINK", "genre": "K-Pop"}
-{"id": "song_26", "title": "We Are Bulletproof Pt.2", "artist": "BTS", "genre": "K-Pop"}
-{"id": "song_27", "title": "Save Me", "artist": "BTS", "genre": "K-Pop"}
-{"id": "song_28", "title": "I Need U", "artist": "BTS", "genre": "K-Pop"}
-{"id": "song_29", "title": "Run", "artist": "BTS", "genre": "K-Pop"}
-{"id": "song_30", "title": "Dope", "artist": "BTS", "genre": "K-Pop"}
-{"id": "podcast_01", "title": "How I Built This", "artist": "Guy Raz", "genre": "Podcast"}
-{"id": "podcast_02", "title": "The Tim Ferriss Show", "artist": "Tim Ferriss", "genre": "Podcast"}
-{"id": "podcast_03", "title": "My Favorite Murder", "artist": "Karen Kilgariff và Georgia Hardstark", "genre": "Podcast"}
-{"id": "podcast_04", "title": "Radiolab", "artist": "Jad Abumrad và Robert Krulwich", "genre": "Podcast"}
-{"id": "podcast_05", "title": "Stuff You Should Know", "artist": "Josh Clark và Chuck Bryant", "genre": "Podcast"}
-{"id": "podcast_06", "title": "The Daily", "artist": "Michael Barbaro", "genre": "Podcast"}
-{"id": "podcast_07", "title": "Hidden Brain", "artist": "Shankar Vedantam", "genre": "Podcast"}
-{"id": "podcast_08", "title": "The Moth", "artist": "Dan Kennedy", "genre": "Podcast"}
-{"id": "podcast_09", "title": "Snap Judgment", "artist": "Glynn Washington", "genre": "Podcast"}
-{"id": "podcast_10", "title": "How I Built This", "artist": "Guy Raz", "genre": "Podcast"}
-{"id": "podcast_11", "title": "The TED Radio Hour", "artist": "Manoush Zomorodi", "genre": "Podcast"}
-{"id": "podcast_12", "title": "Oprah's Super Soul Conversations", "artist": "Oprah Winfrey", "genre": "Podcast"}
-{"id": "podcast_13", "title": "The GaryVee Audio Experience", "artist": "Gary Vaynerchuk", "genre": "Podcast"}
-{"id": "podcast_14", "title": "The HBR IdeaCast", "artist": "Sarah Green Carmichael", "genre": "Podcast"}
-{"id": "podcast_15", "title": "The School of Greatness with Lewis Howes", "artist": "Lewis Howes", "genre": "Podcast"}
-{"id": "podcast_16", "title": "The Happiness Lab with Dr. Laurie Santos", "artist": "Laurie Santos", "genre": "Podcast"}
-{"id": "podcast_17", "title": "Armchair Expert with Dax Shepard", "artist": "Dax Shepard", "genre": "Podcast"}
-{"id": "podcast_18", "title": "The Tim Dillon Show", "artist": "Tim Dillon", "genre": "Podcast"}
-{"id": "podcast_19", "title": "Casefile True Crime Podcast", "artist": "Anonymous", "genre": "Podcast"}
-{"id": "podcast_20", "title": "Crime Junkie", "artist": "Ashley Flowers và Britt Pennella", "genre": "Podcast"}
-{"id": "podcast_21", "title": "Last Podcast on the Left", "artist": "Ben Kissel, Marcus Parks và Henry Zebrowski", "genre": "Podcast"}
-{"id": "podcast_22", "title": "The Vanished", "artist": "Marissa Jones và Tim Pilleri", "genre": "Podcast"}
-{"id": "podcast_23", "title": "Lore", "artist": "Aaron Mahnke", "genre": "Podcast"}
-{"id": "podcast_24", "title": "The Magnus Archives", "artist": "Jonathan Sims", "genre": "Podcast"}
-{"id": "podcast_25", "title": "Welcome to Night Vale", "artist": "Joseph Fink và Jeffrey Cranor", "genre": "Podcast"}
-{"id": "podcast_26", "title": "The Black Tapes", "artist": "Paul Bae và Terry Miles", "genre": "Podcast"}
-{"id": "podcast_27", "title": "Limetown", "artist": "Zack Akers và Skip Bronkie", "genre": "Podcast"}
-{"id": "podcast_28", "title": "The Message", "artist": "Nick van der Kolk", "genre": "Podcast"}
-{"id": "podcast_29", "title": "The Bright Sessions", "artist": "Julie Schaefer", "genre": "Podcast"}
-{"id": "podcast_30", "title": "Within the Wires", "artist": "Jeffrey Cranor và Janina Matthewson", "genre": "Podcast"}
-{"id": "playlist_01", "title": "Ghiền Mình Chậm Rồi", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "playlist_02", "title": "Đi Đu", "artist": "Đạt G, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_03", "title": "Thắc Mắc", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "playlist_04", "title": "Từng Cho Em Gái Nhẹt", "artist": "Đạt G, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_05", "title": "Cưới Thôi", "artist": "Masew, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_06", "title": "Anh Đếch Cần Gì Nhiều Ngoài Em", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "playlist_07", "title": "Hoa Hải Đường", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "playlist_08", "title": "Như Câu Hát Tình Yêu Cũ", "artist": "Đạt G, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_09", "title": "Tình Đơn Phương", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "playlist_10", "title": "Ai Đâu Ung Dung Cho Con Gái Tôi", "artist": "Đạt G, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_11", "title": "Thương Nhau Tới Xa", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "playlist_12", "title": "Sao Em Vẫn Chưa Quen", "artist": "Đạt G, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_13", "title": "Về Với Anh", "artist": "Masew, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_14", "title": "Anh Nhớ Em", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "playlist_15", "title": "Chạy Ngay Đi", "artist": "Đạt G, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_16", "title": "Đừng Quên Tên Anh", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "playlist_17", "title": "Tình Cũ", "artist": "Đạt G, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_18", "title": "Cô Gái Mới", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "playlist_19", "title": "Người Lạ Ơi!", "artist": "Đạt G, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_20", "title": "Chuyện Cũ Của Anh", "artist": "Masew, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_21", "title": "Em Chưa 18", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "playlist_22", "title": "Vì Yêu Cô Đơn", "artist": "Đạt G, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_23", "title": "Hãy Quên Anh Đi", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "playlist_24", "title": "Cô Đơn Dõi Mạn", "artist": "Đạt G, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_25", "title": "Chưa Quen", "artist": "Masew, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_26", "title": "Tụi Anh Đi Rồi", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "playlist_27", "title": "Vẫn Còn Tình Cảm", "artist": "Đạt G, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_28", "title": "Sợ Yêu", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "playlist_29", "title": "Tình Yêu Đến Trong Giấc Mơ", "artist": "Masew, DuUyen", "genre": "Playlist tổng hợp"}
-{"id": "playlist_30", "title": "Gió Thổi Mưa Rơi", "artist": "Hứa Kim Tuyền", "genre": "Playlist tổng hợp"}
-{"id": "song_101", "title": "River Flows in You", "artist": "Yiruma", "genre": "Chill / Lofi"}
-{"id": "song_102", "title": "Nuvole Bianche", "artist": "Ludovico Einaudi", "genre": "Chill / Lofi"}
-{"id": "song_103", "title": "Weightless", "artist": "Marconi Union", "genre": "Chill / Lofi"}
-{"id": "song_104", "title": "Clair de Lune", "artist": "Claude Debussy", "genre": "Chill / Lofi"}
-{"id": "song_105", "title": "Hallelujah", "artist": "Jeff Buckley", "genre": "Chill / Lofi"}
-{"id": "song_106", "title": "Skin", "artist": "RHYE", "genre": "Chill / Lofi"}
-{"id": "song_107", "title": "Get You", "artist": "Daniel Caesar", "genre": "Chill / Lofi"}
-{"id": "song_108", "title": "Electric", "artist": "Alina Baraz feat. Khalid", "genre": "Chill / Lofi"}
-{"id": "song_109", "title": "Lost", "artist": "Frank Ocean", "genre": "Chill / Lofi"}
-{"id": "song_110", "title": "Eastside", "artist": "Benny Blanco, Halsey, Khalid", "genre": "Chill / Lofi"}
-{"id": "song_111", "title": "Slow Dancing in the Dark", "artist": "Joji", "genre": "Chill / Lofi"}
-{"id": "song_112", "title": "Lucid Dreams", "artist": "Juice WRLD", "genre": "Chill / Lofi"}
-{"id": "song_113", "title": "Without Me", "artist": "Halsey", "genre": "Chill / Lofi"}
-{"id": "song_114", "title": "Stuck in My Head", "artist": "Lauv", "genre": "Chill / Lofi"}
-{"id": "song_115", "title": "I'm Not Okay (I Promise)", "artist": "My Chemical Romance", "genre": "Chill / Lofi"}
-{"id": "song_116", "title": "Fade Into You", "artist": "Mazzy Star", "genre": "Chill / Lofi"}
-{"id": "song_117", "title": "Kiss From a Rose", "artist": "Seal", "genre": "Chill / Lofi"}
-{"id": "song_118", "title": "Landslide", "artist": "Fleetwood Mac", "genre": "Chill / Lofi"}
-{"id": "song_119", "title": "Fast Car", "artist": "Tracy Chapman", "genre": "Chill / Lofi"}
-{"id": "song_120", "title": "Mad World", "artist": "Gary Jules", "genre": "Chill / Lofi"}
-{"id": "song_121", "title": "Street Spirit", "artist": "Radiohead", "genre": "Chill / Lofi"}
-{"id": "song_122", "title": "Fake Plastic Trees", "artist": "Radiohead", "genre": "Chill / Lofi"}
-{"id": "song_123", "title": "Creep", "artist": "Radiohead", "genre": "Chill / Lofi"}
-{"id": "song_124", "title": "Chasing Cars", "artist": "Snow Patrol", "genre": "Chill / Lofi"}
-{"id": "song_125", "title": "The Scientist", "artist": "Coldplay", "genre": "Chill / Lofi"}
-{"id": "song_126", "title": "Hysteria", "artist": "Muse", "genre": "Chill / Lofi"}
-{"id": "song_127", "title": "Everlong", "artist": "Foo Fighters", "genre": "Chill / Lofi"}
-{"id": "song_128", "title": "Blackbird", "artist": "The Beatles", "genre": "Chill / Lofi"}
-{"id": "song_129", "title": "Yesterday", "artist": "The Beatles", "genre": "Chill / Lofi"}
-{"id": "song_130", "title": "Tears in Heaven", "artist": "Eric Clapton", "genre": "Chill / Lofi"}
-{"id": "podcast_01", "title": "The Daily", "artist": "The New York Times", "genre": "Chill / Lofi"}
-{"id": "playlist_01", "title": "Rainy Days", "artist": "Spotify", "genre": "Chill / Lofi"}
-{"id": "playlist_02", "title": "Coffee Shop Jazz", "artist": "Spotify", "genre": "Chill / Lofi"}
-{"id": "playlist_03", "title": "Focus", "artist": "Spotify", "genre": "Chill / Lofi"}
-{"id": "song_1", "title": "Trở Về", "artist": "Lâm Thanh Tâm", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_2", "title": "Tình Đơn Phương", "artist": "Hồ Quỳnh Hương", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_3", "title": "Em Của Ngày Hôm Qua", "artist": "Anh Thơ", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_4", "title": "Gió Mùa Thu", "artist": "Thanh Tú", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_5", "title": "Trái Tim Cô Đơn", "artist": "Vũ Trâm Anh", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_6", "title": "Mưa Rơi Trên Thế Giới", "artist": "Đàm Vĩnh Hưng", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_7", "title": "Lạc Trôi", "artist": "Hồ Quỳnh Hương", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_8", "title": "Tình Bơ Vơ", "artist": "Lâm Thanh Tâm", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_9", "title": "Gió Bấc", "artist": "Thanh Tú", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_10", "title": "Nhớ Nhau Hành Trình Cũ", "artist": "Anh Thơ", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_11", "title": "Tình Yêu Vội Qua", "artist": "Vũ Trâm Anh", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_12", "title": "Đừng Quên Tên Anh", "artist": "Hồ Quỳnh Hương", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_13", "title": "Cô Đơn Một Mình", "artist": "Lâm Thanh Tâm", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_14", "title": "Tình Khúc Vô Tận", "artist": "Đàm Vĩnh Hưng", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_15", "title": "Rồi Người Ta Quên Mất", "artist": "Thanh Tú", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_16", "title": "Trái Tim Tan Vỡ", "artist": "Anh Thơ", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_17", "title": "Tình Yêu Cô Đơn", "artist": "Vũ Trâm Anh", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_18", "title": "Đừng Quên Tình Yêu", "artist": "Hồ Quỳnh Hương", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_19", "title": "Tình Khúc Buồn", "artist": "Lâm Thanh Tâm", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_20", "title": "Nhớ Anh", "artist": "Đàm Vĩnh Hưng", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_21", "title": "Trái Tim Cô Đơn", "artist": "Thanh Tú", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_22", "title": "Tình Yêu Vội Qua", "artist": "Anh Thơ", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_23", "title": "Lạc Trôi", "artist": "Vũ Trâm Anh", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_24", "title": "Tình Đơn Phương", "artist": "Hồ Quỳnh Hương", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_25", "title": "Gió Mùa Thu", "artist": "Lâm Thanh Tâm", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_26", "title": "Trái Tim Tan Vỡ", "artist": "Đàm Vĩnh Hưng", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_27", "title": "Cô Đơn Một Mình", "artist": "Thanh Tú", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_28", "title": "Tình Khúc Vô Tận", "artist": "Anh Thơ", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_29", "title": "Đừng Quên Tên Anh", "artist": "Vũ Trâm Anh", "genre": "Bolero / Nhạc trữ tình"}
-{"id": "song_30", "title": "Nhớ Nhau Hành Trình Cũ", "artist": "Hồ Quỳnh Hương", "genre": "Bolero / Nhạc trữ tình"}
+{"id": "media_music_001", "title": "Lạc Trôi", "artist": "Sơn Tùng M-TP", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_002", "title": "Chạy Ngay Đi", "artist": "Sơn Tùng M-TP", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_003", "title": "Hãy Trao Cho Anh", "artist": "Sơn Tùng M-TP", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_004", "title": "Có Chắc Yêu Là Đây", "artist": "Sơn Tùng M-TP", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_005", "title": "Nơi Này Có Anh", "artist": "Sơn Tùng M-TP", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_006", "title": "Em Của Ngày Hôm Qua", "artist": "Sơn Tùng M-TP", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_007", "title": "Bigcityboi", "artist": "Binz", "genre": "Rap Việt", "media_type": "music"}
+{"id": "media_music_008", "title": "OK", "artist": "Binz", "genre": "Rap Việt", "media_type": "music"}
+{"id": "media_music_009", "title": "Bài Này Chill Phết", "artist": "Đen Vâu", "genre": "Rap Việt", "media_type": "music"}
+{"id": "media_music_010", "title": "Đưa Nhau Đi Trốn", "artist": "Đen Vâu", "genre": "Rap Việt", "media_type": "music"}
+{"id": "media_music_011", "title": "Trốn Tìm", "artist": "Đen Vâu", "genre": "Rap Việt", "media_type": "music"}
+{"id": "media_music_012", "title": "Waiting For You", "artist": "MONO", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_013", "title": "See Tình", "artist": "Hoàng Thùy Linh", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_014", "title": "Bo Xì Bo", "artist": "Hoàng Thùy Linh", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_015", "title": "Để Mị Nói Cho Mà Nghe", "artist": "Hoàng Thùy Linh", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_016", "title": "Một Bước Yêu Vạn Dặm Đau", "artist": "Mr. Siro", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_017", "title": "Có Em Chờ", "artist": "Min", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_018", "title": "Gọi Tên Em", "artist": "Min", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_019", "title": "Sau Tất Cả", "artist": "Erik", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_020", "title": "Đừng Quên Tên Anh", "artist": "Hoa Vinh", "genre": "V-Pop", "media_type": "music"}
+{"id": "media_music_021", "title": "Perfect", "artist": "Ed Sheeran", "genre": "US-UK", "media_type": "music"}
+{"id": "media_music_022", "title": "Shape of You", "artist": "Ed Sheeran", "genre": "US-UK", "media_type": "music"}
+{"id": "media_music_023", "title": "Blinding Lights", "artist": "The Weeknd", "genre": "US-UK", "media_type": "music"}
+{"id": "media_music_024", "title": "Levitating", "artist": "Dua Lipa", "genre": "US-UK", "media_type": "music"}
+{"id": "media_music_025", "title": "Anti-Hero", "artist": "Taylor Swift", "genre": "US-UK", "media_type": "music"}
+{"id": "media_music_026", "title": "Cruel Summer", "artist": "Taylor Swift", "genre": "US-UK", "media_type": "music"}
+{"id": "media_music_027", "title": "As It Was", "artist": "Harry Styles", "genre": "US-UK", "media_type": "music"}
+{"id": "media_music_028", "title": "Bad Guy", "artist": "Billie Eilish", "genre": "US-UK", "media_type": "music"}
+{"id": "media_music_029", "title": "Dynamite", "artist": "BTS", "genre": "K-Pop", "media_type": "music"}
+{"id": "media_music_030", "title": "Butter", "artist": "BTS", "genre": "K-Pop", "media_type": "music"}
+{"id": "media_music_031", "title": "How You Like That", "artist": "BLACKPINK", "genre": "K-Pop", "media_type": "music"}
+{"id": "media_music_032", "title": "Pink Venom", "artist": "BLACKPINK", "genre": "K-Pop", "media_type": "music"}
+{"id": "media_music_033", "title": "Ditto", "artist": "NewJeans", "genre": "K-Pop", "media_type": "music"}
+{"id": "media_music_034", "title": "Super Shy", "artist": "NewJeans", "genre": "K-Pop", "media_type": "music"}
+{"id": "media_music_035", "title": "Love Dive", "artist": "IVE", "genre": "K-Pop", "media_type": "music"}
+{"id": "media_music_036", "title": "After Like", "artist": "IVE", "genre": "K-Pop", "media_type": "music"}
+{"id": "media_music_037", "title": "Lofi Drive Home", "artist": "Chillhop Music", "genre": "Chill / Lofi", "media_type": "music"}
+{"id": "media_music_038", "title": "Rainy Night Drive", "artist": "Lofi Girl", "genre": "Chill / Lofi", "media_type": "music"}
+{"id": "media_music_039", "title": "Coffee Shop Beats", "artist": "Lofi Girl", "genre": "Chill / Lofi", "media_type": "music"}
+{"id": "media_music_040", "title": "Late Night Study", "artist": "ChilledCow", "genre": "Chill / Lofi", "media_type": "music"}
+{"id": "media_radio_001", "title": "VOV Giao Thông Hà Nội", "artist": "VOV", "genre": "Traffic Radio", "media_type": "radio"}
+{"id": "media_radio_002", "title": "VOV Giao Thông TP.HCM", "artist": "VOV", "genre": "Traffic Radio", "media_type": "radio"}
+{"id": "media_radio_003", "title": "VOV1 Thời Sự", "artist": "VOV", "genre": "News Radio", "media_type": "radio"}
+{"id": "media_radio_004", "title": "VOV3 Âm Nhạc", "artist": "VOV", "genre": "Music Radio", "media_type": "radio"}
+{"id": "media_radio_005", "title": "VOH FM 99.9", "artist": "VOH", "genre": "City Radio", "media_type": "radio"}
+{"id": "media_radio_006", "title": "XONE Radio", "artist": "XONE", "genre": "Music Radio", "media_type": "radio"}
+{"id": "media_radio_007", "title": "BBC World Service", "artist": "BBC", "genre": "News Radio", "media_type": "radio"}
+{"id": "media_radio_008", "title": "NPR News Now", "artist": "NPR", "genre": "News Radio", "media_type": "radio"}
+{"id": "media_podcast_001", "title": "Have A Sip", "artist": "Vietcetera", "genre": "Podcast", "media_type": "podcast"}
+{"id": "media_podcast_002", "title": "The Present Writer Podcast", "artist": "Chi Nguyễn", "genre": "Podcast", "media_type": "podcast"}
+{"id": "media_podcast_003", "title": "Giang Ơi Radio", "artist": "Giang Ơi", "genre": "Podcast", "media_type": "podcast"}
+{"id": "media_podcast_004", "title": "Spiderum Official", "artist": "Spiderum", "genre": "Podcast", "media_type": "podcast"}
+{"id": "media_podcast_005", "title": "Oddly Normal", "artist": "Vietcetera", "genre": "Podcast", "media_type": "podcast"}
+{"id": "media_podcast_006", "title": "Vietnam Innovators", "artist": "Vietcetera", "genre": "Podcast", "media_type": "podcast"}
+{"id": "media_podcast_007", "title": "Lex Fridman Podcast", "artist": "Lex Fridman", "genre": "Podcast", "media_type": "podcast"}
+{"id": "media_podcast_008", "title": "The Daily", "artist": "The New York Times", "genre": "Podcast", "media_type": "podcast"}
+{"id": "media_podcast_009", "title": "Huberman Lab", "artist": "Andrew Huberman", "genre": "Podcast", "media_type": "podcast"}
+{"id": "media_podcast_010", "title": "Acquired", "artist": "Ben Gilbert and David Rosenthal", "genre": "Podcast", "media_type": "podcast"}
+{"id": "media_audiobook_001", "title": "Dế Mèn Phiêu Lưu Ký", "artist": "Tô Hoài", "genre": "Audiobook", "media_type": "audiobook"}
+{"id": "media_audiobook_002", "title": "Tôi Thấy Hoa Vàng Trên Cỏ Xanh", "artist": "Nguyễn Nhật Ánh", "genre": "Audiobook", "media_type": "audiobook"}
+{"id": "media_audiobook_003", "title": "Cho Tôi Xin Một Vé Đi Tuổi Thơ", "artist": "Nguyễn Nhật Ánh", "genre": "Audiobook", "media_type": "audiobook"}
+{"id": "media_audiobook_004", "title": "Nhà Giả Kim", "artist": "Paulo Coelho", "genre": "Audiobook", "media_type": "audiobook"}
+{"id": "media_audiobook_005", "title": "Atomic Habits", "artist": "James Clear", "genre": "Audiobook", "media_type": "audiobook"}
+{"id": "media_audiobook_006", "title": "Deep Work", "artist": "Cal Newport", "genre": "Audiobook", "media_type": "audiobook"}
+{"id": "media_audiobook_007", "title": "Sapiens", "artist": "Yuval Noah Harari", "genre": "Audiobook", "media_type": "audiobook"}
+{"id": "media_audiobook_008", "title": "Thinking, Fast and Slow", "artist": "Daniel Kahneman", "genre": "Audiobook", "media_type": "audiobook"}

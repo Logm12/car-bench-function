@@ -74,8 +74,15 @@ Lưu ý: Thời tiết cần hợp lý với vùng miền của {city}.
                 if lines[-1].startswith("```"):
                     lines = lines[:-1]
                 output_data = '\n'.join(lines).strip()
-                
-            results.append(output_data)
+
+            data = json.loads(output_data)
+            temperature = data.pop("temperature", data.get("temperature_c", 30))
+            humidity = data.pop("humidity", data.get("humidity_pct", 60))
+            data["temperature_c"] = temperature
+            data["humidity_pct"] = humidity
+            data.setdefault("uv_index", 7 if temperature >= 30 else 5 if temperature >= 25 else 3)
+            data.setdefault("aqi", 90 if humidity >= 80 else 65)
+            results.append(json.dumps(data, ensure_ascii=False))
         except Exception as e:
             print(f"\n❌ Có lỗi xảy ra khi tạo dữ liệu cho {city}: {e}")
 

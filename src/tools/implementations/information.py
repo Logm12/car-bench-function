@@ -29,14 +29,19 @@ def weather_assistant(location: str = "Hanoi", date: str = "today", lat: float =
     weather_data = find_mock_item("information", "weather.jsonl", city=location)
     
     if weather_data:
-        temp = weather_data.get("temperature", 30)
+        temp = weather_data.get("temperature_c", weather_data.get("temperature", 30))
         condition = weather_data.get("condition", "Unknown")
+        humidity = weather_data.get("humidity_pct", weather_data.get("humidity"))
         return {
             "status": "success",
             "location": location,
             "date": date,
             "temperature_c": temp,
             "condition": condition,
+            "humidity_pct": humidity,
+            "aqi": weather_data.get("aqi"),
+            "uv_index": weather_data.get("uv_index"),
+            "forecast": weather_data.get("forecast"),
             "message": f"Weather in '{location}' for {date} is {temp}°C, {condition}."
         }
     

@@ -82,7 +82,9 @@ Lưu ý:
             # Lưu lại từng dòng hợp lệ
             for line in output_data.split('\n'):
                 if line.strip():
-                    results.append(line.strip())
+                    data = json.loads(line)
+                    data.setdefault("label", data.get("name"))
+                    results.append(json.dumps(data, ensure_ascii=False))
                     
         except Exception as e:
             print(f"\n❌ Có lỗi xảy ra khi tạo dữ liệu cho {context}: {e}")

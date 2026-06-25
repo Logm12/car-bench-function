@@ -1,50 +1,50 @@
-{"id": "saved_hn_01", "name": "Nhà riêng", "address": "Tầng 5, Tòa nhà Golden Field, Khu đô thị Times City, Phường Mai Động, Quận Hoàng Mai, Hà Nội", "type": "home"}
-{"id": "saved_hn_02", "name": "Công ty", "address": "Tầng 10, Tòa nhà Vinaconex, 34 Láng Hạ, Phường Láng Thượng, Quận Đống Đa, Hà Nội", "type": "work"}
-{"id": "saved_hn_03", "name": "Nhà bố mẹ", "address": "Số 12, Ngõ 34, Phường Láng Thượng, Quận Đống Đa, Hà Nội", "type": "home"}
-{"id": "saved_hn_04", "name": "Trường bé Na", "address": "Số 42, Đường Láng, Phường Láng Thượng, Quận Đống Đa, Hà Nội", "type": "other"}
-{"id": "saved_hn_05", "name": "Nhà bạn thân", "address": "Số 56, Ngõ 155, Phường Phương Liên, Quận Đống Đa, Hà Nội", "type": "other"}
-{"id": "saved_hn_06", "name": "Quán cafe quen", "address": "Số 23, Phố cổ Hàng Gai, Phường Hàng Gai, Quận Hoàn Kiếm, Hà Nội", "type": "other"}
-{"id": "saved_hn_07", "name": "Phòng Gym", "address": "Tầng 3, Tòa nhà Royal City, 72 Nguyễn Trãi, Phường Thượng Đình, Quận Thanh Xuân, Hà Nội", "type": "other"}
-{"id": "saved_hn_08", "name": "Siêu thị thường đi", "address": "Tầng B1, Tòa nhà Vincom Center, 54A Nguyễn Trãi, Phường Thượng Đình, Quận Thanh Xuân, Hà Nội", "type": "other"}
-{"id": "saved_hn_09", "name": "Nhà sách yêu thích", "address": "Số 15, Phố Đinh Tiên Hoàng, Phường Hàng Bạc, Quận Hoàn Kiếm, Hà Nội", "type": "other"}
-{"id": "saved_hn_10", "name": "Chợ quen", "address": "Số 87, Phố Láng, Phường Láng Thượng, Quận Đống Đa, Hà Nội", "type": "other"}
-{"id": "saved_hcm_01", "name": "Nhà", "address": "Chung cư Vinhomes Central Park, Phường 22, Bình Thạnh, Hồ Chí Minh", "type": "home"}
-{"id": "saved_hcm_02", "name": "Trường bé Na", "address": "Trường Tiểu học Lê Quý Đôn, Phường 6, Quận 3, Hồ Chí Minh", "type": "other"}
-{"id": "saved_hcm_03", "name": "Nhà bố mẹ", "address": "Số 123 Đường Lê Đức Thọ, Phường 14, Quận Gò Vấp, Hồ Chí Minh", "type": "home"}
-{"id": "saved_hcm_04", "name": "Công ty", "address": "Tòa nhà Bitexco Financial Tower, Phường Bến Nghé, Quận 1, Hồ Chí Minh", "type": "work"}
-{"id": "saved_hcm_05", "name": "Phòng Gym", "address": "Số 456 Đường Nguyễn Thị Minh Khai, Phường Nguyễn Cư Trinh, Quận 1, Hồ Chí Minh", "type": "other"}
-{"id": "saved_hcm_06", "name": "Siêu thị quen", "address": "Số 789 Đường Trần Hưng Đạo, Phường 7, Quận 5, Hồ Chí Minh", "type": "other"}
-{"id": "saved_hcm_07", "name": "Quán cafe yêu thích", "address": "Số 321 Đường Lê Thánh Tôn, Phường Bến Nghé, Quận 1, Hồ Chí Minh", "type": "other"}
-{"id": "saved_hcm_08", "name": "Nhà bạn thân", "address": "Số 901 Đường Nguyễn Văn Cừ, Phường Nguyễn Cư Trinh, Quận 1, Hồ Chí Minh", "type": "other"}
-{"id": "saved_hcm_09", "name": "Trường đại học", "address": "Trường Đại học Kinh tế - Luật, Phường Linh Xuân, Quận Thủ Đức, Hồ Chí Minh", "type": "other"}
-{"id": "saved_hcm_10", "name": "Chợ truyền thống", "address": "Chợ Bến Thành, Phường Bến Nghé, Quận 1, Hồ Chí Minh", "type": "other"}
-{"id": "saved_dn_01", "name": "Nhà riêng", "address": "Đường 2 tháng 9, Phường Hải Châu 1, Quận Hải Châu, Đà Nẵng", "type": "home"}
-{"id": "saved_dn_02", "name": "Công ty", "address": "Đường Trần Hưng Đạo, Phường An Hải Bắc, Quận Sơn Trà, Đà Nẵng", "type": "work"}
-{"id": "saved_dn_03", "name": "Nhà bố mẹ", "address": "Đường Lê Duẩn, Phường Thuận Phước, Quận Hải Châu, Đà Nẵng", "type": "home"}
-{"id": "saved_dn_04", "name": "Trường bé Na", "address": "Đường Nguyễn Tất Thành, Phường Thanh Bình, Quận Hải Châu, Đà Nẵng", "type": "other"}
-{"id": "saved_dn_05", "name": "Nhà bạn thân", "address": "Đường Phan Đăng Lưu, Phường Hòa Cường Bắc, Quận Hải Châu, Đà Nẵng", "type": "other"}
-{"id": "saved_dn_06", "name": "Quán cafe quen", "address": "Đường Trần Hưng Đạo, Phường An Hải Bắc, Quận Sơn Trà, Đà Nẵng", "type": "other"}
-{"id": "saved_dn_07", "name": "Phòng Gym", "address": "Đường 2 tháng 9, Phường Hải Châu 1, Quận Hải Châu, Đà Nẵng", "type": "other"}
-{"id": "saved_dn_08", "name": "Siêu thị Big C", "address": "Đường 30 tháng 4, Phường Hoà Cường Bắc, Quận Hải Châu, Đà Nẵng", "type": "other"}
-{"id": "saved_dn_09", "name": "Nhà hàng hải sản", "address": "Đường Võ Nguyên Giáp, Phường Mỹ An, Quận Ngũ Hành Sơn, Đà Nẵng", "type": "other"}
-{"id": "saved_dn_10", "name": "Bãi biển Mỹ Khê", "address": "Đường Võ Nguyên Giáp, Phường Mỹ An, Quận Ngũ Hành Sơn, Đà Nẵng", "type": "other"}
-{"id": "saved_ct_01", "name": "Nhà riêng", "address": "Số 1, Đường Lý Tự Trọng, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "home"}
-{"id": "saved_ct_02", "name": "Công ty", "address": "Số 123, Đường Trần Hưng Đạo, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "work"}
-{"id": "saved_ct_03", "name": "Nhà bố mẹ", "address": "Số 45, Đường Mậu Thân, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "home"}
-{"id": "saved_ct_04", "name": "Trường học của con", "address": "Số 10, Đường Trần Văn Khéo, Phường An Lạc, Quận Ninh Kiều, Cần Thơ", "type": "other"}
-{"id": "saved_ct_05", "name": "Nhà bạn thân", "address": "Số 23, Đường Nguyễn Văn Cừ, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "other"}
-{"id": "saved_ct_06", "name": "Quán cafe quen", "address": "Số 12, Đường Lý Tự Trọng, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "other"}
-{"id": "saved_ct_07", "name": "Phòng Gym", "address": "Số 34, Đường Trần Hưng Đạo, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "other"}
-{"id": "saved_ct_08", "name": "Siêu thị thường đi", "address": "Số 1, Đường Hoa Binh, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "other"}
-{"id": "saved_ct_09", "name": "Chợ quen", "address": "Số 20, Đường Trần Văn Khéo, Phường An Lạc, Quận Ninh Kiều, Cần Thơ", "type": "other"}
-{"id": "saved_ct_10", "name": "Bệnh viện thường đến", "address": "Số 4, Đường Trần Hưng Đạo, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "other"}
-{"id": "saved_hp_01", "name": "Nhà riêng", "address": "Đường Trần Nguyên Hãn, Phường Lê Chân, Quận Lê Chân, Hải Phòng", "type": "home"}
-{"id": "saved_hp_02", "name": "Công ty", "address": "Đường Lạch Tray, Phường Đằng Giang, Quận Ngô Quyền, Hải Phòng", "type": "work"}
-{"id": "saved_hp_03", "name": "Nhà bố mẹ", "address": "Đường Tô Hiệu, Phường Tràng Cát, Quận Hồng Bàng, Hải Phòng", "type": "home"}
-{"id": "saved_hp_04", "name": "Trường bé Na", "address": "Đường Văn Cao, Phường Đằng Giang, Quận Ngô Quyền, Hải Phòng", "type": "other"}
-{"id": "saved_hp_05", "name": "Nhà bạn thân", "address": "Đường Nguyễn Bỉnh Khiêm, Phường Nghĩa Xá, Quận Hồng Bàng, Hải Phòng", "type": "other"}
-{"id": "saved_hp_06", "name": "Quán cafe quen", "address": "Đường Trần Hưng Đạo, Phường Phạm Hồng Thái, Quận Hồng Bàng, Hải Phòng", "type": "other"}
-{"id": "saved_hp_07", "name": "Phòng Gym", "address": "Đường Lê Thánh Tông, Phường Máy Tơ, Quận Ngô Quyền, Hải Phòng", "type": "other"}
-{"id": "saved_hp_08", "name": "Siêu thị thường đi", "address": "Đường Văn Cao, Phường Máy Tơ, Quận Ngô Quyền, Hải Phòng", "type": "other"}
-{"id": "saved_hp_09", "name": "Bệnh viện thường đến", "address": "Đường Trần Hưng Đạo, Phường Đằng Giang, Quận Ngô Quyền, Hải Phòng", "type": "other"}
-{"id": "saved_hp_10", "name": "Công viên buổi sáng", "address": "Đường Tô Hiệu, Phường Tràng Cát, Quận Hồng Bàng, Hải Phòng", "type": "other"}
+{"id": "saved_hn_01", "name": "Nhà riêng", "address": "Tầng 5, Tòa nhà Golden Field, Khu đô thị Times City, Phường Mai Động, Quận Hoàng Mai, Hà Nội", "type": "home", "label": "Nhà riêng"}
+{"id": "saved_hn_02", "name": "Công ty", "address": "Tầng 10, Tòa nhà Vinaconex, 34 Láng Hạ, Phường Láng Thượng, Quận Đống Đa, Hà Nội", "type": "work", "label": "Công ty"}
+{"id": "saved_hn_03", "name": "Nhà bố mẹ", "address": "Số 12, Ngõ 34, Phường Láng Thượng, Quận Đống Đa, Hà Nội", "type": "home", "label": "Nhà bố mẹ"}
+{"id": "saved_hn_04", "name": "Trường bé Na", "address": "Số 42, Đường Láng, Phường Láng Thượng, Quận Đống Đa, Hà Nội", "type": "other", "label": "Trường bé Na"}
+{"id": "saved_hn_05", "name": "Nhà bạn thân", "address": "Số 56, Ngõ 155, Phường Phương Liên, Quận Đống Đa, Hà Nội", "type": "other", "label": "Nhà bạn thân"}
+{"id": "saved_hn_06", "name": "Quán cafe quen", "address": "Số 23, Phố cổ Hàng Gai, Phường Hàng Gai, Quận Hoàn Kiếm, Hà Nội", "type": "other", "label": "Quán cafe quen"}
+{"id": "saved_hn_07", "name": "Phòng Gym", "address": "Tầng 3, Tòa nhà Royal City, 72 Nguyễn Trãi, Phường Thượng Đình, Quận Thanh Xuân, Hà Nội", "type": "other", "label": "Phòng Gym"}
+{"id": "saved_hn_08", "name": "Siêu thị thường đi", "address": "Tầng B1, Tòa nhà Vincom Center, 54A Nguyễn Trãi, Phường Thượng Đình, Quận Thanh Xuân, Hà Nội", "type": "other", "label": "Siêu thị thường đi"}
+{"id": "saved_hn_09", "name": "Nhà sách yêu thích", "address": "Số 15, Phố Đinh Tiên Hoàng, Phường Hàng Bạc, Quận Hoàn Kiếm, Hà Nội", "type": "other", "label": "Nhà sách yêu thích"}
+{"id": "saved_hn_10", "name": "Chợ quen", "address": "Số 87, Phố Láng, Phường Láng Thượng, Quận Đống Đa, Hà Nội", "type": "other", "label": "Chợ quen"}
+{"id": "saved_hcm_01", "name": "Nhà", "address": "Chung cư Vinhomes Central Park, Phường 22, Bình Thạnh, Hồ Chí Minh", "type": "home", "label": "Nhà"}
+{"id": "saved_hcm_02", "name": "Trường bé Na", "address": "Trường Tiểu học Lê Quý Đôn, Phường 6, Quận 3, Hồ Chí Minh", "type": "other", "label": "Trường bé Na"}
+{"id": "saved_hcm_03", "name": "Nhà bố mẹ", "address": "Số 123 Đường Lê Đức Thọ, Phường 14, Quận Gò Vấp, Hồ Chí Minh", "type": "home", "label": "Nhà bố mẹ"}
+{"id": "saved_hcm_04", "name": "Công ty", "address": "Tòa nhà Bitexco Financial Tower, Phường Bến Nghé, Quận 1, Hồ Chí Minh", "type": "work", "label": "Công ty"}
+{"id": "saved_hcm_05", "name": "Phòng Gym", "address": "Số 456 Đường Nguyễn Thị Minh Khai, Phường Nguyễn Cư Trinh, Quận 1, Hồ Chí Minh", "type": "other", "label": "Phòng Gym"}
+{"id": "saved_hcm_06", "name": "Siêu thị quen", "address": "Số 789 Đường Trần Hưng Đạo, Phường 7, Quận 5, Hồ Chí Minh", "type": "other", "label": "Siêu thị quen"}
+{"id": "saved_hcm_07", "name": "Quán cafe yêu thích", "address": "Số 321 Đường Lê Thánh Tôn, Phường Bến Nghé, Quận 1, Hồ Chí Minh", "type": "other", "label": "Quán cafe yêu thích"}
+{"id": "saved_hcm_08", "name": "Nhà bạn thân", "address": "Số 901 Đường Nguyễn Văn Cừ, Phường Nguyễn Cư Trinh, Quận 1, Hồ Chí Minh", "type": "other", "label": "Nhà bạn thân"}
+{"id": "saved_hcm_09", "name": "Trường đại học", "address": "Trường Đại học Kinh tế - Luật, Phường Linh Xuân, Quận Thủ Đức, Hồ Chí Minh", "type": "other", "label": "Trường đại học"}
+{"id": "saved_hcm_10", "name": "Chợ truyền thống", "address": "Chợ Bến Thành, Phường Bến Nghé, Quận 1, Hồ Chí Minh", "type": "other", "label": "Chợ truyền thống"}
+{"id": "saved_dn_01", "name": "Nhà riêng", "address": "Đường 2 tháng 9, Phường Hải Châu 1, Quận Hải Châu, Đà Nẵng", "type": "home", "label": "Nhà riêng"}
+{"id": "saved_dn_02", "name": "Công ty", "address": "Đường Trần Hưng Đạo, Phường An Hải Bắc, Quận Sơn Trà, Đà Nẵng", "type": "work", "label": "Công ty"}
+{"id": "saved_dn_03", "name": "Nhà bố mẹ", "address": "Đường Lê Duẩn, Phường Thuận Phước, Quận Hải Châu, Đà Nẵng", "type": "home", "label": "Nhà bố mẹ"}
+{"id": "saved_dn_04", "name": "Trường bé Na", "address": "Đường Nguyễn Tất Thành, Phường Thanh Bình, Quận Hải Châu, Đà Nẵng", "type": "other", "label": "Trường bé Na"}
+{"id": "saved_dn_05", "name": "Nhà bạn thân", "address": "Đường Phan Đăng Lưu, Phường Hòa Cường Bắc, Quận Hải Châu, Đà Nẵng", "type": "other", "label": "Nhà bạn thân"}
+{"id": "saved_dn_06", "name": "Quán cafe quen", "address": "Đường Trần Hưng Đạo, Phường An Hải Bắc, Quận Sơn Trà, Đà Nẵng", "type": "other", "label": "Quán cafe quen"}
+{"id": "saved_dn_07", "name": "Phòng Gym", "address": "Đường 2 tháng 9, Phường Hải Châu 1, Quận Hải Châu, Đà Nẵng", "type": "other", "label": "Phòng Gym"}
+{"id": "saved_dn_08", "name": "Siêu thị Big C", "address": "Đường 30 tháng 4, Phường Hoà Cường Bắc, Quận Hải Châu, Đà Nẵng", "type": "other", "label": "Siêu thị Big C"}
+{"id": "saved_dn_09", "name": "Nhà hàng hải sản", "address": "Đường Võ Nguyên Giáp, Phường Mỹ An, Quận Ngũ Hành Sơn, Đà Nẵng", "type": "other", "label": "Nhà hàng hải sản"}
+{"id": "saved_dn_10", "name": "Bãi biển Mỹ Khê", "address": "Đường Võ Nguyên Giáp, Phường Mỹ An, Quận Ngũ Hành Sơn, Đà Nẵng", "type": "other", "label": "Bãi biển Mỹ Khê"}
+{"id": "saved_ct_01", "name": "Nhà riêng", "address": "Số 1, Đường Lý Tự Trọng, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "home", "label": "Nhà riêng"}
+{"id": "saved_ct_02", "name": "Công ty", "address": "Số 123, Đường Trần Hưng Đạo, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "work", "label": "Công ty"}
+{"id": "saved_ct_03", "name": "Nhà bố mẹ", "address": "Số 45, Đường Mậu Thân, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "home", "label": "Nhà bố mẹ"}
+{"id": "saved_ct_04", "name": "Trường học của con", "address": "Số 10, Đường Trần Văn Khéo, Phường An Lạc, Quận Ninh Kiều, Cần Thơ", "type": "other", "label": "Trường học của con"}
+{"id": "saved_ct_05", "name": "Nhà bạn thân", "address": "Số 23, Đường Nguyễn Văn Cừ, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "other", "label": "Nhà bạn thân"}
+{"id": "saved_ct_06", "name": "Quán cafe quen", "address": "Số 12, Đường Lý Tự Trọng, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "other", "label": "Quán cafe quen"}
+{"id": "saved_ct_07", "name": "Phòng Gym", "address": "Số 34, Đường Trần Hưng Đạo, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "other", "label": "Phòng Gym"}
+{"id": "saved_ct_08", "name": "Siêu thị thường đi", "address": "Số 1, Đường Hoa Binh, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "other", "label": "Siêu thị thường đi"}
+{"id": "saved_ct_09", "name": "Chợ quen", "address": "Số 20, Đường Trần Văn Khéo, Phường An Lạc, Quận Ninh Kiều, Cần Thơ", "type": "other", "label": "Chợ quen"}
+{"id": "saved_ct_10", "name": "Bệnh viện thường đến", "address": "Số 4, Đường Trần Hưng Đạo, Phường An Phú, Quận Ninh Kiều, Cần Thơ", "type": "other", "label": "Bệnh viện thường đến"}
+{"id": "saved_hp_01", "name": "Nhà riêng", "address": "Đường Trần Nguyên Hãn, Phường Lê Chân, Quận Lê Chân, Hải Phòng", "type": "home", "label": "Nhà riêng"}
+{"id": "saved_hp_02", "name": "Công ty", "address": "Đường Lạch Tray, Phường Đằng Giang, Quận Ngô Quyền, Hải Phòng", "type": "work", "label": "Công ty"}
+{"id": "saved_hp_03", "name": "Nhà bố mẹ", "address": "Đường Tô Hiệu, Phường Tràng Cát, Quận Hồng Bàng, Hải Phòng", "type": "home", "label": "Nhà bố mẹ"}
+{"id": "saved_hp_04", "name": "Trường bé Na", "address": "Đường Văn Cao, Phường Đằng Giang, Quận Ngô Quyền, Hải Phòng", "type": "other", "label": "Trường bé Na"}
+{"id": "saved_hp_05", "name": "Nhà bạn thân", "address": "Đường Nguyễn Bỉnh Khiêm, Phường Nghĩa Xá, Quận Hồng Bàng, Hải Phòng", "type": "other", "label": "Nhà bạn thân"}
+{"id": "saved_hp_06", "name": "Quán cafe quen", "address": "Đường Trần Hưng Đạo, Phường Phạm Hồng Thái, Quận Hồng Bàng, Hải Phòng", "type": "other", "label": "Quán cafe quen"}
+{"id": "saved_hp_07", "name": "Phòng Gym", "address": "Đường Lê Thánh Tông, Phường Máy Tơ, Quận Ngô Quyền, Hải Phòng", "type": "other", "label": "Phòng Gym"}
+{"id": "saved_hp_08", "name": "Siêu thị thường đi", "address": "Đường Văn Cao, Phường Máy Tơ, Quận Ngô Quyền, Hải Phòng", "type": "other", "label": "Siêu thị thường đi"}
+{"id": "saved_hp_09", "name": "Bệnh viện thường đến", "address": "Đường Trần Hưng Đạo, Phường Đằng Giang, Quận Ngô Quyền, Hải Phòng", "type": "other", "label": "Bệnh viện thường đến"}
+{"id": "saved_hp_10", "name": "Công viên buổi sáng", "address": "Đường Tô Hiệu, Phường Tràng Cát, Quận Hồng Bàng, Hải Phòng", "type": "other", "label": "Công viên buổi sáng"}

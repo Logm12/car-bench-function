@@ -1,5 +1,5 @@
-import os
 import json
+import os
 from openai import OpenAI
 from dotenv import load_dotenv
 
@@ -8,86 +8,110 @@ load_dotenv()
 try:
     from tqdm import tqdm
 except ImportError:
-    print("Vui lòng cài đặt tqdm: pip install tqdm")
-    exit(1)
+    print("Please install tqdm: pip install tqdm")
+    raise SystemExit(1)
 
-# Danh sách các thể loại âm nhạc/media cần tạo dữ liệu
+
 CATEGORIES = [
-    "V-Pop", "Rap Việt", "US-UK", "K-Pop", "Podcast", "Playlist tổng hợp", "Chill / Lofi", "Bolero / Nhạc trữ tình"
+    {"genre": "V-Pop", "media_type": "music", "prefix": "media_music_vpop"},
+    {"genre": "Rap Việt", "media_type": "music", "prefix": "media_music_rap"},
+    {"genre": "US-UK", "media_type": "music", "prefix": "media_music_usuk"},
+    {"genre": "K-Pop", "media_type": "music", "prefix": "media_music_kpop"},
+    {"genre": "Chill / Lofi", "media_type": "music", "prefix": "media_music_lofi"},
+    {"genre": "Traffic Radio", "media_type": "radio", "prefix": "media_radio"},
+    {"genre": "Podcast", "media_type": "podcast", "prefix": "media_podcast"},
+    {"genre": "Audiobook", "media_type": "audiobook", "prefix": "media_audiobook"},
 ]
+
+ALLOWED_MEDIA_TYPES = {"music", "radio", "podcast", "audiobook"}
+
+
+def strip_markdown_block(output_data: str) -> str:
+    if not output_data.startswith("```"):
+        return output_data.strip()
+    lines = output_data.splitlines()
+    if lines and lines[0].startswith("```"):
+        lines = lines[1:]
+    if lines and lines[-1].startswith("```"):
+        lines = lines[:-1]
+    return "\n".join(lines).strip()
+
+
+def normalize_record(record: dict, category: dict, index: int) -> dict:
+    media_type = record.get("media_type") or category["media_type"]
+    if media_type not in ALLOWED_MEDIA_TYPES:
+        media_type = category["media_type"]
+    return {
+        "id": f"{category['prefix']}_{index:03d}",
+        "title": str(record.get("title") or f"{category['genre']} item {index}"),
+        "artist": str(record.get("artist") or record.get("creator") or "Unknown"),
+        "genre": str(record.get("genre") or category["genre"]),
+        "media_type": media_type,
+    }
+
 
 def generate_music_data():
     api_key = os.environ.get("NVIDIA_API_KEY")
     if not api_key:
-        print("Vui lòng thiết lập biến môi trường NVIDIA_API_KEY")
-        print("Ví dụ: set NVIDIA_API_KEY=nvapi-...")
+        print("Please set NVIDIA_API_KEY, for example: set NVIDIA_API_KEY=nvapi-...")
         return
 
     client = OpenAI(
         base_url="https://integrate.api.nvidia.com/v1",
-        api_key=api_key
+        api_key=api_key,
     )
 
     output_path = os.path.join(
-        os.path.dirname(__file__), 
-        "../../tests/fixtures/mock_data/multimedia/music.jsonl"
+        os.path.dirname(__file__),
+        "../../tests/fixtures/mock_data/multimedia/music.jsonl",
     )
     output_path = os.path.abspath(output_path)
-    
-    print(f"Đang gọi NVIDIA NIM API để gen dữ liệu cho {len(CATEGORIES)} thể loại...")
-    
+
     results = []
-    item_id_counter = 1
-    
-    for category in tqdm(CATEGORIES, desc="Tạo dữ liệu Music"):
+    for category in tqdm(CATEGORIES, desc="Generate media catalog"):
         prompt = f"""
-Hãy tạo danh sách gồm ĐÚNG 30 bài hát/podcast/playlist cho thể loại: {category}.
-Các bài hát/podcast cần là những nội dung nổi tiếng, phổ biến thực tế.
+Create exactly 12 realistic in-car media catalog records for this category:
+- genre: {category["genre"]}
+- media_type: {category["media_type"]}
 
-Trả về kết quả dưới định dạng JSONL (mỗi mục là một dòng chứa 1 chuỗi JSON hợp lệ).
-Cấu trúc JSON yêu cầu cho mỗi dòng (không dùng markdown, chỉ in ra json thuần, không in thành mảng):
-{{"id": "<tự_gen_id_theo_thể_loại>", "title": "Tên bài hát/podcast/playlist", "artist": "Tên ca sĩ/nghệ sĩ/MC", "genre": "{category}"}}
+Return JSONL only. Each line must be one JSON object:
+{{"title": "media title", "artist": "artist, station, host, or author", "genre": "{category["genre"]}", "media_type": "{category["media_type"]}"}}
 
-Ví dụ id: song_101, podcast_05, playlist_12.
-KHÔNG in ra bất kỳ text nào khác ngoài 30 dòng JSON.
+Important:
+- media_type must be one of: music, radio, podcast, audiobook.
+- Do not use playlist as media_type. If you create a playlist-like title, keep media_type as music.
+- Do not output markdown, comments, or a JSON array.
 """
         try:
             completion = client.chat.completions.create(
                 model="meta/llama-3.1-70b-instruct",
                 messages=[
-                    {"role": "system", "content": "You are a helpful JSON data generator. You output only valid JSONL format without any extra markdown or text."},
-                    {"role": "user", "content": prompt}
+                    {
+                        "role": "system",
+                        "content": "You are a JSONL data generator. Output only valid JSONL with no extra text.",
+                    },
+                    {"role": "user", "content": prompt},
                 ],
                 temperature=0.7,
                 top_p=1,
-                max_tokens=3000,
+                max_tokens=2400,
             )
 
-            output_data = completion.choices[0].message.content.strip()
-            
-            # Xử lý bỏ markdown block nếu LLM lỡ in ra
-            if output_data.startswith("```"):
-                lines = output_data.split('\n')
-                if lines[0].startswith("```"):
-                    lines = lines[1:]
-                if lines[-1].startswith("```"):
-                    lines = lines[:-1]
-                output_data = '\n'.join(lines).strip()
-            
-            # Lưu lại từng dòng hợp lệ
-            for line in output_data.split('\n'):
-                if line.strip():
-                    results.append(line.strip())
-                    
-        except Exception as e:
-            print(f"\n❌ Có lỗi xảy ra khi tạo dữ liệu cho {category}: {e}")
+            output_data = strip_markdown_block(completion.choices[0].message.content.strip())
+            for index, line in enumerate(output_data.splitlines(), start=1):
+                if not line.strip():
+                    continue
+                record = json.loads(line)
+                results.append(normalize_record(record, category, index))
+        except Exception as exc:
+            print(f"\nFailed to generate media records for {category['genre']}: {exc}")
 
-    with open(output_path, "w", encoding="utf-8") as f:
-        for res in results:
-            f.write(res + "\n")
+    with open(output_path, "w", encoding="utf-8") as file:
+        for record in results:
+            file.write(json.dumps(record, ensure_ascii=False) + "\n")
 
-    print(f"✅ Đã tạo thành công dữ liệu và lưu vào: {output_path}")
-    print(f"Số dòng đã tạo: {len(results)}")
+    print(f"Generated {len(results)} media records at: {output_path}")
+
 
 if __name__ == "__main__":
     generate_music_data()

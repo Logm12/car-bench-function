@@ -94,7 +94,9 @@ Lưu ý:
                         data = json.loads(line)
                         total = data.get("total_slots", 10)
                         # CCS2_available luôn nhỏ hơn hoặc bằng total_slots
+                        data.setdefault("connector_type", "CCS2")
                         data["CCS2_available"] = random.randint(0, total)
+                        data["vacant_slots"] = data["CCS2_available"]
                         results.append(json.dumps(data, ensure_ascii=False))
                     except json.JSONDecodeError:
                         results.append(line)

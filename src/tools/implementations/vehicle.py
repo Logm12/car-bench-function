@@ -12,7 +12,7 @@ from src.tools.models import (
     build_tool_schema,
 )
 from src.state.vehicle_state_store import vehicle_state_store
-from src.utils.mock_loader import find_mock_item
+from src.utils.mock_loader import load_mock_data
 
 
 BATTERY_SOC_SCHEMA = build_tool_schema(
@@ -197,9 +197,14 @@ def comfort_control(device: str, value: str) -> dict:
 def media_control(command: str, target: str = None, media_type: str = "music", value: int = None) -> dict:
     playback_desc = f"issued '{command}' command"
     if target:
-        mock_music = find_mock_item("multimedia", "music.jsonl", title=target)
+        media_items = [
+            item
+            for item in load_mock_data("multimedia", "music.jsonl")
+            if item.get("media_type", "music") == media_type
+        ]
+        mock_music = next((item for item in media_items if target.lower() in item.get("title", "").lower()), None)
         if not mock_music:
-            mock_music = find_mock_item("multimedia", "music.jsonl", artist=target)
+            mock_music = next((item for item in media_items if target.lower() in item.get("artist", "").lower()), None)
 
         if mock_music:
             actual_target = f"{mock_music.get('title')} by {mock_music.get('artist')}"

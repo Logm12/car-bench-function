@@ -23,7 +23,7 @@ CITIES = [
 
 CATEGORIES = [
     "restaurant", "cafe", "supermarket", "gas_station", "hospital", 
-    "shopping_mall", "ev_charging_station", "hotel", "pharmacy"
+    "shopping_mall", "charging_station", "hotel", "pharmacy"
 ]
 
 def generate_pois_data():
