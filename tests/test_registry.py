@@ -52,9 +52,10 @@ class TestToolRegistry(unittest.TestCase):
         names = registry.list_tool_names()
         self.assertIn("climate_control", names)
         self.assertIn("media_control", names)
+        self.assertIn("battery_soc", names)
         self.assertIn("navigation_route_planner", names)
         self.assertIn("charging_reservation_system", names)
-        self.assertEqual(len(names), 19)
+        self.assertEqual(len(names), 20)
 
     def test_metadata_and_filtered_schemas(self):
         definition = registry.get_definition("emergency_sos_trigger")

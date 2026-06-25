@@ -26,6 +26,12 @@ class TestToolExecutor(unittest.TestCase):
         self.assertEqual(result["status"], "success")
         self.assertEqual(result["data"]["command"], "play")
 
+    def test_battery_soc_reads_vehicle_state_fixture(self):
+        result = self.executor.execute("battery_soc", {"state_id": "driver_vs_003"})
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["data"]["battery_soc"], 20)
+        self.assertEqual(result["data"]["range_km"], 80)
+
     def test_multimedia_play_requires_target(self):
         result = self.executor.execute("media_control", {"command": "play", "media_type": "music"})
         self.assertEqual(result["status"], "error")

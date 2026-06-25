@@ -31,6 +31,11 @@ export function fetchTools() {
   return request("/api/tools", { method: "GET" });
 }
 
+export function fetchVehicleState(stateId) {
+  const query = stateId ? `?state_id=${encodeURIComponent(stateId)}` : "";
+  return request(`/api/vehicle-state${query}`, { method: "GET" });
+}
+
 export function resumeToolCall({ threadId, approved }) {
   return request("/api/resume", {
     method: "POST",

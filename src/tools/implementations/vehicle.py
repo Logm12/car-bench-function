@@ -1,5 +1,6 @@
 from src.tools.registry import register_tool
 from src.tools.models import (
+    BatterySocArgs,
     BodyControlArgs,
     ClimateControlArgs,
     ComfortControlArgs,
@@ -10,8 +11,14 @@ from src.tools.models import (
     SeatControlArgs,
     build_tool_schema,
 )
-from src.utils.mock_loader import find_mock_item
+from src.utils.mock_loader import find_mock_item, load_mock_data
 
+
+BATTERY_SOC_SCHEMA = build_tool_schema(
+    "battery_soc",
+    "Read the vehicle battery state of charge and estimated range from vehicle state fixtures.",
+    BatterySocArgs,
+)
 
 CLIMATE_CONTROL_SCHEMA = build_tool_schema(
     "climate_control",
@@ -75,6 +82,32 @@ def _control_result(system: str, device: str, value: str, position: str = None, 
         result["message"] = f"Successfully set {system} {device} to '{value}' at zone '{position}'."
     result.update(extra)
     return result
+
+
+@register_tool(
+    BATTERY_SOC_SCHEMA,
+    schema_model=BatterySocArgs,
+    read_only=True,
+    concurrency_key="vehicle",
+)
+def battery_soc(state_id: str = None) -> dict:
+    states = load_mock_data("vehicle", "vehicle_state.jsonl")
+    if not states:
+        return {"status": "error", "message": "Vehicle state fixture not found."}
+
+    selected = states[0]
+    if state_id:
+        selected = next((state for state in states if state.get("state_id") == state_id), None)
+        if selected is None:
+            return {"status": "error", "message": f"Vehicle state '{state_id}' not found."}
+
+    return {
+        "status": "success",
+        "state_id": selected.get("state_id"),
+        "battery_soc": selected.get("battery_soc"),
+        "range_km": selected.get("range_km"),
+        "message": f"Battery SOC is {selected.get('battery_soc')}% with estimated range {selected.get('range_km')} km.",
+    }
 
 
 @register_tool(

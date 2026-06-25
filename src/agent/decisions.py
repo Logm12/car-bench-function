@@ -70,11 +70,14 @@ class When2CallDecision(BaseModel):
     choice: DecisionChoice
     missing_information: List[str] = Field(default_factory=list)
     clarification_question: Optional[str] = None
+    reason: str = ""
 
     @model_validator(mode="after")
     def normalize_follow_up(self):
         if self.choice == DecisionChoice.ASK_FOLLOW_UP and not self.clarification_question:
             self.clarification_question = "Anh/chị có thể nói rõ thêm yêu cầu không ạ?"
+        if not self.reason:
+            self.reason = "Routing label selected from user request."
         return self
 
 
@@ -82,6 +85,7 @@ class ToolSelectionDecision(BaseModel):
     model_config = ConfigDict(extra="forbid")
     status: SelectionStatus
     selected_tools: List[str] = Field(default_factory=list)
+    reason: str = ""
 
     @model_validator(mode="after")
     def validate_selection(self):
@@ -89,6 +93,8 @@ class ToolSelectionDecision(BaseModel):
             raise ValueError("selected_tools cannot be empty when status is SELECTED")
         if self.status != SelectionStatus.SELECTED and self.selected_tools:
             raise ValueError("selected_tools must be empty unless status is SELECTED")
+        if not self.reason:
+            self.reason = "Tool selection status derived from registered capabilities."
         return self
 
 
@@ -106,7 +112,10 @@ class DecisionService:
 
     def decide(self, conversation: str, memory_context: str = "", disabled_tools: List[str] = None) -> When2CallDecision:
         if self._is_obvious_direct_response(conversation):
-            return When2CallDecision(choice=DecisionChoice.ANSWER_DIRECTLY)
+            return When2CallDecision(
+                choice=DecisionChoice.ANSWER_DIRECTLY,
+                reason="Simple greeting or social message needs no tool.",
+            )
 
         tool_summary = self._tool_summary(disabled_tools)
         user_prompt = (
@@ -121,6 +130,7 @@ class DecisionService:
             When2CallDecision(
                 choice=DecisionChoice.ASK_FOLLOW_UP,
                 clarification_question="Anh/chị có thể nói rõ yêu cầu cần thực hiện không ạ?",
+                reason="Decision model failed; asking for clarification safely.",
             ),
         )
 
@@ -130,7 +140,10 @@ class DecisionService:
             tool_names = [t for t in tool_names if t not in disabled_tools]
             
         if not tool_names:
-            return ToolSelectionDecision(status=SelectionStatus.NO_MATCH)
+            return ToolSelectionDecision(
+                status=SelectionStatus.NO_MATCH,
+                reason="No registered tools are currently available.",
+            )
 
         tool_name_literal = Literal.__getitem__(tuple(tool_names))
         constrained_model = create_model(
@@ -143,7 +156,10 @@ class DecisionService:
             config.SELECTOR_MODEL_NAME,
             constrained_model,
             [SystemMessage(content=SELECTOR_PROMPT), HumanMessage(content=prompt)],
-            constrained_model(status=SelectionStatus.AMBIGUOUS),
+            constrained_model(
+                status=SelectionStatus.AMBIGUOUS,
+                reason="Selector failed; request needs clarification.",
+            ),
         )
         return ToolSelectionDecision.model_validate(result.model_dump())
 

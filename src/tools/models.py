@@ -9,11 +9,15 @@ class ToolArguments(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class BatterySocArgs(ToolArguments):
+    state_id: Optional[str] = Field(default=None, description="Vehicle state ID, such as driver_vs_001.")
+
+
 class ClimateControlArgs(ToolArguments):
     device: Literal["ac", "temp", "fan", "defrost", "fan_direction", "recirculation", "steering_heat"] = Field(
         description="Climate device to control."
     )
-    value: str = Field(description="Value to set. For temp use degrees; for fan use integer 1-8.")
+    value: str = Field(description="Value to set. For temp use degrees; for fan use integer 0-8.")
     position: Literal["driver", "passenger", "front", "rear", "all"] = Field(
         default="all", description="Climate zone or position."
     )
@@ -29,8 +33,8 @@ class ClimateControlArgs(ToolArguments):
                 raise ValueError("temperature must be between 60 and 90 degrees Fahrenheit")
         if self.device == "fan":
             fan_speed = int(self.value)
-            if not 1 <= fan_speed <= 8:
-                raise ValueError("fan speed must be between 1 and 8")
+            if not 0 <= fan_speed <= 8:
+                raise ValueError("fan speed must be between 0 and 8")
         return self
 
 

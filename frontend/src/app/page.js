@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Bot, Car, ChevronDown, ChevronRight, Menu } from "lucide-react";
 
 import ChatInterface from "../components/ChatInterface";
-import { fetchTools } from "../lib/agentApi";
+import { fetchTools, fetchVehicleState } from "../lib/agentApi";
 import VehicleStatus from "../components/VehicleStatus";
 import { Button } from "../components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
@@ -23,8 +23,62 @@ const idleSnapshot = {
   selectedTools: [],
 };
 
+const fallbackVehicleState = {
+  stateId: "driver_vs_001",
+  battery: 84,
+  range: 256,
+  climate: {
+    ac_on: true,
+    fan_speed: 3,
+    temp_driver: 24,
+    temp_passenger: 24,
+    defrost: false,
+    fan_direction: "face",
+    recirculation: false,
+    steering_heat: false,
+  },
+  windows: { driver: 0, passenger: 0, sunroof_shade: 0 },
+  doors: { locked: true },
+  body: {
+    sunroof: 0,
+    mirrors: { left: "unfolded", right: "unfolded" },
+    trunk: "closed",
+    charge_port: "closed",
+  },
+  seats: {
+    driver: { seat_heat: 0, seat_cool: 1, massage: 0 },
+    passenger: { seat_heat: 0, seat_cool: 1, massage: 0 },
+    rear_left: { seat_heat: 0, seat_cool: 0, massage: 0 },
+    rear_right: { seat_heat: 0, seat_cool: 0, massage: 0 },
+  },
+  lights: { ambient: "blue", cabin_light: "off", headlight: "auto", fog_light: "off" },
+  display: { brightness: 70 },
+  drive: { drive_mode: "normal", regen_brake: "medium", adas_settings: "enabled" },
+  comfort: { perfume_diffuser: "low", privacy_mode: false },
+  source: "local fallback",
+};
+
+function mapVehicleFixtureState(record) {
+  return {
+    stateId: record.state_id,
+    battery: record.battery_soc,
+    range: record.range_km,
+    climate: record.climate || {},
+    windows: record.windows || {},
+    doors: record.doors || {},
+    body: record.body || {},
+    seats: record.seats || {},
+    lights: record.lights || {},
+    display: record.display || {},
+    drive: record.drive || {},
+    comfort: record.comfort || {},
+    source: "vehicle_state.jsonl",
+  };
+}
+
 const TOOL_RESULT_KEYS = {
   climate_control: ["status", "system", "device", "position", "set_value", "unit", "message"],
+  battery_soc: ["status", "state_id", "battery_soc", "range_km", "message"],
   seat_control: ["status", "system", "device", "position", "set_value", "message"],
   body_control: ["status", "system", "device", "position", "set_value", "message"],
   light_control: ["status", "system", "device", "position", "set_value", "message"],
@@ -50,7 +104,7 @@ export default function Home() {
   const [messages, setMessages] = useState([welcomeMessage]);
   const [latestResponse, setLatestResponse] = useState(null);
   const [agentSnapshot, setAgentSnapshot] = useState(idleSnapshot);
-  const [driverId, setDriverId] = useState("default-driver");
+  const [driverId, setDriverId] = useState("driver_vs_001");
   const [uiSettings, setUiSettings] = useState({
     toolVisibility: {}, // e.g. { 'vehicle_control': { tool: true, args: true, results: true } }
     disabledTools: [],
@@ -108,13 +162,8 @@ export default function Home() {
   };
   const [allTools, setAllTools] = useState([]);
   const [toolsLoadError, setToolsLoadError] = useState("");
-  const [vehicleState, setVehicleState] = useState({
-    battery: 84,
-    range: 256,
-    temp: 24,
-    location: "Home",
-    doorsLocked: true,
-  });
+  const [vehicleState, setVehicleState] = useState(fallbackVehicleState);
+  const [vehicleStateOptions, setVehicleStateOptions] = useState([]);
 
   useEffect(() => {
     fetchTools().then((res) => {
@@ -129,6 +178,30 @@ export default function Home() {
     });
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchVehicleState()
+      .then((res) => {
+        if (!cancelled && res?.state) {
+          const states = res.states || [res.state];
+          setVehicleStateOptions(states);
+          setDriverId(res.state.state_id || "driver_vs_001");
+          setVehicleState(mapVehicleFixtureState(res.state));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setVehicleStateOptions([]);
+          setVehicleState(fallbackVehicleState);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const resetChat = () => {
     setThreadId(null);
     setMessages([welcomeMessage]);
@@ -138,6 +211,10 @@ export default function Home() {
 
   const handleDriverIdChange = (nextDriverId) => {
     setDriverId(nextDriverId);
+    const nextState = vehicleStateOptions.find((record) => record.state_id === nextDriverId);
+    if (nextState) {
+      setVehicleState(mapVehicleFixtureState(nextState));
+    }
     resetChat();
   };
 
@@ -158,6 +235,7 @@ export default function Home() {
           state={vehicleState}
           driverId={driverId}
           onDriverIdChange={handleDriverIdChange}
+          vehicleStates={vehicleStateOptions}
           agentSnapshot={agentSnapshot}
         />
       </TabsContent>

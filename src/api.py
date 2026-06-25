@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from src.agent_connector import AgentConnector
 from src.tools.registry import registry
+from src.utils.mock_loader import load_mock_data
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
@@ -85,11 +86,13 @@ def _to_chat_response(response) -> ChatResponse:
             "choice": state.get("decision"),
             "missing_information": state.get("missing_information") or [],
             "clarification_question": state.get("clarification_question"),
+            "reason": "Decision output was reconstructed from graph state.",
         },
         "selector_output": state.get("selector_output")
         or {
             "status": state.get("selection_status") or ("SELECTED" if selected_tools else "NO_MATCH"),
             "selected_tools": selected_tools,
+            "reason": "Selector output was reconstructed from graph state.",
         },
         "output_guard": state.get("output_guard") or {"decision": "safe", "category": None, "reason": "No output guard result recorded."},
         "response_status": state.get("response_status") or response.status,
@@ -134,6 +137,21 @@ async def chat_endpoint(request: ChatRequest):
 @app.get("/api/tools")
 async def get_tools_endpoint():
     return {"tools": registry.list_tool_names(), "schemas": registry.list_schemas()}
+
+
+@app.get("/api/vehicle-state")
+async def get_vehicle_state_endpoint(state_id: Optional[str] = None):
+    states = load_mock_data("vehicle", "vehicle_state.jsonl")
+    if not states:
+        raise HTTPException(status_code=404, detail="Vehicle state fixture not found")
+
+    if state_id:
+        for state in states:
+            if state.get("state_id") == state_id:
+                return {"state": state, "states": states}
+        raise HTTPException(status_code=404, detail=f"Vehicle state '{state_id}' not found")
+
+    return {"state": states[0], "states": states}
 
 
 @app.post("/api/resume", response_model=ChatResponse)

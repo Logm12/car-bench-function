@@ -166,6 +166,21 @@ def _augment_vehicle_climate_calls(state: AgentState, tool_calls: List[dict]) ->
             }
         )
 
+    has_temperature_call = any(
+        call.get("name") == "climate_control" and call.get("args", {}).get("device") == "temp"
+        for call in augmented_calls
+    )
+    if has_temperature_call:
+        augmented_calls = [
+            call
+            for call in augmented_calls
+            if not (
+                call.get("name") == "climate_control"
+                and call.get("args", {}).get("device") == "ac"
+                and str(call.get("args", {}).get("value", "")).lower() in {"on", "off"}
+            )
+        ]
+
     return augmented_calls
 
 

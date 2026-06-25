@@ -126,6 +126,14 @@ class TestArgumentValidator(unittest.TestCase):
 
     def test_vehicle_domain_payloads(self):
         schema = {"function": {"parameters": {}}}
+        is_valid, err_msg, cleaned = validate_arguments(
+            schema,
+            {"device": "fan", "value": "0"},
+            ClimateControlArgs,
+        )
+        self.assertTrue(is_valid)
+        self.assertIsNone(err_msg)
+
         invalid_cases = [
             (ClimateControlArgs, {"device": "temperature", "value": "24"}, "Input should be"),
             (ClimateControlArgs, {"device": "temp", "value": "40"}, "temperature must be between"),

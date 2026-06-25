@@ -24,6 +24,7 @@ Important rules:
 * Do not include hidden reasoning or chain-of-thought.
 * Use missing_information only for required user-provided details that block execution.
 * Use clarification_question only when choice is ASK_FOLLOW_UP.
+* Use reason for a brief observable explanation of the selected routing label.
 * Do not choose ASK_FOLLOW_UP for a simple greeting, time-of-day greeting, or thanks.
 * When in doubt between CALL_TOOLS and ANSWER_DIRECTLY, choose CALL_TOOLS only if a tool is actually necessary.
 * When in doubt between ASK_FOLLOW_UP and CALL_TOOLS, choose CALL_TOOLS if the request can be executed with a reasonable default.
@@ -33,7 +34,8 @@ Output exactly this JSON shape:
 {
 "choice": "CALL_TOOLS | ANSWER_DIRECTLY | ASK_FOLLOW_UP | CANNOT_ANSWER_WITH_AVAILABLE_TOOLS",
 "missing_information": string[],
-"clarification_question": string | null
+"clarification_question": string | null,
+"reason": string
 }
 
 JSON rules:
@@ -44,4 +46,5 @@ JSON rules:
 * Do not add extra fields.
 * Use double quotes for all JSON strings.
 * If "choice" is not "ASK_FOLLOW_UP", use an empty array for "missing_information" and null for "clarification_question".
+* "reason" must be a brief observable reason under 20 words.
 * Do not include hidden reasoning or chain-of-thought.

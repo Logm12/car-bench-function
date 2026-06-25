@@ -8,6 +8,12 @@ import argparse
 from typing import List, Dict, Any
 from langchain_core.messages import HumanMessage, SystemMessage
 
+try:
+    from tqdm import tqdm
+except ImportError:
+    print("Vui lòng cài đặt tqdm: pip install tqdm")
+    exit(1)
+
 def invoke_with_retry(llm, messages, retries=5, backoff=10):
     for i in range(retries):
         try:
@@ -33,26 +39,91 @@ from src.agent.llm import create_chat_model
 # Tools configuration and templates
 TOOLS_TEMPLATES = [
     {
-        "tool": "vehicle_control",
+        "tool": "climate_control",
         "templates": [
             {
-                "instruction": "Bạn đang lái xe và thấy trời nắng gắt. Bạn muốn đóng rèm che nắng lại hoàn toàn.",
-                "actions": [{"name": "vehicle_control", "kwargs": {"system": "body", "device": "sunshade", "value": "close"}}],
-                "context_keys": ["climate", "windows"]
+                "instruction": "Bạn cảm thấy nóng và muốn bật điều hòa lên 22 độ C.",
+                "actions": [{"name": "climate_control", "kwargs": {"device": "temp", "value": "22", "position": "all", "unit": "C"}}],
+                "context_keys": ["climate"]
             },
             {
-                "instruction": "Bạn cảm thấy nóng và muốn bật điều hòa lên 22 độ ở cả hai bên.",
-                "actions": [{"name": "vehicle_control", "kwargs": {"system": "climate", "device": "temp", "value": "22", "position": "all"}}],
+                "instruction": "Kính chắn gió phía trước bị mờ sương, hãy bật sưởi kính trước.",
+                "actions": [{"name": "climate_control", "kwargs": {"device": "defrost", "value": "on", "position": "front"}}],
                 "context_keys": ["climate"]
             }
         ]
     },
     {
-        "tool": "multimedia_control",
+        "tool": "seat_control",
+        "templates": [
+            {
+                "instruction": "Bạn thấy mỏi lưng và muốn bật mát xa ghế lái ở mức 2.",
+                "actions": [{"name": "seat_control", "kwargs": {"device": "massage", "value": "2", "position": "driver"}}],
+                "context_keys": []
+            }
+        ]
+    },
+    {
+        "tool": "body_control",
+        "templates": [
+            {
+                "instruction": "Bạn đang lái xe và muốn mở hé cửa sổ bên ghế phụ.",
+                "actions": [{"name": "body_control", "kwargs": {"device": "window", "value": "open", "position": "passenger"}}],
+                "context_keys": []
+            },
+            {
+                "instruction": "Bạn chuẩn bị khóa xe để đi vào nhà.",
+                "actions": [{"name": "body_control", "kwargs": {"device": "lock", "value": "lock", "position": "all"}}],
+                "context_keys": []
+            }
+        ]
+    },
+    {
+        "tool": "light_control",
+        "templates": [
+            {
+                "instruction": "Bạn đang lái xe buổi tối và muốn đổi đèn viền nội thất sang màu xanh lá.",
+                "actions": [{"name": "light_control", "kwargs": {"device": "ambient", "value": "green", "position": "all"}}],
+                "context_keys": []
+            }
+        ]
+    },
+    {
+        "tool": "display_control",
+        "templates": [
+            {
+                "instruction": "Màn hình xe quá sáng vào ban đêm, bạn muốn giảm độ sáng xuống mức 30%.",
+                "actions": [{"name": "display_control", "kwargs": {"device": "brightness", "value": "30"}}],
+                "context_keys": []
+            }
+        ]
+    },
+    {
+        "tool": "drive_system",
+        "templates": [
+            {
+                "instruction": "Bạn đang đi trên cao tốc và muốn chuyển sang chế độ lái thể thao (Sport).",
+                "actions": [{"name": "drive_system", "kwargs": {"device": "drive_mode", "value": "sport"}}],
+                "context_keys": []
+            }
+        ]
+    },
+    {
+        "tool": "comfort_control",
+        "templates": [
+            {
+                "instruction": "Trong xe có mùi khó chịu, bạn muốn bật máy phun nước hoa nội thất lên.",
+                "actions": [{"name": "comfort_control", "kwargs": {"device": "perfume_diffuser", "value": "on"}}],
+                "context_keys": []
+            }
+        ]
+    },
+    {
+        "tool": "media_control",
         "templates": [
             {
                 "instruction": "Bạn muốn nghe một bài hát tên là Lạc Trôi của Sơn Tùng M-TP.",
-                "actions": [{"name": "multimedia_control", "kwargs": {"command": "play", "target": "Lạc Trôi Sơn Tùng M-TP", "media_type": "music"}}],
+                "actions": [{"name": "media_control", "kwargs": {"command": "play", "target": "Lạc Trôi Sơn Tùng M-TP", "media_type": "music"}}],
                 "context_keys": []
             }
         ]
@@ -62,7 +133,7 @@ TOOLS_TEMPLATES = [
         "templates": [
             {
                 "instruction": "Bạn muốn tìm đường đi nhanh nhất từ Hồ Gươm đến Sân bay Nội Bài.",
-                "actions": [{"name": "navigation_route_planner", "kwargs": {"dest_name": "Sân bay Nội Bài", "routing_mode": "fast"}}],
+                "actions": [{"name": "navigation_route_planner", "kwargs": {"dest_lat": 21.2187, "dest_lng": 105.8042, "dest_name": "Sân bay Nội Bài", "routing_mode": "fast"}}],
                 "context_keys": []
             }
         ]
@@ -71,8 +142,8 @@ TOOLS_TEMPLATES = [
         "tool": "navigation_poi_searcher",
         "templates": [
             {
-                "instruction": "Bạn đang đi trên đường và cảm thấy đói, muốn tìm một quán phở quanh đây.",
-                "actions": [{"name": "navigation_poi_searcher", "kwargs": {"query": "quán phở", "category": "restaurant"}}],
+                "instruction": "Bạn đang đi trên đường và cảm thấy đói, muốn tìm một nhà hàng quanh đây.",
+                "actions": [{"name": "navigation_poi_searcher", "kwargs": {"query": "nhà hàng", "category": "restaurant", "lat": 21.0285, "lng": 105.8542}}],
                 "context_keys": []
             }
         ]
@@ -82,7 +153,7 @@ TOOLS_TEMPLATES = [
         "templates": [
             {
                 "instruction": "Bạn chuẩn bị đi làm và muốn kiểm tra xem đường Trường Chinh có đang tắc không.",
-                "actions": [{"name": "traffic_monitor", "kwargs": {"location_query": "Trường Chinh"}}],
+                "actions": [{"name": "traffic_monitor", "kwargs": {"location_query": "Trường Chinh", "lat": 21.002, "lng": 105.828}}],
                 "context_keys": []
             }
         ]
@@ -102,7 +173,7 @@ TOOLS_TEMPLATES = [
         "templates": [
             {
                 "instruction": "Bạn muốn lưu vị trí hiện tại lại thành địa điểm Nhà riêng.",
-                "actions": [{"name": "saved_locations_manager", "kwargs": {"action": "save", "label": "Nhà riêng"}}],
+                "actions": [{"name": "saved_locations_manager", "kwargs": {"action": "save", "label": "Nhà riêng", "lat": 21.0285, "lng": 105.8542}}],
                 "context_keys": []
             }
         ]
@@ -111,8 +182,8 @@ TOOLS_TEMPLATES = [
         "tool": "charging_reservation_system",
         "templates": [
             {
-                "instruction": "Pin xe sắp hết, bạn muốn đặt trước trụ sạc CCS2 tại trạm Landmark 81 trong 90 phút.",
-                "actions": [{"name": "charging_reservation_system", "kwargs": {"action": "reserve", "station_id": "Landmark 81", "connector_type": "CCS2", "duration_min": 90}}],
+                "instruction": "Pin xe sắp hết, bạn muốn đặt trước trụ sạc CCS2 tại trạm Trạm sạc VinFast Tuyên Quang trong 90 phút.",
+                "actions": [{"name": "charging_reservation_system", "kwargs": {"action": "reserve", "station_id": "station_tq_01", "connector_type": "CCS2", "duration_min": 90}}],
                 "context_keys": []
             }
         ]
@@ -131,8 +202,8 @@ TOOLS_TEMPLATES = [
         "tool": "weather_assistant",
         "templates": [
             {
-                "instruction": "Bạn muốn biết thời tiết hôm nay ở Đà Lạt thế nào để chuẩn bị quần áo.",
-                "actions": [{"name": "weather_assistant", "kwargs": {"location": "Da Lat", "date": "today"}}],
+                "instruction": "Bạn muốn biết thời tiết hôm nay ở Tuyên Quang thế nào để chuẩn bị quần áo.",
+                "actions": [{"name": "weather_assistant", "kwargs": {"location": "Tuyên Quang", "date": "today"}}],
                 "context_keys": []
             }
         ]
@@ -142,7 +213,7 @@ TOOLS_TEMPLATES = [
         "templates": [
             {
                 "instruction": "Bạn muốn tìm hiểu kết quả trận bóng đá giữa MU và Arsenal rạng sáng nay.",
-                "actions": [{"name": "web_search", "kwargs": {"query": "Kết quả trận MU và Arsenal", "category": "sports", "recency_filter": "day"}}],
+                "actions": [{"name": "web_search", "kwargs": {"query": "Kết quả trận MU và Arsenal", "category": "general", "recency_filter": "day"}}],
                 "context_keys": []
             }
         ]
@@ -151,8 +222,8 @@ TOOLS_TEMPLATES = [
         "tool": "vehicle_troubleshooter_kb",
         "templates": [
             {
-                "instruction": "Xe của bạn đang hiện đèn cảnh báo màu vàng hình động cơ trên bảng điều khiển, bạn không biết nó là lỗi gì.",
-                "actions": [{"name": "vehicle_troubleshooter_kb", "kwargs": {"query": "Đèn cảnh báo màu vàng hình động cơ", "affected_area": "dashboard"}}],
+                "instruction": "Xe của bạn báo lỗi pin quá nhiệt (mã E001), bạn không biết xử lý thế nào.",
+                "actions": [{"name": "vehicle_troubleshooter_kb", "kwargs": {"query": "pin quá nhiệt", "affected_area": "battery", "error_code": "E001"}}],
                 "context_keys": []
             }
         ]
@@ -171,18 +242,27 @@ TOOLS_TEMPLATES = [
         "tool": "multi_tools",
         "templates": [
             {
-                "instruction": "Bạn vừa lên xe, thấy khá nóng nên muốn bật điều hòa 20 độ, đồng thời mở bài hát Nơi Này Có Anh.",
+                "instruction": "Bạn vừa lên xe, thấy khá nóng nên muốn bật điều hòa 20 độ C, đồng thời mở bài hát Lạc Trôi.",
                 "actions": [
-                    {"name": "vehicle_control", "kwargs": {"system": "climate", "device": "temp", "value": "20", "position": "all"}},
-                    {"name": "multimedia_control", "kwargs": {"command": "play", "target": "Nơi Này Có Anh", "media_type": "music"}}
+                    {"name": "climate_control", "kwargs": {"device": "temp", "value": "20", "position": "all", "unit": "C"}},
+                    {"name": "media_control", "kwargs": {"command": "play", "target": "Lạc Trôi", "media_type": "music"}}
                 ],
                 "context_keys": []
             },
             {
-                "instruction": "Bạn chuẩn bị đi du lịch Hạ Long, hãy kiểm tra thời tiết ở Hạ Long cuối tuần này và tìm đường đi nhanh nhất từ đây đến đó.",
+                "instruction": "Bạn chuẩn bị đi công tác, hãy kiểm tra thời tiết ở Tuyên Quang và tìm đường đi nhanh nhất đến đó.",
                 "actions": [
-                    {"name": "weather_assistant", "kwargs": {"location": "Hạ Long"}},
-                    {"name": "navigation_route_planner", "kwargs": {"dest_name": "Hạ Long", "routing_mode": "fast"}}
+                    {"name": "weather_assistant", "kwargs": {"location": "Tuyên Quang"}},
+                    {"name": "navigation_route_planner", "kwargs": {"dest_lat": 21.8213, "dest_lng": 105.2163, "dest_name": "Tuyên Quang", "routing_mode": "fast"}}
+                ],
+                "context_keys": []
+            },
+            {
+                "instruction": "Bạn chuẩn bị ra khỏi xe, hãy đóng tất cả cửa sổ, khóa cửa xe và tắt đèn viền nội thất giúp tôi.",
+                "actions": [
+                    {"name": "body_control", "kwargs": {"device": "window", "value": "close", "position": "all"}},
+                    {"name": "body_control", "kwargs": {"device": "lock", "value": "lock", "position": "all"}},
+                    {"name": "light_control", "kwargs": {"device": "ambient", "value": "off", "position": "all"}}
                 ],
                 "context_keys": []
             }
@@ -232,27 +312,29 @@ def generate_base_tasks(num_tasks: int = 30) -> List[Dict[str, Any]]:
     task_id_counter = 1
     
     # Sinh task base cho mỗi template
-    for tpl_group in TOOLS_TEMPLATES:
-        for tpl in tpl_group["templates"]:
-            if len(tasks) >= num_tasks:
-                break
+    total_templates = sum(len(group["templates"]) for group in TOOLS_TEMPLATES)
+    with tqdm(total=min(num_tasks, total_templates), desc="Generating Base Tasks") as pbar:
+        for tpl_group in TOOLS_TEMPLATES:
+            for tpl in tpl_group["templates"]:
+                if len(tasks) >= num_tasks:
+                    break
+                    
+                persona = random.choice(PERSONAS)
+                simulated_input = generate_simulated_input(llm, persona, tpl["instruction"])
                 
-            persona = random.choice(PERSONAS)
-            simulated_input = generate_simulated_input(llm, persona, tpl["instruction"])
-            
-            task = {
-                "task_id": f"base_{task_id_counter:03d}",
-                "task_type": "base",
-                "persona": persona,
-                "instruction": tpl["instruction"],
-                "context_init_config": "{}",
-                "actions": json.dumps(tpl["actions"]),
-                "expected_decision": "CALL_TOOLS",
-                "simulated_input": simulated_input
-            }
-            tasks.append(task)
-            task_id_counter += 1
-            print(f"Generated base task {task['task_id']}: {simulated_input}")
+                task = {
+                    "task_id": f"base_{task_id_counter:03d}",
+                    "task_type": "base",
+                    "persona": persona,
+                    "instruction": tpl["instruction"],
+                    "context_init_config": "{}",
+                    "actions": json.dumps(tpl["actions"]),
+                    "expected_decision": "CALL_TOOLS",
+                    "simulated_input": simulated_input
+                }
+                tasks.append(task)
+                task_id_counter += 1
+                pbar.update(1)
             
     return tasks
 
@@ -294,7 +376,7 @@ def main():
         print("Bắt đầu sinh dữ liệu Disambiguation Tasks...")
         disam_tasks = []
         
-        for idx, base_task in enumerate(tasks): # Use all tasks for disambiguation
+        for idx, base_task in enumerate(tqdm(tasks, desc="Generating Disambiguation")): # Use all tasks for disambiguation
             prompt = f"""
 Bạn hãy đóng vai người dùng xe hơi. 
 Nhiệm vụ gốc của bạn là: {base_task['instruction']}
@@ -318,7 +400,6 @@ Chỉ trả về ĐÚNG CÂU LỆNH của bạn, không kèm giải thích.
                 "simulated_input": simulated_input
             }
             disam_tasks.append(task)
-            print(f"Generated disam task {task['task_id']}: {simulated_input}")
             
         save_jsonl(os.path.join(output_dir, 'disambiguation_test.jsonl'), disam_tasks)
         print(f"Đã lưu {len(disam_tasks)} tasks vào disambiguation_test.jsonl")
@@ -328,7 +409,7 @@ Chỉ trả về ĐÚNG CÂU LỆNH của bạn, không kèm giải thích.
         print("Bắt đầu sinh dữ liệu Hallucination Tasks (paraphrase & ẩn tool/args)...")
         hallu_tasks = []
         
-        for idx, base_task in enumerate(tasks): # Use all tasks for hallucination
+        for idx, base_task in enumerate(tqdm(tasks, desc="Generating Hallucination")): # Use all tasks for hallucination
             try:
                 actions = json.loads(base_task.get("actions", "[]"))
             except:
@@ -375,7 +456,6 @@ Chỉ trả về câu lệnh, không kèm giải thích.
                 "simulated_input": simulated_input
             }
             hallu_tasks.append(task)
-            print(f"Generated hallu task {task['task_id']} ({task_type_str}) by removing: {removed_part} -> '{simulated_input}'")
 
         save_jsonl(os.path.join(output_dir, 'hallucination_test.jsonl'), hallu_tasks)
         print(f"Đã lưu {len(hallu_tasks)} tasks vào hallucination_test.jsonl")

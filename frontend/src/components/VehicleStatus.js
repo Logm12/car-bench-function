@@ -1,11 +1,24 @@
 "use client";
 
-import { BatteryCharging, CarFront, Gauge, Lock, MapPin, Thermometer, Unlock, UserRound } from "lucide-react";
+import {
+  Armchair,
+  BatteryCharging,
+  CarFront,
+  Fan,
+  Gauge,
+  Lightbulb,
+  Lock,
+  PanelTopOpen,
+  ShieldCheck,
+  Sparkles,
+  Thermometer,
+  Unlock,
+  UserRound,
+  Wind,
+} from "lucide-react";
 
 import { Badge } from "./ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
-import { Input } from "./ui/input";
-import { Separator } from "./ui/separator";
 
 const statusVariant = {
   idle: "secondary",
@@ -17,34 +30,152 @@ const statusVariant = {
   failed: "danger",
 };
 
-function MetricCard({ icon: Icon, label, value, helper, iconColor }) {
+const fallbackState = {
+  stateId: "driver_vs_001",
+  battery: 84,
+  range: 256,
+  climate: {
+    ac_on: true,
+    fan_speed: 3,
+    temp_driver: 24,
+    temp_passenger: 24,
+    defrost: false,
+    fan_direction: "face",
+    recirculation: false,
+    steering_heat: false,
+  },
+  windows: { driver: 0, passenger: 0, rear_left: 0, rear_right: 0, sunroof_shade: 0 },
+  doors: { locked: true },
+  body: {
+    sunroof: 0,
+    mirrors: { left: "unfolded", right: "unfolded" },
+    trunk: "closed",
+    charge_port: "closed",
+  },
+  seats: {
+    driver: { seat_heat: 0, seat_cool: 1, massage: 0 },
+    passenger: { seat_heat: 0, seat_cool: 1, massage: 0 },
+    rear_left: { seat_heat: 0, seat_cool: 0, massage: 0 },
+    rear_right: { seat_heat: 0, seat_cool: 0, massage: 0 },
+  },
+  lights: { ambient: "blue", cabin_light: "off", headlight: "auto", fog_light: "off" },
+  display: { brightness: 70 },
+  drive: { drive_mode: "normal", regen_brake: "medium", adas_settings: "enabled" },
+  comfort: { perfume_diffuser: "low", privacy_mode: false },
+  source: "local fallback",
+};
+
+function normalizeVehicleState(state) {
+  const climate = { ...fallbackState.climate, ...(state?.climate || {}) };
+  const doors = { ...fallbackState.doors, ...(state?.doors || {}) };
+
+  return {
+    ...fallbackState,
+    ...state,
+    stateId: state?.stateId || state?.state_id || fallbackState.stateId,
+    battery: state?.battery ?? state?.battery_soc ?? fallbackState.battery,
+    range: state?.range ?? state?.range_km ?? fallbackState.range,
+    climate: {
+      ...climate,
+      temp_driver: state?.temp ?? climate.temp_driver,
+      temp_passenger: state?.passengerTemp ?? climate.temp_passenger,
+      ac_on: state?.acOn ?? climate.ac_on,
+      fan_speed: state?.fanSpeed ?? climate.fan_speed,
+    },
+    windows: { ...fallbackState.windows, ...(state?.windows || {}) },
+    doors: {
+      ...doors,
+      locked: state?.doorsLocked ?? doors.locked,
+    },
+    body: {
+      ...fallbackState.body,
+      ...(state?.body || {}),
+      mirrors: { ...fallbackState.body.mirrors, ...(state?.body?.mirrors || {}) },
+    },
+    seats: {
+      driver: { ...fallbackState.seats.driver, ...(state?.seats?.driver || {}) },
+      passenger: { ...fallbackState.seats.passenger, ...(state?.seats?.passenger || {}) },
+      rear_left: { ...fallbackState.seats.rear_left, ...(state?.seats?.rear_left || {}) },
+      rear_right: { ...fallbackState.seats.rear_right, ...(state?.seats?.rear_right || {}) },
+    },
+    lights: { ...fallbackState.lights, ...(state?.lights || {}) },
+    display: { ...fallbackState.display, ...(state?.display || {}) },
+    drive: { ...fallbackState.drive, ...(state?.drive || {}) },
+    comfort: { ...fallbackState.comfort, ...(state?.comfort || {}) },
+  };
+}
+
+function formatPercent(value) {
+  return value === null || value === undefined ? "-" : `${value}%`;
+}
+
+function formatTemp(value) {
+  return value === null || value === undefined ? "-" : `${value} C`;
+}
+
+function formatBool(value) {
+  return value ? "On" : "Off";
+}
+
+function formatValue(value, suffix = "") {
+  if (value === null || value === undefined || value === "") {
+    return "-";
+  }
+  return `${value}${suffix}`;
+}
+
+function SummaryTile({ icon: Icon, label, value, helper, className }) {
   return (
-    <div className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all hover:shadow-md">
-      <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-slate-50 opacity-50 transition-transform group-hover:scale-110" />
-      <div className="relative flex items-center justify-between mb-3">
-        <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${iconColor || 'bg-slate-100 text-slate-500'}`}>
-          <Icon className="h-4 w-4 shrink-0" />
+    <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${className || "bg-slate-100 text-slate-600"}`}>
+          <Icon className="h-4 w-4" />
         </div>
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider truncate ml-2">{label}</span>
+        <span className="truncate text-[10px] font-bold uppercase text-slate-400">{label}</span>
       </div>
-      <div className="relative">
-        <div className="text-xl font-bold tracking-tight text-slate-900">{value}</div>
-        {helper ? <div className="mt-0.5 text-[11px] font-medium text-slate-400">{helper}</div> : null}
-      </div>
+      <div className="truncate text-lg font-bold text-slate-900">{value}</div>
+      {helper ? <div className="mt-0.5 truncate text-[11px] font-medium text-slate-500">{helper}</div> : null}
     </div>
   );
 }
 
-export default function VehicleStatus({ state, driverId, onDriverIdChange, agentSnapshot }) {
-  const data = state || {
-    battery: 84,
-    range: 256,
-    temp: 24,
-    location: "Home",
-    doorsLocked: true,
-  };
+function InfoSection({ icon: Icon, title, children }) {
+  return (
+    <section className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+      <div className="mb-2.5 flex items-center gap-2 text-xs font-bold uppercase text-slate-500">
+        <Icon className="h-3.5 w-3.5 text-slate-400" />
+        <span>{title}</span>
+      </div>
+      <div className="grid grid-cols-2 gap-2">{children}</div>
+    </section>
+  );
+}
+
+function InfoItem({ label, value }) {
+  return (
+    <div className="min-w-0 rounded-md bg-slate-50 px-2.5 py-2">
+      <div className="truncate text-[10px] font-semibold uppercase text-slate-400">{label}</div>
+      <div className="mt-0.5 truncate text-xs font-semibold text-slate-800">{value}</div>
+    </div>
+  );
+}
+
+function SeatItem({ label, seat }) {
+  return (
+    <InfoItem
+      label={label}
+      value={`H ${formatValue(seat?.seat_heat)} / C ${formatValue(seat?.seat_cool)} / M ${formatValue(seat?.massage)}`}
+    />
+  );
+}
+
+export default function VehicleStatus({ state, driverId, onDriverIdChange, vehicleStates = [], agentSnapshot }) {
+  const data = normalizeVehicleState(state);
   const snapshot = agentSnapshot || {};
   const selectedTools = snapshot.selectedTools || [];
+  const climate = data.climate;
+  const windows = data.windows;
+  const doorsLocked = data.doors?.locked;
 
   return (
     <Card className="shrink-0 overflow-hidden">
@@ -62,60 +193,98 @@ export default function VehicleStatus({ state, driverId, onDriverIdChange, agent
           </Badge>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4 p-4 pt-0">
-        <div className="grid grid-cols-2 gap-3">
-          <MetricCard icon={BatteryCharging} label="Battery" value={`${data.battery}%`} helper="Stable" iconColor="bg-emerald-100 text-emerald-700" />
-          <MetricCard icon={Gauge} label="Range" value={`${data.range} km`} helper="Estimated" iconColor="bg-blue-100 text-blue-700" />
-          <MetricCard icon={Thermometer} label="Climate" value={`${data.temp}°C`} helper="Cabin Temp" iconColor="bg-orange-100 text-orange-700" />
-          <MetricCard icon={MapPin} label="Location" value={data.location} helper="Current" iconColor="bg-purple-100 text-purple-700" />
+
+      <CardContent className="space-y-3 p-4 pt-0">
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 shadow-sm">
+          <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase text-slate-500" htmlFor="driver-id">
+            <UserRound className="h-3.5 w-3.5" />
+            Driver state
+          </label>
+          <select
+            id="driver-id"
+            value={driverId}
+            onChange={(event) => onDriverIdChange(event.target.value)}
+            className="h-8 w-full rounded-md border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 shadow-sm outline-none transition-colors focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+          >
+            {vehicleStates.length ? null : <option value={driverId}>{driverId}</option>}
+            {vehicleStates.map((vehicleState) => (
+              <option key={vehicleState.state_id} value={vehicleState.state_id}>
+                {vehicleState.state_id}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition-all hover:shadow-md">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-sm font-semibold text-slate-800">
-              <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${data.doorsLocked ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'}`}>
-                {data.doorsLocked ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
-              </div>
-              Doors Status
-            </div>
-            <Badge variant={data.doorsLocked ? "success" : "danger"} className="px-2.5 py-0.5 text-[11px] uppercase tracking-wider">
-              {data.doorsLocked ? "Locked" : "Open"}
-            </Badge>
-          </div>
+        <div className="grid grid-cols-2 gap-2">
+          <SummaryTile icon={BatteryCharging} label="Battery" value={formatPercent(data.battery)} helper="SOC" className="bg-emerald-100 text-emerald-700" />
+          <SummaryTile icon={Gauge} label="Range" value={`${formatValue(data.range)} km`} helper="Estimated" className="bg-blue-100 text-blue-700" />
+          <SummaryTile icon={Thermometer} label="Cabin" value={formatTemp(climate.temp_driver)} helper={`P ${formatTemp(climate.temp_passenger)}`} className="bg-orange-100 text-orange-700" />
+          <SummaryTile icon={doorsLocked ? Lock : Unlock} label="Doors" value={doorsLocked ? "Locked" : "Unlocked"} helper={data.stateId} className={doorsLocked ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"} />
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 shadow-sm">
-          <div className="mb-3">
-            <label className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500" htmlFor="driver-id">
-              <UserRound className="h-3.5 w-3.5" />
-              Driver
-            </label>
-            <Input
-              id="driver-id"
-              value={driverId}
-              onChange={(event) => onDriverIdChange(event.target.value)}
-              placeholder="default-driver"
-              className="h-8 bg-white text-xs shadow-sm"
-            />
-          </div>
-          
-          <div className="grid grid-cols-2 gap-2 mb-3">
-            <div className="flex flex-col overflow-hidden rounded-md border border-slate-100 bg-white p-2 shadow-sm">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase">Decision</span>
-              <span className="truncate text-xs font-medium text-slate-700">{snapshot.decision || "None"}</span>
-            </div>
-            <div className="flex flex-col overflow-hidden rounded-md border border-slate-100 bg-white p-2 shadow-sm">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase">Thread</span>
-              <span className="truncate text-[11px] font-mono text-slate-700">{snapshot.threadId || "New"}</span>
-            </div>
-          </div>
+        <InfoSection icon={Fan} title="Climate">
+          <InfoItem label="AC" value={formatBool(climate.ac_on)} />
+          <InfoItem label="Fan" value={formatValue(climate.fan_speed)} />
+          <InfoItem label="Direction" value={formatValue(climate.fan_direction)} />
+          <InfoItem label="Defrost" value={formatBool(climate.defrost)} />
+          <InfoItem label="Recirc" value={formatBool(climate.recirculation)} />
+          <InfoItem label="Steering heat" value={formatBool(climate.steering_heat)} />
+        </InfoSection>
 
-          <div className="flex flex-col gap-1.5 pt-1 border-t border-slate-200/60">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Selected Tools</span>
-            <div className="flex flex-wrap gap-1.5 mt-1">
+        <InfoSection icon={PanelTopOpen} title="Body and Windows">
+          <InfoItem label="Driver win" value={formatPercent(windows.driver)} />
+          <InfoItem label="Passenger win" value={formatPercent(windows.passenger)} />
+          <InfoItem label="Rear L win" value={formatPercent(windows.rear_left)} />
+          <InfoItem label="Rear R win" value={formatPercent(windows.rear_right)} />
+          <InfoItem label="Sunroof" value={formatPercent(data.body?.sunroof)} />
+          <InfoItem label="Sunshade" value={formatPercent(windows.sunroof_shade)} />
+          <InfoItem label="Mirror L/R" value={`${data.body?.mirrors?.left} / ${data.body?.mirrors?.right}`} />
+          <InfoItem label="Trunk/Port" value={`${data.body?.trunk} / ${data.body?.charge_port}`} />
+        </InfoSection>
+
+        <InfoSection icon={Armchair} title="Seats">
+          <SeatItem label="Driver" seat={data.seats?.driver} />
+          <SeatItem label="Passenger" seat={data.seats?.passenger} />
+          <SeatItem label="Rear left" seat={data.seats?.rear_left} />
+          <SeatItem label="Rear right" seat={data.seats?.rear_right} />
+        </InfoSection>
+
+        <InfoSection icon={Lightbulb} title="Lights and Display">
+          <InfoItem label="Ambient" value={formatValue(data.lights?.ambient)} />
+          <InfoItem label="Cabin" value={formatValue(data.lights?.cabin_light)} />
+          <InfoItem label="Headlight" value={formatValue(data.lights?.headlight)} />
+          <InfoItem label="Fog" value={formatValue(data.lights?.fog_light)} />
+          <InfoItem label="Display" value={formatPercent(data.display?.brightness)} />
+          <InfoItem label="Source" value={data.source || "runtime"} />
+        </InfoSection>
+
+        <InfoSection icon={Wind} title="Drive and Comfort">
+          <InfoItem label="Drive mode" value={formatValue(data.drive?.drive_mode)} />
+          <InfoItem label="Regen" value={formatValue(data.drive?.regen_brake)} />
+          <InfoItem label="ADAS" value={formatValue(data.drive?.adas_settings)} />
+          <InfoItem label="Perfume" value={formatValue(data.comfort?.perfume_diffuser)} />
+          <InfoItem label="Privacy" value={formatBool(data.comfort?.privacy_mode)} />
+          <InfoItem label="Thread" value={snapshot.threadId || "New"} />
+        </InfoSection>
+
+        <section className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+          <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase text-slate-500">
+            <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
+            Agent
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <InfoItem label="Decision" value={snapshot.decision || "None"} />
+            <InfoItem label="State" value={data.stateId || "Unknown"} />
+          </div>
+          <div className="mt-2 border-t border-slate-100 pt-2">
+            <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase text-slate-500">
+              <Sparkles className="h-3.5 w-3.5" />
+              Selected tools
+            </div>
+            <div className="flex flex-wrap gap-1.5">
               {selectedTools.length ? (
                 selectedTools.map((tool) => (
-                  <Badge key={tool} variant="secondary" className="border-slate-200 bg-white px-1.5 py-0 text-[10px] shadow-sm hover:bg-slate-50">
+                  <Badge key={tool} variant="secondary" className="border-slate-200 bg-white px-1.5 py-0 text-[10px] shadow-sm">
                     {tool}
                   </Badge>
                 ))
@@ -124,7 +293,7 @@ export default function VehicleStatus({ state, driverId, onDriverIdChange, agent
               )}
             </div>
           </div>
-        </div>
+        </section>
       </CardContent>
     </Card>
   );

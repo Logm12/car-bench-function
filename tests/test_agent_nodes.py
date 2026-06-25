@@ -99,6 +99,33 @@ class TestAgentNodes(unittest.TestCase):
             ["temp", "fan"],
         )
 
+    def test_tool_node_drops_redundant_ac_power_when_temperature_is_requested(self):
+        update = tool_node(
+            {
+                "selected_tools": ["climate_control"],
+                "messages": [
+                    HumanMessage(content="Bat dieu hoa 24 do."),
+                    AIMessage(
+                        content="",
+                        tool_calls=[
+                            {
+                                "id": "call-ac",
+                                "name": "climate_control",
+                                "args": {
+                                    "device": "ac",
+                                    "value": "on",
+                                },
+                            }
+                        ],
+                    ),
+                ],
+            }
+        )
+        executed = update["executed_tool_calls"]
+        self.assertEqual(len(executed), 1)
+        self.assertEqual(executed[0]["args"]["device"], "temp")
+        self.assertEqual(executed[0]["args"]["value"], "24")
+
     def test_agent_node_retries_missing_selected_parallel_tool_calls(self):
         class FakeLlm:
             def __init__(self, response):

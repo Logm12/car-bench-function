@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Bot,
   Bug,
@@ -69,6 +69,15 @@ const flowMeta = {
   danger: { variant: "danger", color: "text-red-600", bg: "bg-red-50", border: "border-red-200" },
   muted: { variant: "secondary", color: "text-slate-500", bg: "bg-slate-50", border: "border-slate-200" },
 };
+
+const PROCESSING_STEPS = [
+  "Input guard",
+  "Memory read",
+  "Decision",
+  "Tool selection",
+  "Agent / tool call",
+  "Output guard",
+];
 
 function formatArgs(args) {
   if (!args || Object.keys(args).length === 0) return "No arguments";
@@ -229,10 +238,12 @@ function makeAgentFlow(message) {
     choice: trace.decision || message.decision || null,
     missing_information: missingInfo,
     clarification_question: trace.clarification_question || null,
+    reason: "Decision output was reconstructed from trace.",
   };
   const selectorOutput = trace.selector_output || {
     status: selectedTools.length ? "SELECTED" : "NO_MATCH",
     selected_tools: selectedTools,
+    reason: "Selector output was reconstructed from trace.",
   };
   const outputGuard = trace.output_guard || {
     decision: finalStatus === "blocked" ? "unsafe" : "safe",
@@ -259,14 +270,14 @@ function makeAgentFlow(message) {
       label: "Decision",
       status: decisionOutput.choice || "-",
       tone: decisionOutput.choice === "ASK_FOLLOW_UP" ? "warning" : "info",
-      detail: missingInfo.length ? `Missing information: ${formatFlowValue(missingInfo)}` : "No missing information.",
+      detail: decisionOutput.reason || (missingInfo.length ? `Missing information: ${formatFlowValue(missingInfo)}` : "No missing information."),
       json: decisionOutput,
     },
     {
       label: "Tool selection",
       status: selectorOutput.status || "NO_MATCH",
       tone: selectorOutput.status === "AMBIGUOUS" ? "warning" : selectedTools.length ? "info" : "muted",
-      detail: selectedTools.length ? formatFlowValue(selectedTools) : "The agent did not select a tool for this turn.",
+      detail: selectorOutput.reason || (selectedTools.length ? formatFlowValue(selectedTools) : "The agent did not select a tool for this turn."),
       json: selectorOutput,
     },
   ];
@@ -327,6 +338,53 @@ function makeAgentFlow(message) {
   });
 
   return steps;
+}
+
+function ProcessingIndicator({ expanded, onToggle, stepIndex }) {
+  const currentStep = PROCESSING_STEPS[Math.min(stepIndex, PROCESSING_STEPS.length - 1)];
+
+  return (
+    <div className="w-full max-w-[82%]">
+      <button
+        type="button"
+        onClick={onToggle}
+        className="group inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 shadow-sm transition-all hover:bg-slate-50"
+      >
+        <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+        <span>Agent đang xử lý...</span>
+        {expanded ? <ChevronDown className="h-4 w-4 text-slate-400" /> : <ChevronRight className="h-4 w-4 text-slate-400" />}
+      </button>
+
+      {expanded ? (
+        <div className="mt-2 w-full max-w-md rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+          <div className="mb-2 text-xs font-semibold text-slate-500">
+            {currentStep}
+          </div>
+          <div className="space-y-2">
+            {PROCESSING_STEPS.map((step, index) => {
+              const isDone = index < stepIndex;
+              const isCurrent = index === stepIndex;
+
+              return (
+                <div key={step} className="flex items-center gap-2 text-xs text-slate-600">
+                  <div className={
+                    isDone
+                      ? "flex h-5 w-5 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"
+                      : isCurrent
+                        ? "flex h-5 w-5 items-center justify-center rounded-full bg-blue-50 text-blue-600"
+                        : "flex h-5 w-5 items-center justify-center rounded-full bg-slate-50 text-slate-300"
+                  }>
+                    {isDone ? <Check className="h-3 w-3" /> : isCurrent ? <Loader2 className="h-3 w-3 animate-spin" /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
+                  </div>
+                  <span className={isCurrent ? "font-semibold text-slate-900" : ""}>{step}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
@@ -468,6 +526,8 @@ export default function ChatInterface({
   const [isLoading, setIsLoading] = useState(false);
   const [confirmationDismissed, setConfirmationDismissed] = useState(false);
   const [debugOpen, setDebugOpen] = useState(false);
+  const [processingExpanded, setProcessingExpanded] = useState(false);
+  const [processingStepIndex, setProcessingStepIndex] = useState(0);
   const inputRef = useRef(null);
 
   const currentStatus = latestResponse?.status || (isLoading ? "sending" : "idle");
@@ -477,6 +537,18 @@ export default function ChatInterface({
     !confirmationDismissed && latestResponse?.status === "confirmation_required"
       ? latestResponse.confirmation || {}
       : null;
+
+  useEffect(() => {
+    if (!isLoading) {
+      return;
+    }
+
+    const interval = window.setInterval(() => {
+      setProcessingStepIndex((current) => Math.min(current + 1, PROCESSING_STEPS.length - 1));
+    }, 900);
+
+    return () => window.clearInterval(interval);
+  }, [isLoading]);
 
   const publishResponse = (data) => {
     onLatestResponseChange(data);
@@ -519,6 +591,8 @@ export default function ChatInterface({
     onMessagesChange((prev) => [...prev, { role: "user", content: userMessage }]);
     setInput("");
     setIsLoading(true);
+    setProcessingExpanded(false);
+    setProcessingStepIndex(0);
     onAgentUpdate({
       status: "sending",
       decision: latestResponse?.decision,
@@ -551,6 +625,8 @@ export default function ChatInterface({
       { role: "user", content: approved ? "Đồng ý thực thi." : "Từ chối thực thi." },
     ]);
     setIsLoading(true);
+    setProcessingExpanded(false);
+    setProcessingStepIndex(0);
 
     try {
       const data = await resumeToolCall({ threadId, approved });
@@ -588,10 +664,11 @@ export default function ChatInterface({
               ))}
               {isLoading ? (
                 <div className="flex justify-start">
-                  <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500 shadow-sm">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Agent đang xử lý...
-                  </div>
+                  <ProcessingIndicator
+                    expanded={processingExpanded}
+                    onToggle={() => setProcessingExpanded((value) => !value)}
+                    stepIndex={processingStepIndex}
+                  />
                 </div>
               ) : null}
             </div>

@@ -45,6 +45,7 @@ class TestDecisionService(unittest.TestCase):
             service = DecisionService(llm_factory=lambda model: fake)
             decision = service.decide("USER: test")
             self.assertEqual(decision.choice, choice)
+            self.assertTrue(decision.reason)
 
     def test_selector_supports_multiple_registered_tools(self):
         fake = FakeStructuredLlm([
@@ -57,6 +58,7 @@ class TestDecisionService(unittest.TestCase):
         result = service.select_tools("Lower temperature and play music")
         self.assertEqual(result.status, SelectionStatus.SELECTED)
         self.assertEqual(result.selected_tools, ["climate_control", "media_control"])
+        self.assertTrue(result.reason)
 
     def test_selector_rejects_hallucinated_tool_and_asks_for_clarification(self):
         fake = FakeStructuredLlm([
@@ -89,6 +91,7 @@ class TestDecisionService(unittest.TestCase):
         service = DecisionService(llm_factory=lambda model: fake)
         result = service.decide("USER: Xin chào")
         self.assertEqual(result.choice, DecisionChoice.ANSWER_DIRECTLY)
+        self.assertTrue(result.reason)
 
     def test_time_of_day_greeting_answers_directly_without_model_retry(self):
         fake = FakeStructuredLlm([])
