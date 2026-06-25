@@ -62,9 +62,36 @@ const eventMeta = {
   failed: { label: "Failed", variant: "danger", icon: ShieldAlert, color: "text-red-500", bg: "bg-red-50", border: "bg-red-400" },
 };
 
+const flowMeta = {
+  safe: { variant: "success", color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-200" },
+  info: { variant: "info", color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-200" },
+  warning: { variant: "warning", color: "text-amber-600", bg: "bg-amber-50", border: "border-amber-200" },
+  danger: { variant: "danger", color: "text-red-600", bg: "bg-red-50", border: "border-red-200" },
+  muted: { variant: "secondary", color: "text-slate-500", bg: "bg-slate-50", border: "border-slate-200" },
+};
+
 function formatArgs(args) {
   if (!args || Object.keys(args).length === 0) return "No arguments";
   return JSON.stringify(args, null, 2);
+}
+
+function formatFlowValue(value) {
+  if (value === null || value === undefined || value === "") return "-";
+  if (Array.isArray(value)) return value.length ? value.join(", ") : "-";
+  if (typeof value === "object") return JSON.stringify(value, null, 2);
+  return String(value);
+}
+
+function formatMemoryContext(memoryContext) {
+  if (!memoryContext) return "No relevant driver memory was attached.";
+
+  const items = String(memoryContext)
+    .split("\n")
+    .map((line) => line.trim().replace(/^[-*]\s*/, ""))
+    .filter(Boolean);
+
+  if (!items.length) return "No relevant driver memory was attached.";
+  return ["Retrieved memories (not current actions):", ...items.map((item) => `- ${item}`)].join("\n");
 }
 
 function nowLabel() {
@@ -199,13 +226,97 @@ function updateVehicleFromTools(toolCalls, onVehicleStateChange) {
   }
 }
 
+function makeAgentFlow(message) {
+  const trace = message.trace || {};
+  const toolEvents = message.toolEvents || [];
+  const selectedTools = trace.selected_tools || message.selectedTools || [];
+  const missingInfo = trace.missing_information || [];
+  const pendingIntent = trace.pending_intent;
+  const retryCount = trace.retry_count || 0;
+  const finalStatus = trace.response_status || message.status || "completed";
+  const hasMemory = Boolean(message.memoryContext);
+
+  const steps = [
+    {
+      label: "Input guard",
+      status: message.status === "blocked" ? "Blocked" : "Safe",
+      tone: message.status === "blocked" ? "danger" : "safe",
+      detail: message.status === "blocked" ? message.content : "Request passed safety guard.",
+    },
+    {
+      label: "Memory read",
+      status: hasMemory ? "Retrieved" : "No context",
+      tone: hasMemory ? "info" : "muted",
+      detail: formatMemoryContext(message.memoryContext),
+    },
+    {
+      label: "Decision",
+      status: trace.decision || message.decision || "-",
+      tone: trace.decision === "ASK_FOLLOW_UP" ? "warning" : "info",
+      detail: missingInfo.length ? `Missing information: ${formatFlowValue(missingInfo)}` : "No missing information.",
+    },
+    {
+      label: "Tool selection",
+      status: selectedTools.length ? "Selected" : "No tool",
+      tone: selectedTools.length ? "info" : "muted",
+      detail: selectedTools.length ? formatFlowValue(selectedTools) : "The agent did not select a tool for this turn.",
+    },
+  ];
+
+  if (message.confirmation) {
+    steps.push({
+      label: "Confirmation",
+      status: "Waiting approval",
+      tone: "warning",
+      detail: formatFlowValue(message.confirmation.tool_calls || message.confirmation),
+    });
+  }
+
+  if (toolEvents.length) {
+    steps.push({
+      label: "Tool execution",
+      status: `${toolEvents.length} call${toolEvents.length > 1 ? "s" : ""}`,
+      tone: "safe",
+      detail: toolEvents.map((tool) => `${tool.name}: ${tool.status}`).join("\n"),
+      toolEvents,
+    });
+  } else if (pendingIntent) {
+    steps.push({
+      label: "Pending intent",
+      status: "Waiting user",
+      tone: "warning",
+      detail: formatFlowValue(pendingIntent),
+    });
+  }
+
+  if (message.lastError || retryCount > 0) {
+    steps.push({
+      label: "Retry / error",
+      status: message.lastError?.code || `${retryCount} retries`,
+      tone: message.lastError ? "danger" : "warning",
+      detail: message.lastError?.message || `Retry count: ${retryCount}`,
+    });
+  }
+
+  steps.push({
+    label: "Final response",
+    status: finalStatus,
+    tone: finalStatus === "failed" || finalStatus === "blocked" ? "danger" : "safe",
+    detail: message.content,
+  });
+
+  return steps;
+}
+
 function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
   const isUser = message.role === "user";
   const [toolsExpanded, setToolsExpanded] = useState(false);
+  const visibleToolEvents = (message.toolEvents || []).filter(t => uiSettings?.toolVisibility?.[t.name]?.tool !== false);
+  const agentFlow = !isUser && message.trace ? makeAgentFlow({ ...message, toolEvents: visibleToolEvents }) : [];
 
   return (
     <div className={isUser ? "flex justify-end" : "flex flex-col items-start gap-2.5"}>
-      {message.toolEvents && message.toolEvents.filter(t => uiSettings?.toolVisibility?.[t.name]?.tool !== false).length > 0 && (
+      {agentFlow.length > 0 && (
         <div className="ml-1 w-full max-w-[82%]">
           <button 
             onClick={() => setToolsExpanded(!toolsExpanded)} 
@@ -213,15 +324,42 @@ function MessageBubble({ message, uiSettings = { toolVisibility: {} } }) {
             type="button"
           >
             <div className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-              <Wrench className="h-3 w-3" />
+              <MessageSquareText className="h-3 w-3" />
             </div>
-            Đã gọi {message.toolEvents.filter(t => uiSettings?.toolVisibility?.[t.name]?.tool !== false).length} công cụ
+            Agent flow: {agentFlow.length} steps
             {toolsExpanded ? <ChevronDown className="ml-1 h-3.5 w-3.5 text-slate-400" /> : <ChevronRight className="ml-1 h-3.5 w-3.5 text-slate-400" />}
           </button>
           
           {toolsExpanded && (
             <div className="mt-2.5 flex flex-col gap-2.5 pl-3">
-              {message.toolEvents.filter(t => uiSettings?.toolVisibility?.[t.name]?.tool !== false).map((tool) => {
+              <div className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                {agentFlow.map((step, index) => {
+                  const meta = flowMeta[step.tone] || flowMeta.muted;
+
+                  return (
+                    <div key={`${step.label}-${index}`} className={`rounded-lg border ${meta.border} ${meta.bg} p-3`}>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white ${meta.color}`}>
+                            <span className="text-[10px] font-bold">{index + 1}</span>
+                          </div>
+                          <div className="truncate text-[13px] font-semibold text-slate-900">{step.label}</div>
+                        </div>
+                        <Badge variant={meta.variant} className="shrink-0 px-2 py-0.5 text-[10px] uppercase tracking-wider">
+                          {step.status}
+                        </Badge>
+                      </div>
+                      {step.detail ? (
+                        <pre className="ml-7 mt-2.5 max-h-32 overflow-auto whitespace-pre-wrap rounded-lg border border-white/80 bg-white/80 p-2 font-mono text-[11px] leading-5 text-slate-600">
+                          {step.detail}
+                        </pre>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {visibleToolEvents.map((tool) => {
                 const meta = eventMeta[tool.status] || eventMeta.selected;
                 const Icon = meta.icon;
                 const vis = uiSettings?.toolVisibility?.[tool.name] || { args: true, results: true };
@@ -318,7 +456,18 @@ export default function ChatInterface({
     const events = makeToolEvents(data);
     onMessagesChange((prev) => [
       ...prev,
-      { role: "assistant", content: normalizeAssistantContent(data.message), status: data.status, toolEvents: events },
+      {
+        role: "assistant",
+        content: normalizeAssistantContent(data.message),
+        status: data.status,
+        decision: data.decision,
+        selectedTools: data.selected_tools || [],
+        trace: data.trace || {},
+        confirmation: data.confirmation,
+        memoryContext: data.memory_context,
+        lastError: data.last_error,
+        toolEvents: events,
+      },
     ]);
     
     setConfirmationDismissed(false);
