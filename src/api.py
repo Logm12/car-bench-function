@@ -1,0 +1,119 @@
+import os
+import sys
+import logging
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+from typing import Optional, List, Dict, Any
+
+# Ensure src is in the path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+from src.agent_connector import AgentConnector
+
+# Setup logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("API")
+
+app = FastAPI(title="Car Agent API")
+
+# Configure CORS so the Next.js frontend can connect
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # For development; restrict in production
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Initialize the agent connector
+agent_connector = AgentConnector()
+
+class ChatRequest(BaseModel):
+    message: str
+    thread_id: Optional[str] = None
+    driver_id: str = "default-driver"
+
+class ResumeRequest(BaseModel):
+    thread_id: str
+    approved: bool
+
+class ChatResponse(BaseModel):
+    status: str
+    message: str
+    thread_id: str
+    decision: Optional[str] = None
+    selected_tools: List[str] = Field(default_factory=list)
+    tool_calls: List[Dict[str, Any]] = Field(default_factory=list)
+    confirmation: Optional[Dict[str, Any]] = None
+    memory_context: Optional[str] = None
+    last_error: Optional[Dict[str, Any]] = None
+    trace: Dict[str, Any] = Field(default_factory=dict)
+
+def _extract_tool_calls(state: Dict[str, Any]) -> List[Dict[str, Any]]:
+    messages = state.get("messages") or []
+    for msg in reversed(messages):
+        if hasattr(msg, "tool_calls") and msg.tool_calls:
+            return list(msg.tool_calls)
+    return []
+
+def _to_chat_response(response) -> ChatResponse:
+    state = response.state or {}
+    selected_tools = state.get("selected_tools_trace") or state.get("selected_tools") or []
+    last_error = None
+    if state.get("last_error_code") or state.get("last_error_message"):
+        last_error = {
+            "code": state.get("last_error_code"),
+            "message": state.get("last_error_message"),
+        }
+
+    trace = {
+        "decision": state.get("decision"),
+        "response_status": state.get("response_status") or response.status,
+        "selected_tools": selected_tools,
+        "missing_information": state.get("missing_information") or [],
+        "pending_intent": state.get("pending_intent"),
+        "retry_count": state.get("retry_count", 0),
+    }
+
+    return ChatResponse(
+        status=response.status,
+        message=response.message,
+        thread_id=response.thread_id,
+        decision=state.get("decision"),
+        selected_tools=selected_tools,
+        tool_calls=_extract_tool_calls(state),
+        confirmation=response.confirmation,
+        memory_context=state.get("memory_context"),
+        last_error=last_error,
+        trace=trace,
+    )
+
+@app.post("/api/chat", response_model=ChatResponse)
+async def chat_endpoint(request: ChatRequest):
+    try:
+        response = agent_connector.invoke(
+            user_text=request.message,
+            driver_id=request.driver_id,
+            thread_id=request.thread_id
+        )
+        return _to_chat_response(response)
+    except Exception as e:
+        logger.error(f"Error in chat endpoint: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/resume", response_model=ChatResponse)
+async def resume_endpoint(request: ResumeRequest):
+    try:
+        response = agent_connector.resume(
+            approved=request.approved,
+            thread_id=request.thread_id,
+        )
+        return _to_chat_response(response)
+    except Exception as e:
+        logger.error(f"Error in resume endpoint: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("src.api:app", host="0.0.0.0", port=8000, reload=True)

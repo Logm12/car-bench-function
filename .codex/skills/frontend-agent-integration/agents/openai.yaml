@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Agent Integration"
+  short_description: "Connect UI flows to agent APIs"
+  default_prompt: "Use -agent-integration to wire a frontend flow to the agent API."

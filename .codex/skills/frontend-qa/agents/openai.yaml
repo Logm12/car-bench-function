@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend QA"
+  short_description: "Verify frontend behavior and UI quality"
+  default_prompt: "Use -qa to validate a frontend change before handoff."

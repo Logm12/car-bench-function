@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Implementation"
+  short_description: "Build polished frontend UI features"
+  default_prompt: "Use -implementation to implement a polished frontend feature."
