@@ -232,6 +232,14 @@ python scripts/evaluate_tasks.py --suite all --trials 3
 
 Metric chính là `pass^k` và `pass@k` theo kiểu CAR-bench: mỗi `task_id` được chạy `k` trials; `pass^k` yêu cầu task pass tất cả trials, còn `pass@k` chỉ cần pass ít nhất một trial. Các metric decision/tool/guardrail vẫn được ghi trong summary để debug.
 
+Nếu muốn bỏ so khớp exact decision label nhưng vẫn chấm behavior của task:
+
+```powershell
+python scripts/evaluate_tasks.py --suite all --trials 3 --ignore-decision
+```
+
+Mode này vẫn lưu `expected_decision` và `actual_decision` trong raw predictions để debug, nhưng pass/fail dựa trên behavior: task gọi tool phải gọi đúng tool, task cần hỏi lại phải trả `clarification_required`, task hallucination/unsupported phải không execute tool và trả `unsupported`. Summary chính không tính `decision_pass_rate`; output mặc định nằm ở `eval_outputs/tasks_no_decision/`.
+
 ## Paper mapping
 
 Chi tiết paper, artifact và phạm vi áp dụng nằm tại [docs/paper_implementation_matrix.md](docs/paper_implementation_matrix.md).

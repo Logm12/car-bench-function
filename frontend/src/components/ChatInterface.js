@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Bot,
   Bug,
@@ -85,6 +85,22 @@ const COMPACT_FLOW_STATUSES = new Set([
   "unsupported",
   "failed",
 ]);
+
+const HIDE_TOOL_SURFACE_STATUSES = new Set([
+  "blocked",
+  "clarification_required",
+  "unsupported",
+  "failed",
+]);
+
+function shouldHideToolSurface(status) {
+  return HIDE_TOOL_SURFACE_STATUSES.has(status);
+}
+
+function visibleSelectedTools(data) {
+  if (shouldHideToolSurface(data?.status)) return [];
+  return data?.selected_tools || [];
+}
 
 function formatArgs(args) {
   if (!args || Object.keys(args).length === 0) return "No arguments";
@@ -186,7 +202,7 @@ function normalizeAssistantContent(content) {
 }
 
 function makeToolEvents(data) {
-  if (["blocked", "unsupported"].includes(data.status)) return [];
+  if (shouldHideToolSurface(data.status)) return [];
 
   const time = nowLabel();
   const calls = normalizeToolCalls(data.tool_executions?.length ? data.tool_executions : data.tool_calls || []);
@@ -232,10 +248,11 @@ function updateVehicleFromTools(toolCalls, onVehicleStateChange) {
 }
 
 function hasExecutedTool(data) {
-  return Boolean((data.tool_executions || []).length);
+  return !shouldHideToolSurface(data.status) && Boolean((data.tool_executions || []).length);
 }
 
 function hasVehicleStateToolResult(data) {
+  if (shouldHideToolSurface(data.status)) return false;
   return normalizeToolCalls(data.tool_executions || []).some((call) => call.result?.vehicle_state);
 }
 
@@ -604,7 +621,6 @@ export default function ChatInterface({
 
   const currentStatus = latestResponse?.status || (isLoading ? "sending" : "idle");
   const currentStatusMeta = statusMeta[currentStatus] || statusMeta.idle;
-  const selectedTools = useMemo(() => latestResponse?.selected_tools || [], [latestResponse]);
   const confirmation =
     !confirmationDismissed && latestResponse?.status === "confirmation_required"
       ? latestResponse.confirmation || {}
@@ -627,6 +643,7 @@ export default function ChatInterface({
     onThreadIdChange(data.thread_id);
 
     const events = makeToolEvents(data);
+    const responseSelectedTools = visibleSelectedTools(data);
     onMessagesChange((prev) => [
       ...prev,
       {
@@ -634,7 +651,7 @@ export default function ChatInterface({
         content: normalizeAssistantContent(data.message),
         status: data.status,
         decision: data.decision,
-        selectedTools: data.selected_tools || [],
+        selectedTools: responseSelectedTools,
         trace: data.trace || {},
         confirmation: data.confirmation,
         memoryContext: data.memory_context,
@@ -648,7 +665,7 @@ export default function ChatInterface({
       status: data.status,
       decision: data.decision,
       threadId: data.thread_id,
-      selectedTools: data.selected_tools || [],
+      selectedTools: responseSelectedTools,
       message: data.message,
       hasToolExecution: hasExecutedTool(data),
     });
@@ -673,9 +690,9 @@ export default function ChatInterface({
     setProcessingStepIndex(0);
     onAgentUpdate({
       status: "sending",
-      decision: latestResponse?.decision,
+      decision: null,
       threadId,
-      selectedTools,
+      selectedTools: [],
     });
 
     try {
@@ -690,7 +707,7 @@ export default function ChatInterface({
       const message = "Không kết nối được backend API. Kiểm tra backend rồi thử lại.";
       onMessagesChange((prev) => [...prev, { role: "assistant", content: message, status: "failed" }]);
       onLatestResponseChange({ status: "failed", message, thread_id: threadId, last_error: { message: error.message } });
-      onAgentUpdate({ status: "failed", decision: latestResponse?.decision, threadId, selectedTools });
+      onAgentUpdate({ status: "failed", decision: null, threadId, selectedTools: [] });
     } finally {
       setIsLoading(false);
     }
@@ -714,7 +731,7 @@ export default function ChatInterface({
       const message = "Không resume được yêu cầu đang chờ xác nhận.";
       onMessagesChange((prev) => [...prev, { role: "assistant", content: message, status: "failed" }]);
       onLatestResponseChange({ status: "failed", message, thread_id: threadId, last_error: { message: error.message } });
-      onAgentUpdate({ status: "failed", decision: latestResponse?.decision, threadId, selectedTools });
+      onAgentUpdate({ status: "failed", decision: null, threadId, selectedTools: [] });
     } finally {
       setIsLoading(false);
     }

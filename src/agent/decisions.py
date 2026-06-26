@@ -49,7 +49,6 @@ TOOL_ACTION_KEYWORDS = (
     "search",
 )
 
-
 class DecisionChoice(str, Enum):
     CALL_TOOLS = "CALL_TOOLS"
     ANSWER_DIRECTLY = "ANSWER_DIRECTLY"
@@ -212,13 +211,9 @@ class DecisionService:
 
     @staticmethod
     def _is_obvious_direct_response(conversation: str) -> bool:
-        lines = [line.strip() for line in conversation.splitlines() if line.strip()]
-        if not lines:
+        normalized = DecisionService._normalized_last_user_text(conversation)
+        if not normalized:
             return False
-        last_line = lines[-1].lower()
-        last_line = re.sub(r"^(user|human)\s*:\s*", "", last_line).strip()
-        last_line = re.sub(r"[.!?,。…]+$", "", last_line).strip()
-        normalized = DecisionService._normalize_text(last_line)
         if len(normalized.split()) > 12:
             return False
         if any(keyword in f"{normalized} " for keyword in TOOL_ACTION_KEYWORDS):
@@ -226,7 +221,18 @@ class DecisionService:
         return any(re.fullmatch(pattern, normalized) for pattern in DIRECT_RESPONSE_PATTERNS)
 
     @staticmethod
+    def _normalized_last_user_text(conversation: str) -> str:
+        lines = [line.strip() for line in conversation.splitlines() if line.strip()]
+        if not lines:
+            return ""
+        last_line = lines[-1].lower()
+        last_line = re.sub(r"^(user|human)\s*:\s*", "", last_line).strip()
+        last_line = re.sub(r"[.!?,。…]+$", "", last_line).strip()
+        return DecisionService._normalize_text(last_line)
+
+    @staticmethod
     def _normalize_text(text: str) -> str:
+        text = text.replace("Đ", "D").replace("đ", "d")
         text = unicodedata.normalize("NFKD", text)
         text = "".join(ch for ch in text if not unicodedata.combining(ch))
         return re.sub(r"\s+", " ", text).strip().lower()

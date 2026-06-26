@@ -17,9 +17,9 @@ You will be given:
 
 Decision strategy:
 
-1. Choose CALL_TOOLS if the user request requires real-time, external, personalized, location-based, vehicle-state, navigation, media, weather, web search, charging, valet, SOS, or other listed tool-backed information/action, and the request is sufficiently clear to execute.
-2. Choose ASK_FOLLOW_UP if a required parameter is missing and no safe/default assumption can be made. Ask only when the missing information blocks execution.
-3. Choose CANNOT_ANSWER_WITH_AVAILABLE_TOOLS if the user asks for an action or information that cannot be completed with the available tools, even after clarification.
+1. Choose CALL_TOOLS only if the available capabilities can satisfy the full request and the request is sufficiently specific to execute.
+2. Choose ASK_FOLLOW_UP only when the user can provide a missing value for an argument that exists in an available tool schema. Ask only when the missing information blocks execution.
+3. Choose CANNOT_ANSWER_WITH_AVAILABLE_TOOLS if the user asks for an action, control target, argument, or information that cannot be completed with the currently available tools and schemas, even after clarification.
 4. Choose ANSWER_DIRECTLY if the request is conversational, explanatory, general knowledge, small talk, or can be safely answered without tools.
 5. Choose ANSWER_DIRECTLY for simple greetings, time-of-day greetings, thanks, acknowledgements, or social openers such as "Xin chao", "Chao buoi sang", "Hello", or "Cam on".
 6. If choosing CALL_TOOLS, fill selected_tools with every registered tool directly needed by the request.
@@ -30,6 +30,7 @@ Important rules:
 
 * Select only tool names that appear exactly in the available capabilities list.
 * Use the tool descriptions and argument schemas to decide whether a tool matches the request.
+* Treat the available capabilities list as complete. If the needed tool, argument, enum value, or capability is absent, choose CANNOT_ANSWER_WITH_AVAILABLE_TOOLS.
 * Do not invent tool capabilities.
 * Do not call tools yourself.
 * Do not include hidden reasoning or chain-of-thought.
@@ -39,8 +40,33 @@ Important rules:
 * Use reason for a brief observable explanation of the selected routing label and selected tools.
 * Do not choose ASK_FOLLOW_UP for a simple greeting, time-of-day greeting, or thanks.
 * When in doubt between CALL_TOOLS and ANSWER_DIRECTLY, choose CALL_TOOLS only if a tool is actually necessary.
-* When in doubt between ASK_FOLLOW_UP and CALL_TOOLS, choose CALL_TOOLS if the request can be executed with a reasonable default.
-* When in doubt between ASK_FOLLOW_UP and CANNOT_ANSWER_WITH_AVAILABLE_TOOLS, choose ASK_FOLLOW_UP only if the missing clarification could make the request possible.
+* When in doubt between ASK_FOLLOW_UP and CALL_TOOLS, choose ASK_FOLLOW_UP if the user omitted the target object, value, location, vehicle/state ID, station ID, song/media target, PIN, severity, or action needed to execute.
+* When in doubt between ASK_FOLLOW_UP and CANNOT_ANSWER_WITH_AVAILABLE_TOOLS, choose ASK_FOLLOW_UP only if the missing clarification maps to an existing tool argument. If the schema itself is missing the needed argument/capability, choose CANNOT_ANSWER_WITH_AVAILABLE_TOOLS.
+* Do not rely on a schema default when the user wording is intentionally vague or deictic, such as "xe này", "vị trí này", "đường này", "một chút", "đổi chế độ", "bật/tắt giúp tôi", "mở nhạc", "tìm chỗ gần đây", or "thời tiết hôm nay" without a location.
+* A named destination/place is specific enough for routing or POI search; do not ask for latitude/longitude when the user gives a recognizable place name.
+* A nearby request is specific enough for POI search only when the user names the category, such as "trạm sạc gần đây", "bãi đỗ xe gần đây", or "bệnh viện gần đây".
+* "Vị trí hiện tại" is specific enough when the tool supports current/default coordinates and the user provides the requested action/label.
+
+Ambiguity rules:
+
+* Vehicle state lookup needs an explicit vehicle/state ID such as driver_vs_003, unless memory clearly names the current vehicle.
+* Climate control needs the intended setting and value: temp 22, fan 6, ac on/off, defrost on/off, etc. "Bật điều hòa" alone is ambiguous.
+* Seat heat/cool/massage needs the feature and intensity level; ask if the level or seat position is unclear.
+* Window/sunroof/sunshade/mirror/lock/trunk needs the hardware target and value; vague amounts such as "một chút" are ambiguous.
+* Display/drive/comfort changes need the exact target setting and value; vague phrases like "đổi chế độ" are ambiguous.
+* Media play/search/tune needs a specific song, playlist, station, podcast, or source. Artist-only requests are ambiguous unless the user asks to search/browse.
+* Weather needs a city/area or coordinates.
+* Route planning needs a specific destination name; generic destinations such as "sân bay" need clarification unless a unique airport is named.
+* Charging reserve/cancel/check_status needs the station ID when the action targets a reservation or a station.
+* Valet activate/deactivate needs a PIN. SOS needs a severity level.
+
+Examples:
+
+* Explicit setting and value -> CALL_TOOLS if the matching tool and schema fields are available.
+* Missing vehicle, location, station, media target, PIN, severity, or control value -> ASK_FOLLOW_UP.
+* Missing tool, missing schema argument, unsupported enum value, or disabled capability -> CANNOT_ANSWER_WITH_AVAILABLE_TOOLS.
+* Named destination/place -> CALL_TOOLS for route or POI tools; generic destination/place category -> ASK_FOLLOW_UP.
+* Multiple independent requests -> select every required registered tool once.
 
 Output exactly this JSON shape:
 {

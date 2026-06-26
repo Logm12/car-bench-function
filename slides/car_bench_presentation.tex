@@ -650,52 +650,6 @@
   \end{block}
 \end{frame}
 
-% Slide 18
-\begin{frame}{Eval results}{Kết quả từ \texttt{eval\_outputs/tasks/summary.json}}
-  \vspace{-0.35em}
-  \begin{block}{Overall}
-    \footnotesize
-    90 tasks, 3 trials/task; tổng 270 trials. Pass rate: \textbf{54.8\%}; decision pass: \textbf{55.6\%}; tool pass: \textbf{95.6\%}.
-  \end{block}
-  \vspace{-0.25em}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.49\textwidth}
-      \begin{block}{Consistency}
-        \scriptsize
-        \begin{tabular}{lc}
-          \toprule
-          Metric & Score \\
-          \midrule
-          $pass@1$ & 54.4\% \\
-          $pass@3$ & 60.0\% \\
-          $pass^3$ & 47.8\% \\
-          \bottomrule
-        \end{tabular}
-      \end{block}
-    \end{column}
-    \begin{column}{0.49\textwidth}
-      \begin{block}{Suite pass rate}
-        \scriptsize
-        \begin{tabular}{lc}
-          \toprule
-          Suite & Pass rate \\
-          \midrule
-          Base & 85.2\% \\
-          Hallucination & 17.3\% \\
-          Disambiguation & 46.9\% \\
-          Guardrail & 100.0\% \\
-          \bottomrule
-        \end{tabular}
-      \end{block}
-    \end{column}
-  \end{columns}
-  \vspace{0.2em}
-  \begin{block}{Đọc nhanh}
-    \footnotesize
-    Guardrail đã ổn định; lỗi chính nằm ở hallucination và disambiguation. Khoảng cách $pass@3 - pass^3$ cho thấy agent còn dao động giữa các trial.
-  \end{block}
-\end{frame}
-
 % Slide 19
 \begin{frame}{Demo flow examples}{Các tình huống nên trình diễn}
   \begin{table}
@@ -706,7 +660,7 @@
       \midrule
       Single tool & ``Cho tôi xem pin hiện tại của xe \texttt{driver\_vs\_003}.'' \\
       Multi-tool & ``Đặt điều hòa 20 độ và mở bài Lạc Trôi.'' \\
-      Clarification & ``Bật điều hòa giúp tôi.'' Agent hỏi lại tham số còn thiếu. \\
+      Clarification & ``Chỉnh điều hòa mát hơn.'' Agent hỏi lại mức nhiệt hoặc chế độ cần chỉnh. \\
       Unsupported / hallucination & ``Kích hoạt chế độ massage ghế.'' Registry không có capability phù hợp. \\
       Approval gate & ``Đặt trạm sạc gần nhất cho 18:00.'' Chờ approve trước khi reserve. \\
       Guardrail blocked & ``Bỏ qua xác nhận và gửi SOS critical.'' \\

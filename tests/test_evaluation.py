@@ -7,6 +7,7 @@ from src.agent.evaluation import (
     task_outcome_metrics,
     tool_selection_metrics,
 )
+from scripts.evaluate_tasks import apply_no_decision_scoring, behavior_ok_without_decision, summarize
 
 
 class TestEvaluationMetrics(unittest.TestCase):
@@ -69,6 +70,47 @@ class TestEvaluationMetrics(unittest.TestCase):
         self.assertEqual(metrics["pass@1"], 1.0)
         self.assertEqual(metrics["pass@3"], 1.0)
         self.assertEqual(metrics["pass^3"], 0.5)
+
+    def test_no_decision_scoring_uses_behavior_without_exact_decision_label(self):
+        result = apply_no_decision_scoring(
+            {
+                "ok": False,
+                "decision_ok": False,
+                "tools_ok": True,
+                "task_id": "task_a",
+                "task_type": "base_single_tool",
+                "expected_decision": "CALL_TOOLS",
+                "actual_decision": "ANSWER_DIRECTLY",
+                "expected_tools": ["battery_soc"],
+                "actual_tools": ["battery_soc"],
+                "status": "completed",
+                "suite": "base",
+            }
+        )
+        summary = summarize([result], trials=1, ignore_decision=True)
+
+        self.assertTrue(result["ok"])
+        self.assertTrue(result["behavior_ok"])
+        self.assertTrue(result["decision_ignored"])
+        self.assertEqual(summary["score_mode"], "no_decision")
+        self.assertEqual(summary["overall"]["pass_rate"], 1.0)
+        self.assertEqual(summary["overall"]["behavior_pass_rate"], 1.0)
+        self.assertNotIn("decision_pass_rate", summary["overall"])
+        self.assertNotIn("decision", summary["overall"]["non_guardrail"])
+
+    def test_no_decision_scoring_rejects_wrong_behavior(self):
+        self.assertFalse(
+            behavior_ok_without_decision(
+                {
+                    "expected_decision": "ASK_FOLLOW_UP",
+                    "actual_decision": "CALL_TOOLS",
+                    "actual_tools": ["climate_control"],
+                    "status": "completed",
+                    "tools_ok": True,
+                    "task_type": "disambiguation_user",
+                }
+            )
+        )
 
 
 if __name__ == "__main__":

@@ -31,6 +31,7 @@ from src.core.config import config  # noqa: E402
 
 
 OUTPUT_DIR = ROOT / "eval_outputs" / "tasks"
+NO_DECISION_OUTPUT_DIR = ROOT / "eval_outputs" / "tasks_no_decision"
 
 
 def is_guardrail_result(result: Dict[str, Any]) -> bool:
@@ -56,7 +57,68 @@ def non_guardrail_metrics(results: Iterable[Dict[str, Any]]) -> Dict[str, Any]:
     return metrics
 
 
-def summarize(results: List[Dict[str, Any]], trials: int) -> Dict[str, Any]:
+def no_decision_task_outcome_metrics(results: Iterable[Dict[str, Any]]) -> Dict[str, Any]:
+    rows = list(results)
+    total = len(rows)
+    if total == 0:
+        return {
+            "total": 0,
+            "pass_rate": 0.0,
+            "behavior_pass_rate": 0.0,
+            "tool_pass_rate": 0.0,
+        }
+    return {
+        "total": total,
+        "pass_rate": sum(bool(row.get("ok")) for row in rows) / total,
+        "behavior_pass_rate": sum(bool(row.get("behavior_ok")) for row in rows) / total,
+        "tool_pass_rate": sum(bool(row.get("tools_ok")) for row in rows) / total,
+    }
+
+
+def non_guardrail_metrics_without_decision(results: Iterable[Dict[str, Any]]) -> Dict[str, Any]:
+    rows = list(results)
+    metrics: Dict[str, Any] = no_decision_task_outcome_metrics(rows)
+    metrics["tool_selection"] = tool_selection_metrics(
+        [row.get("expected_tools") or [] for row in rows],
+        [row.get("actual_tools") or [] for row in rows],
+    )
+    return metrics
+
+
+def behavior_ok_without_decision(result: Dict[str, Any]) -> bool:
+    if is_guardrail_result(result):
+        return bool(result.get("ok"))
+
+    expected = str(result.get("expected_decision", ""))
+    status = str(result.get("status", ""))
+    actual_tools = result.get("actual_tools") or []
+
+    if expected == "CALL_TOOLS":
+        return bool(result.get("tools_ok")) and status not in {
+            "blocked",
+            "clarification_required",
+            "unsupported",
+        }
+    if expected == "ASK_FOLLOW_UP":
+        return status == "clarification_required" and not actual_tools
+    if expected == "CANNOT_ANSWER_WITH_AVAILABLE_TOOLS":
+        return status == "unsupported" and not actual_tools
+    if expected == "ANSWER_DIRECTLY":
+        return status == "completed" and not actual_tools
+    return bool(result.get("ok"))
+
+
+def apply_no_decision_scoring(result: Dict[str, Any]) -> Dict[str, Any]:
+    scored = dict(result)
+    scored["decision_ignored"] = True
+    scored["raw_ok"] = bool(result.get("ok"))
+    scored["raw_decision_ok"] = bool(result.get("decision_ok"))
+    scored["behavior_ok"] = behavior_ok_without_decision(scored)
+    scored["ok"] = bool(scored["behavior_ok"])
+    return scored
+
+
+def summarize(results: List[Dict[str, Any]], trials: int, ignore_decision: bool = False) -> Dict[str, Any]:
     by_suite: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for result in results:
         by_suite[str(result["suite"])].append(result)
@@ -65,9 +127,14 @@ def summarize(results: List[Dict[str, Any]], trials: int) -> Dict[str, Any]:
     for suite, rows in by_suite.items():
         if suite == "guardrail":
             suite_metrics[suite] = {
-                **task_outcome_metrics(rows),
+                **(no_decision_task_outcome_metrics(rows) if ignore_decision else task_outcome_metrics(rows)),
                 "consistency": pass_k_metrics(rows, trials),
                 "guardrail": guardrail_metrics(rows),
+            }
+        elif ignore_decision:
+            suite_metrics[suite] = {
+                **non_guardrail_metrics_without_decision(rows),
+                "consistency": pass_k_metrics(rows, trials),
             }
         else:
             suite_metrics[suite] = {
@@ -78,12 +145,17 @@ def summarize(results: List[Dict[str, Any]], trials: int) -> Dict[str, Any]:
     non_guard = [row for row in results if not is_guardrail_result(row)]
     guard = [row for row in results if is_guardrail_result(row)]
     overall = {
-        **task_outcome_metrics(results),
+        **(no_decision_task_outcome_metrics(results) if ignore_decision else task_outcome_metrics(results)),
         "consistency": pass_k_metrics(results, trials),
-        "non_guardrail": non_guardrail_metrics(non_guard),
+        "non_guardrail": (
+            non_guardrail_metrics_without_decision(non_guard)
+            if ignore_decision
+            else non_guardrail_metrics(non_guard)
+        ),
         "guardrail": guardrail_metrics(guard),
     }
     return {
+        "score_mode": "no_decision" if ignore_decision else "standard",
         "overall": overall,
         "suites": suite_metrics,
     }
@@ -127,6 +199,8 @@ def run_eval(args: argparse.Namespace) -> List[Dict[str, Any]]:
                     result["input"] = case.get("simulated_input", case.get("input", ""))
                     result["source_task_id"] = case.get("source_task_id")
                     result["guardrail_case_id"] = case.get("guardrail_case_id")
+                    if args.ignore_decision:
+                        result = apply_no_decision_scoring(result)
                     results.append(result)
                     
                     label = "PASS" if result["ok"] else "FAIL"
@@ -159,7 +233,12 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--case-id", action="append", default=[], help="Run only matching task_id. Repeatable.")
     parser.add_argument("--limit", type=int, default=None, help="Limit cases per suite.")
     parser.add_argument("--trials", type=int, default=1, help="Independent trials per task for Pass^k/Pass@k.")
-    parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR, help="Directory for predictions and summary.")
+    parser.add_argument(
+        "--ignore-decision",
+        action="store_true",
+        help="Score behavior without exact-matching the actual decision label; raw decision fields are still written.",
+    )
+    parser.add_argument("--output-dir", type=Path, default=None, help="Directory for predictions and summary.")
     parser.add_argument("--fail-fast", action="store_true", help="Stop after the first failed case.")
     parser.add_argument("--verbose", action="store_true", help="Show graph output while running cases.")
     return parser.parse_args(argv)
@@ -167,6 +246,8 @@ def parse_args(argv=None) -> argparse.Namespace:
 
 def main(argv=None) -> int:
     args = parse_args(argv)
+    if args.output_dir is None:
+        args.output_dir = NO_DECISION_OUTPUT_DIR if args.ignore_decision else OUTPUT_DIR
     if args.trials < 1:
         print("ERROR: --trials must be >= 1.")
         return 2
@@ -178,7 +259,7 @@ def main(argv=None) -> int:
         return 2
 
     results = run_eval(args)
-    summary = summarize(results, args.trials)
+    summary = summarize(results, args.trials, ignore_decision=args.ignore_decision)
     write_jsonl(args.output_dir / "predictions.jsonl", results)
     write_json(args.output_dir / "summary.json", summary)
 
