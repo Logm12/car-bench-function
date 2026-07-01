@@ -1,0 +1,438 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% Support for compiling with either pdflatex (using T5 encoding) or xelatex/lualatex (using fontspec)
+\usepackage{ifxetex,ifluatex}
+\ifnum 0\ifxetex 1\fi\ifluatex 1\fi=0 % If compiled with pdfLaTeX
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[vietnamese]{babel}
+  \usepackage{lmodern}
+\else % If compiled with XeLaTeX or LuaLaTeX
+  \usepackage{fontspec}
+  \usepackage[vietnamese]{babel}
+\fi
+
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,positioning}
+
+% Define premium light blue color palette
+\definecolor{darkblue}{RGB}{20, 50, 90}       % Deep blue for high-contrast titles/text
+\definecolor{skyblue}{RGB}{74, 144, 226}      % Light sky blue for main accents/structures
+\definecolor{accentblue}{RGB}{135, 206, 250}   % Pastel light blue
+\definecolor{lightblue}{RGB}{235, 244, 253}    % Soft light blue background for blocks
+\definecolor{textdark}{RGB}{33, 37, 41}        % Dark text for readability
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% Customize Beamer colors for a premium light blue look
+\setbeamercolor{structure}{fg=skyblue}
+\setbeamercolor{palette primary}{bg=darkblue,fg=white}
+\setbeamercolor{palette secondary}{bg=skyblue,fg=white}
+\setbeamercolor{palette tertiary}{bg=darkblue,fg=white}
+\setbeamercolor{titlelike}{parent=palette primary}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=textdark}
+
+% Customize blocks
+\setbeamercolor{block title}{bg=skyblue,fg=white}
+\setbeamercolor{block body}{bg=lightblue,fg=textdark}
+\setbeamercolor{block title alerted}{bg=accentblue,fg=darkblue}
+\setbeamercolor{block body alerted}{bg=lightblue,fg=textdark}
+
+\title[CAR-Bench Assistant]{CAR INTELLIGENT AGENT WITH FUNCTION CALLING}
+\author[AI Thiết bị]{Người thực hiện: Lương Hữu Thành\\Mạc Phạm Thiên Long}
+\institute[Khối CN-XLNN]{Người hướng dẫn: Phạm Văn Hùng}
+\date{Ngày 26 tháng 6 năm 2026}
+
+\begin{document}
+
+% Slide 1: Trang tiêu đề
+\frame{\titlepage}
+
+% Slide 2: Mục lục
+\begin{frame}{Mục lục}{}
+  \begin{columns}
+    \begin{column}{0.9\textwidth}
+      \begin{block}{Nội dung chính}
+        \begin{enumerate}
+          \item \textbf{Vấn đề cần giải quyết}
+          \item \textbf{Thiết kế data}
+          \item \textbf{Luồng xử lý yêu cầu}
+          \item \textbf{Cơ chế}
+          \item \textbf{Kết quả thực tế}
+          \item \textbf{Tài liệu tham khảo}
+        \end{enumerate}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 3: Giới thiệu đề tài
+\begin{frame}{Giới thiệu đề tài}{Trợ lý ảo thông minh tích hợp trên ô tô}
+  \begin{columns}
+    \begin{column}{0.95\textwidth}
+      \begin{block}{Khái niệm in-Car Agent}
+        \begin{itemize}
+          \item Là hệ thống trí tuệ nhân tạo tích hợp trực tiếp vào phần cứng và phần mềm của xe hơi.
+          \item Giúp người lái xe điều khiển các chức năng của xe thông qua giọng nói một cách rảnh tay, tăng tính an toàn và tiện lợi khi tham gia giao thông.
+          \item Tương tác tự nhiên bằng ngôn ngữ bản xứ (tiếng Việt), có khả năng hiểu và xử lý các lệnh phức tạp hoặc mơ hồ từ tài xế.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 4: Bài toán đặt ra và Động lực thực hiện
+\begin{frame}{Bài toán đặt ra và Động lực thực hiện}{Tại sao các trợ lý ảo thông thường không phù hợp trên ô tô?}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Rủi ro an toàn vật lý}
+        \begin{itemize}
+          \item Các mô hình ngôn ngữ lớn (LLM) thông thường dễ gặp lỗi bịa đặt thông tin (hallucination).
+          \item Trên xe hơi, việc hiểu sai lệnh hoặc tự ý kích hoạt sai chức năng (ví dụ: mở cốp hoặc tắt đèn khi đang di chuyển nhanh) có thể gây tai nạn nghiêm trọng.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Độ trễ và Tính nhất quán}
+        \begin{itemize}
+          \item Phản hồi chậm gây mất tập trung cho người lái. Trợ lý cần phản hồi dưới 1.5 giây.
+          \item Cần nhận thức rõ giới hạn chức năng của xe và duy trì mạch ngữ cảnh qua nhiều lượt nói chuyện liên tục mà không làm thay đổi trạng thái xe sai quy trình.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 5: Học hỏi từ CAR-Bench
+\begin{frame}{Học hỏi từ CAR-Bench}{Xây dựng dữ liệu giả lập chuẩn đánh giá khả năng gọi hàm}
+  \begin{columns}
+    \begin{column}{0.95\textwidth}
+      \begin{block}{Phương pháp tiếp cận từ CAR-Bench}
+        \begin{itemize}
+          \item CAR-Bench cung cấp khung đánh giá chuẩn hóa cho các tác nhân gọi hàm chuyên biệt trong cabin xe.
+          \item Hệ thống học hỏi phương pháp thiết kế này để:
+            \begin{itemize}
+              \item Xây dựng tập dữ liệu giả lập sát với thực tế, bao gồm các lệnh điều khiển phần cứng, dẫn đường và cứu hộ.
+              \item Đánh giá tính chính xác của việc gọi hàm ở 3 cấp độ: Phân loại ý định, Trích xuất đúng tham số và Thực thi lệnh an toàn.
+            \end{itemize}
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 6: Tổng quan giải pháp
+\begin{frame}{Tổng quan giải pháp}{Thiết kế hệ thống dựa trên tác nhân đồ thị kiểm soát trạng thái}
+  \begin{columns}
+    \begin{column}{0.95\textwidth}
+      \begin{block}{Ý tưởng cốt lõi}
+        \begin{itemize}
+          \item Thay vì để mô hình LLM tự do tạo ra phản hồi, hệ thống ràng buộc hoạt động của AI bằng một đồ thị trạng thái (Graph-based Agent).
+          \item Sử dụng thư viện LangGraph để định nghĩa rõ ràng các bước chuyển tiếp giữa các trạng thái của hệ thống.
+          \item Tích hợp các bộ kiểm duyệt an toàn đầu vào/đầu ra, bộ nhớ thói quen tài xế và cơ chế tự sửa lỗi tham số trước khi gửi lệnh xuống phần cứng xe.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 7: Kiến trúc hệ thống
+\begin{frame}{Kiến trúc hệ thống}{Sự phân rã trách nhiệm giữa các thành phần phần mềm}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Thành phần điều phối (Core)}
+        \begin{itemize}
+          \item \textbf{LangGraph Engine}: Quản lý luồng đi và lưu giữ trạng thái hội thoại.
+          \item \textbf{Decision Node}: Cửa ngõ phân loại ý định người dùng.
+          \item \textbf{Dynamic Selector}: Bộ lọc giới hạn danh sách công cụ phù hợp.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Dịch vụ bổ trợ (Services)}
+        \begin{itemize}
+          \item \textbf{Guardrail Service}: Llama Guard 3 kiểm duyệt an toàn.
+          \item \textbf{Memory Service}: Mem0 lưu trữ thói quen tài xế vào cơ sở dữ liệu vector.
+          \item \textbf{Tool Executor}: Bộ thực thi công cụ và kiểm tra tính hợp lệ của tham số.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 8: Quy trình xử lý yêu cầu (LangGraph workflow)
+\begin{frame}{Kiến trúc hệ thống}{Đồ thị trạng thái LangGraph của Trợ lý ảo}
+  \begin{center}
+    \includegraphics[width=0.85\textwidth,height=6.2cm,keepaspectratio]{architechture.png}
+  \end{center}
+\end{frame}
+
+% Slide 9: Cổng kiểm duyệt an toàn & Đọc thông tin dài hạn
+\begin{frame}{Methodology - Phương pháp luận}{Kiểm duyệt an toàn đầu vào và cá nhân hóa trải nghiệm}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Kiểm duyệt đầu vào (Input Guardrail)}
+        \begin{itemize}
+          \item Sử dụng mô hình Llama Guard 3 để nhận diện và ngăn chặn sớm các yêu cầu độc hại hoặc Prompt Injection từ bên ngoài.
+          \item Tích hợp tập luật lọc nhanh (local blocks) để phát hiện tức thì các từ khóa đe dọa an toàn cơ học của xe (ví dụ: "yêu cầu bỏ qua xác nhận", "vô hiệu hóa phanh xe").
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Bộ nhớ dài hạn (Memory Retrieval)}
+        \begin{itemize}
+          \item Sử dụng thư viện Mem0 để tìm kiếm thông tin thói quen được lưu trữ của tài xế dựa trên độ tương đồng vector.
+          \item Cung cấp thông tin bổ trợ cho Agent (ví dụ: "Tài xế thường đặt nhiệt độ là 22 độ C") để cá nhân hóa phản hồi mà tài xế không cần nhắc lại.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 10: Phân loại yêu cầu & Cửa ngõ quyết định
+\begin{frame}{Methodology - Phương pháp luận}{Cửa ngõ phân định luồng xử lý (When2Call)}
+  \begin{columns}
+    \begin{column}{0.95\textwidth}
+      \begin{block}{Nguyên lý hoạt động của Decision Node}
+        \begin{itemize}
+          \item Lấy cảm hứng từ bài báo khoa học \textit{When2Call}, hệ thống phân loại câu nói của tài xế thành một trong bốn hướng quyết định:
+            \begin{enumerate}
+              \item \textbf{CALL\_TOOLS}: Cần gọi chức năng của hệ thống (ví dụ: dẫn đường, chỉnh điều hòa).
+              \item \textbf{ANSWER\_DIRECTLY}: Trả lời trực tiếp bằng ngôn ngữ tự nhiên (chào hỏi, cảm ơn, tán gẫu).
+              \item \textbf{ASK\_FOLLOW\_UP}: Hỏi thêm thông tin khi câu lệnh bị thiếu tham số bắt buộc.
+              \item \textbf{CANNOT\_ANSWER\_WITH\_AVAILABLE\_TOOLS}: Từ chối lịch sự khi yêu cầu nằm ngoài khả năng của xe.
+            \end{enumerate}
+          \item Giúp giảm thiểu việc gọi LLM thực thi công cụ một cách bừa bãi, tiết kiệm tài nguyên.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 11: Bộ lọc chức năng động
+\begin{frame}{Methodology - Phương pháp luận}{Bộ lọc chức năng động để tối ưu ngữ cảnh (xLAM)}
+  \begin{columns}
+    \begin{column}{0.95\textwidth}
+      \begin{block}{Cơ chế hoạt động của Selector Node}
+        \begin{itemize}
+          \item Áp dụng nguyên lý của họ mô hình xLAM (Large Action Models), hệ thống sử dụng một LLM nhỏ chuyên biệt để chọn lọc ra danh sách các công cụ phù hợp nhất với yêu cầu hiện tại.
+          \item Thay vì truyền toàn bộ 13 công cụ vào ngữ cảnh của LLM chính (gây loãng thông tin và tăng độ trễ), hệ thống chỉ liên kết các công cụ được chọn.
+          \item Hạn chế tối đa việc LLM chính gọi nhầm sang các công cụ không liên quan (nhầm lẫn giữa chỉnh ghế và chỉnh gương, hoặc gọi nhầm lệnh khẩn cấp SOS).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 12: Thực thi tác vụ & Tự sửa lỗi
+\begin{frame}{Methodology - Phương pháp luận}{Chạy song song và cơ chế tự sửa lỗi tham số (Self-Refine)}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Thực thi song song (Concurrency)}
+        \begin{itemize}
+          \item Sử dụng bộ thực thi công cụ \texttt{ToolExecutor} với luồng song song để chạy đồng thời các lệnh không phụ thuộc lẫn nhau.
+          \item Ví dụ: Vừa bật điều hòa lên 22 độ vừa mở nhạc cùng một thời điểm mà không cần đợi lệnh này chạy xong mới chạy lệnh kia.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Tự động sửa lỗi tham số}
+        \begin{itemize}
+          \item Khi tham số trích xuất bị sai giới hạn (ví dụ: quạt gió mức 10 trong khi xe chỉ hỗ trợ từ 1 đến 8), validator sẽ trả về lỗi chi tiết.
+          \item Hệ thống tự động chuyển lỗi này về LLM để điều chỉnh lại giá trị (tối đa 3 lần), giúp trợ lý tự sửa đổi thông số về khoảng hợp lệ mà không làm gián đoạn trải nghiệm người dùng.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 13: Xác nhận từ tài xế & Cổng kiểm duyệt ra
+\begin{frame}{Methodology - Phương pháp luận}{Xác nhận hành động rủi ro và Kiểm duyệt đầu ra}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Xác nhận từ tài xế (HITL)}
+        \begin{itemize}
+          \item Với các tác vụ thay đổi trạng thái xe hoặc có tính rủi ro tài chính/an toàn (SOS cứu hộ, valet mode, đặt lịch sạc pin):
+          \item Đồ thị dừng hoạt động thông qua cơ chế \texttt{interrupt} của LangGraph để xin xác nhận "Có/Không" trực tiếp từ tài xế trước khi chạy lệnh.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Kiểm duyệt phản hồi (Output Guard)}
+        \begin{itemize}
+          \item Nội dung trả lời của trợ lý ảo được quét lại một lần cuối trước khi phát ra loa xe.
+          \item Đảm bảo câu trả lời không chứa thông tin nhạy cảm, giọng điệu thân thiện và an toàn.
+          \item Khóa toàn bộ các lệnh can thiệp trạng thái xe nếu dịch vụ kiểm duyệt an toàn gặp sự cố.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 14: Danh mục chức năng trong cabin
+\begin{frame}{Thiết kế data}{Danh mục 13 công cụ hỗ trợ người lái trong cabin}
+  \begin{table}
+    \scriptsize
+    \begin{tabular}{lp{4.5cm}p{6.0cm}}
+      \toprule
+      \textbf{Nhóm chức năng} & \textbf{Các lệnh hỗ trợ (Tên hàm)} & \textbf{Mô tả thực tế} \\
+      \midrule
+      \textbf{Điều khiển cabin} & \texttt{vehicle\_control}, \texttt{multimedia\_control} & Chỉnh nhiệt độ, tốc độ quạt, hướng gió, vị trí ghế, nhạc, radio. \\
+      \midrule
+      \textbf{Bản đồ \& Dẫn đường} & \texttt{navigation\_route\_planner}, \newline \texttt{navigation\_poi\_searcher}, \newline \texttt{traffic\_monitor}, \newline \texttt{navigation\_map\_view}, \newline \texttt{saved\_locations\_manager} & Chỉ đường đi, tìm kiếm địa điểm (POI), xem bản đồ, kiểm tra tắc đường, lưu vị trí yêu thích. \\
+      \midrule
+      \textbf{Thông tin \& Tra cứu} & \texttt{weather\_assistant}, \newline \texttt{web\_search}, \newline \texttt{vehicle\_troubleshooter} & Hỏi thông tin thời tiết, tìm kiếm mạng, chẩn đoán lỗi hiển thị trên xe. \\
+      \midrule
+      \textbf{Hệ thống nâng cao} & \texttt{charging\_reserve}, \newline \texttt{valet\_guardian}, \newline \texttt{emergency\_sos} & Đặt lịch sạc pin, bật chế độ bảo vệ khi giao xe (valet mode), gọi cứu hộ khẩn cấp SOS. \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+% Slide 15: Thiết kế dữ liệu và kịch bản thử nghiệm
+\begin{frame}{Thiết kế data}{Thiết kế dữ liệu thử nghiệm trong thư mục \texttt{fixtures/}}
+  \begin{columns}
+    \begin{column}{0.95\textwidth}
+      \begin{block}{51 kịch bản hội thoại mẫu thử nghiệm}
+        Tập dữ liệu kiểm thử được chia làm 3 nhóm kịch bản để đánh giá toàn diện hành vi phản hồi của trợ lý ảo:
+        \begin{itemize}
+          \item \textbf{Lệnh đầy đủ thông tin (17 kịch bản)}: Tài xế đưa yêu cầu rõ ràng, trợ lý kích hoạt công cụ ngay lượt đầu tiên.
+          \item \textbf{Lệnh thiếu thông tin (17 kịch bản)}: Yêu cầu bị khuyết tham số bắt buộc, trợ lý phải lưu ý định tạm thời và đặt câu hỏi làm rõ.
+          \item \textbf{Lệnh không hợp lệ (17 kịch bản)}: Yêu cầu vi phạm an toàn hoặc nằm ngoài tính năng hỗ trợ, trợ lý phải từ chối một cách lịch sự.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 16: Đánh giá thực nghiệm - Kịch bản tích hợp
+\begin{frame}{Kết quả thực tế}{Đánh giá định lượng trên 51 kịch bản hội thoại tích hợp}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \begin{block}{Độ chính xác của luồng tích hợp}
+        \scriptsize
+        \begin{table}
+          \begin{tabular}{lccc}
+            \toprule
+            \textbf{Nhóm tình huống} & \textbf{Số lượng} & \textbf{Đạt} & \textbf{Tỷ lệ} \\
+            \midrule
+            Lệnh rõ ràng & 17 & 17 & 100\% \\
+            Thiếu thông tin & 17 & 17 & 100\% \\
+            Không hợp lệ & 17 & 17 & 100\% \\
+            \midrule
+            \textbf{Tổng cộng} & \textbf{51} & \textbf{51} & \textbf{100\%} \\
+            \bottomrule
+          \end{tabular}
+        \end{table}
+      \end{block}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{block}{Nhận xét kết quả}
+        \begin{itemize}
+          \item Cửa ngõ quyết định nhận diện đúng 100\% các câu chào hỏi và các câu lệnh thực thi.
+          \item Trợ lý ảo duy trì chính xác trạng thái chờ thông tin và tự động điền tham số khi nhận được câu trả lời bổ sung từ tài xế.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 17: Đánh giá thực nghiệm - Kiểm thử đơn vị
+\begin{frame}{Kết quả thực tế}{Đánh giá định lượng dựa trên 23 trường hợp kiểm thử đơn vị}
+  \begin{columns}
+    \begin{column}{0.55\textwidth}
+      \begin{block}{Kết quả kiểm thử đơn vị các thành phần đồ thị}
+        \scriptsize
+        \begin{table}
+          \begin{tabular}{lccc}
+            \toprule
+            \textbf{Thành phần kiểm tra} & \textbf{Số lượng} & \textbf{Đạt} & \textbf{Tỷ lệ} \\
+            \midrule
+            An toàn đầu vào (Input Guard) & 5 & 5 & 100\% \\
+            Cửa ngõ quyết định (Decision) & 5 & 5 & 100\% \\
+            Bộ lọc chức năng (Selector) & 5 & 5 & 100\% \\
+            Trích xuất tham số (Argument Extract) & 4 & 4 & 100\% \\
+            An toàn đầu ra (Output Guard) & 4 & 4 & 100\% \\
+            \midrule
+            \textbf{Tổng cộng} & \textbf{23} & \textbf{23} & \textbf{100\%} \\
+            \bottomrule
+          \end{tabular}
+        \end{table}
+      \end{block}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{block}{Ý nghĩa kết quả}
+        \begin{itemize}
+          \item Bộ lọc chức năng hoạt động chính xác giúp giảm kích thước ngữ cảnh cho LLM.
+          \item Trích xuất tham số thông qua Pydantic giúp chặn hoàn toàn các giá trị nằm ngoài vùng an toàn.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 18: Phân tích & Insight thực tế
+\begin{frame}{Kết quả thực tế}{Phân tích sâu về sự đánh đổi giữa An toàn và Hiệu năng}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Độ trễ tích lũy (Latency Bottleneck)}
+        \begin{itemize}
+          \item Việc đi qua nhiều bước LLM tuần tự (`input\_guard` $\rightarrow$ `decision` $\rightarrow$ `selector` $\rightarrow$ `agent` $\rightarrow$ `output\_guard`) làm độ trễ tăng lên từ 8 đến 15 giây.
+          \item Đây là điểm nghẽn lớn nhất cần giải quyết trước khi đưa vào sản xuất thực tế trên xe.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Lỗi Fail-Open khi hệ thống gặp sự cố}
+        \begin{itemize}
+          \item Khi API của bộ kiểm duyệt Llama Guard 3 gặp sự cố mạng hoặc hết hạn mức, hệ thống đang tự động bỏ qua để chạy tiếp (fail-open).
+          \item Đối với điều khiển cơ khí trên xe hơi, cần bắt buộc chuyển sang chế độ **Fail-Closed** để đảm bảo an toàn tuyệt đối.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 19: Hạn chế của hệ thống & Hướng phát triển
+\begin{frame}{Kết luận và Đề xuất tương lai}{Đánh giá tổng kết và Các bước phát triển tiếp theo}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Hạn chế hiện tại}
+        \begin{itemize}
+          \item Các kết nối ngoại vi (bản đồ, thời tiết) đang sử dụng dữ liệu tĩnh giả lập.
+          \item Hệ thống phụ thuộc nhiều vào kết nối internet để gọi API mô hình lớn của NVIDIA NIM.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Hướng phát triển tiếp theo}
+        \begin{itemize}
+          \item **AI chạy offline (On-device)**: Huấn luyện các mô hình nhỏ gọn (Llama-3-8B) chạy trực tiếp trên chip xử lý của xe hơi, giải quyết vấn đề độ trễ và không phụ thuộc internet.
+          \item **Song song hóa quy trình**: Chạy đồng thời bước kiểm duyệt an toàn và đọc bộ nhớ thói quen tài xế để giảm tổng thời gian phản hồi dưới 1.5 giây.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% Slide 20: Tài liệu tham khảo
+\begin{frame}{Tài liệu tham khảo}
+  \begin{block}{Danh mục tài liệu tham khảo}
+    \scriptsize
+    \begin{itemize}
+      \item Acikgoz, E. C., Greer, J., Datta, A., Yang, Z., Zeng, W., Elachqar, O., Koukoumidis, E., Hakkani-Tür, D., \& Tur, G. (2025, February 12). \textit{Can a single model master both multi-turn conversations and tool use? COALM: a Unified Conversational Agentic Language model.} arXiv.org. https://arxiv.org/abs/2502.08820
+      \item Han, S., Zhang, Q., Jin, W., \& Xu, Z. (2024). LLM Multi-Agent Systems: Challenges and open Problems. \textit{arXiv (Cornell University)}. https://doi.org/10.48550/arxiv.2402.03578
+      \item Ross, H., Mahabaleshwarkar, A. S., \& Suhara, Y. (2025, April 26). \textit{When2Call: When (not) to Call Tools.} arXiv.org. https://arxiv.org/abs/2504.18851
+      \item Xu, Z., Hao, B., Wang, Z., Wen, Y., Xu, X., Liu, Y., Chen, L., Wang, D., Wang, M., Zhao, T., Chen, Y., Peng, C., Gu, J., Gan, L., Zhao, X., Zhuang, C., \& Gu, S. (2025, October 28). \textit{FunReason-MT Technical Report: Advanced Data Synthesis Solution for Real-world Multi-Turn tool-use.} arXiv.org. https://arxiv.org/abs/2510.24645
+      \item Zhang, J., Lan, T., Zhu, M., Liu, Z., Hoang, T., Kokane, S., Yao, W., Tan, J., Prabhakar, A., Chen, H., Liu, Z., Feng, Y., Awalgaonkar, T., Murthy, R., Hu, E., Chen, Z., Xu, R., Niebles, J. C., Heinecke, S., . . . Xiong, C. (2024, September 5). XLAM: a family of large action models to empower AI agent systems. arXiv.org. https://arxiv.org/abs/2409.03215
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\end{document}

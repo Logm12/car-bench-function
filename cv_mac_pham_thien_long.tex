@@ -1,0 +1,249 @@
+%!TEX program = xelatex
+\documentclass[10pt,a4paper]{article}
+
+% --- PACKAGES ---
+\usepackage{iftex}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fontawesome5}
+\usepackage{bookmark}
+\usepackage{graphicx}
+\usepackage{tikz}
+
+% --- PAGE CONFIGURATION ---
+\geometry{
+    a4paper,
+    left=15mm,
+    right=15mm,
+    top=12mm,
+    bottom=12mm
+}
+
+% Disable word hyphenation for cleaner look
+\tolerance=1
+\emergencystretch=\maxdimen
+\hyphenpenalty=10000
+\hbadness=10000
+
+% --- COLORS ---
+\definecolor{primary}{RGB}{15, 23, 42}     % Deep Slate (Slate 900)
+\definecolor{secondary}{RGB}{51, 65, 85}   % Muted Slate (Slate 600)
+\definecolor{accent}{RGB}{2, 132, 199}     % Professional Light Blue (Sky 600)
+\definecolor{linkcolor}{RGB}{3, 105, 161}  % Sky 700
+
+% --- HYPERREF SETUP ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    filecolor=primary,      
+    urlcolor=linkcolor,
+    pdftitle={CV Mac Pham Thien Long - AI Engineer},
+    pdfauthor={Mac Pham Thien Long},
+}
+
+% --- FONT SETUP ---
+\ifPDFTeX
+  % pdfLaTeX Setup (default on Overleaf)
+  \usepackage[utf8]{inputenc}
+  \usepackage[english]{babel}
+  \usepackage[T1]{fontenc}
+  \usepackage{helvet}
+  \renewcommand{\familydefault}{\sfdefault}
+\else
+  % XeLaTeX / LuaLaTeX Setup
+  \usepackage{fontspec}
+  \IfFontExistsTF{Segoe UI}{
+    \setmainfont{Segoe UI}[
+        BoldFont={Segoe UI Bold},
+        ItalicFont={Segoe UI Italic},
+        BoldItalicFont={Segoe UI Bold Italic}
+    ]
+  }{
+    \IfFontExistsTF{Arial}{
+      \setmainfont{Arial}
+    }{
+      \renewcommand{\familydefault}{\sfdefault}
+    }
+  }
+\fi
+
+% --- SECTION FORMATTING ---
+\titleformat{\section}
+  {\large\bfseries\color{primary}}
+  {}
+  {0em}
+  {}
+  [\color{accent}\titlerule]
+
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+
+% --- CUSTOM MACROS ---
+\newcommand{\experienceHeader}[4]{
+  \noindent
+  \textbf{\color{primary}\large #1} \hfill {\color{secondary}\small #2} \\
+  \textit{\color{secondary}#3} \hfill \textit{\color{secondary}\small #4}
+  \par\vspace{4pt}
+}
+
+\newcommand{\projectHeader}[3]{
+  \noindent
+  \textbf{\color{primary}\large #1} \hfill {\color{secondary}\small #2} \\
+  \textit{\color{secondary}#3}
+  \par\vspace{4pt}
+}
+
+% --- LIST CONFIGURATION ---
+\setlist[itemize]{leftmargin=12pt, noitemsep, topsep=0pt, parsep=1pt, partopsep=0pt}
+
+% --- DOCUMENT BEGIN ---
+\begin{document}
+\pagestyle{empty} % Suppress page numbers for a cleaner look
+
+% ==========================================
+% HEADER SECTION
+% ==========================================
+\noindent
+\begin{minipage}[t]{0.77\textwidth}
+    {\Huge \bfseries \color{primary} MAC PHAM THIEN LONG} \\[4pt]
+    {\large \bfseries \color{accent} AI ENGINEER\\[8pt]
+    \small
+    \vspace{4pt}
+    \begin{tabular}{@{} l l @{}}
+      \mbox{\color{secondary}\faPhone* \ +84 868 605 627} & 
+      \mbox{\color{secondary}\faGlobe \ \href{https://longmacportfolio.vercel.app/}{longmacportfolio.vercel.app}} \\ [4pt]
+      \mbox{\color{secondary}\faEnvelope \ \href{mailto:longmac321@gmail.com}{longmac321@gmail.com}} & 
+      \mbox{\color{secondary}\faLinkedin \ \href{https://www.linkedin.com/in/pham-thien-long-mac-aa3091267/}{linkedin.com/in/pham-thien-long-mac}} \\ [4pt]
+      \mbox{\color{secondary}\faMapMarker \ Hanoi, Vietnam} & 
+      \mbox{\color{secondary}\faGithub \ \href{https://github.com/Logm12}{github.com/Logm12}}
+    \end{tabular}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.21\textwidth}
+    \raggedleft
+    \vspace{-15pt}
+    \begin{tikzpicture}
+        \clip (0,0) circle (1.5cm);
+        \node at (0,0) {\includegraphics[width=2.8cm]{avatar}};
+    \end{tikzpicture}
+\end{minipage}
+
+\vspace{6pt}
+
+% ==========================================
+% PROFESSIONAL SUMMARY
+% ==========================================
+\section{PROFESSIONAL SUMMARY}
+Senior Management Information Systems student with a robust foundation in Deep Learning and AI system optimization. Experienced in fine-tuning, optimizing, and deploying high-performance Large Language Models (LLMs) on edge devices, developing quantitative models, and building intelligent AI Agent systems with function-calling capabilities. Passionate about MLOps and NLP, seeking to leverage technical expertise to deliver scalable, high-impact AI solutions in a dynamic corporate environment.
+
+% ==========================================
+% TECHNICAL SKILLS
+% ==========================================
+\section{TECHNICAL SKILLS}
+\begin{itemize}
+    \item \textbf{Programming Languages:} Python (Pandas, NumPy, SciPy), SQL (PostgreSQL, MySQL), C++.
+    \item \textbf{AI / ML / NLP:} PyTorch, TensorFlow, Scikit-learn, HuggingFace Transformers, NLP, RAG, Basic Computer Vision. LLM Fine-tuning (QLoRA), AI Agents \& Function Calling.
+    \item \textbf{MLOps \& Data Engineering:} Docker, Docker Compose, Kubernetes, Apache Kafka, Apache Spark, Feast Feature Store, MLflow, Vector Databases (Qdrant), TimescaleDB.
+    \item \textbf{Domain Expertise:} Data Cleaning, Feature Engineering, Quantitative Analysis, Time-series Forecasting, Simulation \& Backtesting.
+    \item \textbf{Soft Skills:} Logical \& Critical Thinking, Independent \& Teamwork, Fast Learner of Emerging Technologies.
+\end{itemize}
+
+% ==========================================
+% WORK EXPERIENCE
+% ==========================================
+\section{WORK EXPERIENCE}
+
+\experienceHeader{VinSmartFuture - Device AI Division}{04/2026 -- 07/2026}{AI Engineer Intern (Conversational AI \& NLP Department)}{Hanoi, Vietnam}
+\begin{itemize}
+    \item \textbf{Project: Car Intelligent Agent with Function Calling} -- Built and evaluated an in-car voice assistant system employing Agent-to-Agent (A2A) protocol.
+    \item \textbf{Consistency Optimization:} Enhanced system consistency, evaluated using the strict $Pass^3$ metric (absolute success in three independent trials) on a real-world benchmark dataset of 254 tasks.
+    \item \textbf{Automated Testing Tool:} Designed and implemented an isolated testing framework, \href{https://github.com/Logm12/car_bench}{\texttt{vivi-brain-bench}}, for automated evaluation of 25 vehicle control tools (Vehicle, Info, Media, Phone, Navigation) on VinFast cars. Integrated real-time LLMs via NVIDIA NIM API and OpenAI API.
+    \item \textbf{Data Augmentation \& Hallucination Mitigation:} Developed a data augmentation pipeline to synthesize over 500 multi-turn trajectories, targeting bottlenecks in map-state tracking, safety policy compliance, and hallucination handling across three levels: missing tools, missing parameters, and missing feedback.
+    \item \textbf{Technologies:} Python, LiteLLM, HuggingFace, FastAPI, NVIDIA NIM API, OpenAI API, Docker, Docker Compose, JSON-RPC.
+    \item \textbf{Github:} \href{https://github.com/Logm12/car-bench-function}{github.com/Logm12/car-bench-function}
+\end{itemize}
+
+\vspace{8pt}
+
+\experienceHeader{Viettel Networks}{11/2025 -- 12/2025}{AI Engineer Intern (Viettel AI Fresher Program 2025)}{Hanoi, Vietnam}
+\begin{itemize}
+    \item \textbf{Project: AI Tab Autocomplete} -- Developed a secure, local (offline) AI coding assistant running on standard consumer laptops.
+    \item \textbf{Model Fine-Tuning:} Fine-tuned the \texttt{Qwen-Coder-2.5-1.5B} model using \textbf{QLoRA}, boosting the Exact Match accuracy from a baseline of 0.1\% to \textbf{21.78\%}.
+    \item \textbf{Latency Optimization:} Quantized models to 4-bit \textbf{GGUF} format, reducing inference latency to \textbf{\textasciitilde{}170ms} on CPU, enabling privacy-first local deployment.
+    \item \textbf{Architecture Design:} Designed a dual-stream architecture (line-level and block-level autocompletion) served via FastAPI and integrated into VS Code using the \texttt{Continue} extension.
+    \item \textbf{Technologies:} Python, PyTorch, HuggingFace, QLoRA, FastAPI, Docker.
+    \item \textbf{Github:} \href{https://github.com/Logm12/AI-Tab-Autocomplete}{github.com/Logm12/AI-Tab-Autocomplete}
+\end{itemize}
+
+\newpage % Force clean transition to page 2
+
+\experienceHeader{Worldquant BRAIN Vietnam}{07/2023 -- Present}{Part-time Research Consultant}{Hanoi, Vietnam}
+\begin{itemize}
+    \item \textbf{Alpha Model Development:} Designed and optimized \textbf{over 667 alpha models} (predictive financial signals) leveraging statistical arbitrage and machine learning to forecast market movements.
+    \item \textbf{Time-Series Analysis:} Processed large-scale time-series datasets to identify market inefficiencies, contributing to the global quantitative library.
+    \item \textbf{Skills:} Quantitative Analysis, Time-Series Forecasting, Python (Pandas, NumPy), Backtesting, Simulation.
+\end{itemize}
+
+% ==========================================
+% SELECTED PROJECTS
+% ==========================================
+\section{SELECTED PROJECTS}
+
+\projectHeader{EduPilot: Large-Scale AI TA System (9000+ Students)}{03/2026 -- 05/2026}{AI Engineer}
+\begin{itemize}
+    \item \textbf{Objective:} Build a multi-agent teaching assistant platform to resolve resource constraints (1 TA per 1800 students) for 9000+ students.
+    \item \textbf{Multi-Agent Core:} Architected a Python FastAPI/gRPC server serving LangGraph orchestrator with dedicated agents for Socratic Q\&A and logistics query routing.
+    \item \textbf{Performance Optimization:} Automated 80\% of repetitive queries and lowered response latency to \textless{}1.5s using an advanced RAG pipeline, semantic cache (filtering 30-50\% redundant LLM queries), and PGVector HNSW indexing.
+    \item \textbf{Gateway Integration:} Collaborated on integrating Python AI services with Spring Boot backend via gRPC and Next.js SPA, implementing secure JWT authentication, rate limiting, and real-time streaming via Server-Sent Events (SSE).
+    \item \textbf{Technologies:} Python, LangGraph, FastAPI, gRPC, Spring Boot, Redis Stack, PostgreSQL (pgvector), Next.js, Docker.
+\end{itemize}
+
+\vspace{6pt}
+
+\projectHeader{Emotion-Driven Music Generation (Generative AI)}{09/2024 -- 12/2024}{Personal Project}
+\begin{itemize}
+    \item \textbf{Text-to-Music System:} Engineered a text-to-music pipeline achieving \textbf{90\% emotion classification accuracy} by fine-tuning the \texttt{PhoBERT} model on a custom dataset of 37,000 labeled Vietnamese comments.
+    \item \textbf{Low-Resource NLP Challenges:} Solved low-resource language processing challenges (handling teencode, slang) to map raw text into Valence-Arousal vectors, conditioning an LSTM/Transformer model for coherent melody generation.
+    \item \textbf{Web Deployment \& Audio Rendering:} Deployed a Flask web application integrating \texttt{FluidSynth} for instant MIDI-to-Audio rendering, successfully bridging linguistic analysis with creative audio expression.
+    \item \textbf{Technologies:} PhoBERT, LSTM, Flask, Selenium, FluidSynth.
+    \item \textbf{Github:} \href{https://github.com/Logm12/AI-Music-Generation}{github.com/Logm12/AI-Music-Generation}
+\end{itemize}
+
+% ==========================================
+% EDUCATION
+% ==========================================
+\section{EDUCATION}
+\noindent
+\textbf{\color{primary}\large International School - Vietnam National University, Hanoi} \hfill {\color{secondary}\small 2022 -- Present} \\
+\textit{\color{secondary}Bachelor of Management Information Systems} \hfill \textit{\color{secondary}\small Expected graduation: 10/2026}
+\begin{itemize}
+    \item Cumulative GPA: \textbf{3.70 / 4.0}
+\end{itemize}
+
+% ==========================================
+% HONORS AND AWARDS
+% ==========================================
+\section{HONORS AND AWARDS}
+\begin{itemize}
+    \item \textbf{12/2025:} "Student of 5 Merits" Award – Hanoi City Level.
+    \item \textbf{09/2025:} Vietnam Representative, \textbf{International Financial Security Olympiad - Final stage}, Krasnoyarsk, Russia.
+    \item \textbf{08/2025:} \textbf{2nd Prize}, MIS Talent Competition - E-Mastery (AI applications in business models).
+    \item \textbf{07/2025:} \textbf{2nd Prize (National Finals)}, Microsoft Office Specialist World Championship (MOSWC 2025) – Microsoft Excel Category.
+    \item \textbf{05/2025:} \textbf{3rd Prize}, 17th Student Scientific Research Conference (VNU-IS) – Topic: \textit{"Optimization model for the cold-chain logistics market in Vietnam"}.
+    \item \textbf{11/2024:} \textbf{1st Prize}, Star Awards English Competition – Hanoi Region.
+\end{itemize}
+
+% ==========================================
+% CERTIFICATIONS
+% ==========================================
+\section{CERTIFICATIONS}
+\begin{itemize}
+    \item \textbf{12/2025:} Completed the \textbf{Viettel AI Fresher Program 2025}.
+    \item \textbf{08/2025:} TOEIC Certificate: \textbf{880 / 990}.
+    \item \textbf{04/2025:} Microsoft Office Specialist: Excel 2019 (\textbf{1000/1000}).
+    \item \textbf{03/2022:} English Proficiency: \textbf{VSTEP B2}
+\end{itemize}
+
+\end{document}
